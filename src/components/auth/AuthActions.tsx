@@ -88,10 +88,52 @@ export default function AuthActions({ initialProfile }: { initialProfile: AuthAc
   }
 
   return (
-    <div className={`${styles['user-status']} ${styles.join} paper`}>
-      <Anchor href="/auth/sign-up" className="button medium submit">
-        회원가입
-      </Anchor>
-    </div>
+    <>
+      {isNotMobile ? (
+        <div className={`${styles['user-status']} ${styles.join} paper`}>
+          <Anchor href="/auth/sign-up" className="button medium submit">
+            회원가입
+          </Anchor>
+        </div>
+      ) : null}
+      <div className={`paper ${styles['new-paper']}`}>
+        <ol>
+          <li>
+            <Anchor href="/about/blog">
+              <ArticleOutlinedIcon />
+              <span>블로그 개설하기</span>
+            </Anchor>
+          </li>
+          <li>
+            <Anchor href="/about/community">
+              <InterestsOutlinedIcon />
+              <span>커뮤니티 개설하기</span>
+            </Anchor>
+          </li>
+        </ol>
+        <div className={styles.anchor}>
+          <Anchor href="/about/creator">
+            <HistoryEduOutlinedIcon />
+            <span>작가 신청하기</span>
+          </Anchor>
+        </div>
+        <ol>
+          <ol>
+            <li>
+              <Anchor href="/about/creator-membership">
+                <WorkspacePremiumOutlinedIcon />
+                <span>창작자 멤버십</span>
+              </Anchor>
+            </li>
+            <li>
+              <Anchor href="/about/user-membership">
+                <AutoStoriesOutlinedIcon />
+                <span>독자 멤버십</span>
+              </Anchor>
+            </li>
+          </ol>
+        </ol>
+      </div>
+    </>
   );
 }

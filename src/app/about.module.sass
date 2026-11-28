@@ -591,6 +591,146 @@
     & + .button-primary::after
       animation-delay: .5s
 
+  .hero-compact
+    p
+      margin-bottom: 0
+
+  .cards-one
+    grid-template-columns: 1fr
+    max-width: ds.rem(560)
+    margin: 0 auto
+
+  .step-label
+    color: #B88A00
+    font-size: ds.rem(13)
+    @include ds.fw(pre, 700)
+
+    html[data-theme="yellow-dark"] &
+      color: ds.$hex-accent
+
+  .notes
+    display: flex
+    flex-direction: column
+    gap: ds.rem(10)
+    max-width: ds.rem(720)
+    margin: ds.rem(40) auto 0
+    padding: 0
+    list-style: none
+
+    li
+      display: flex
+      align-items: flex-start
+      gap: ds.rem(8)
+      color: #616161
+      font-size: ds.rem(15)
+      line-height: 1.65
+
+      html[data-theme="yellow-dark"] &
+        color: rgba(ds.$rgb-light, .8)
+
+    svg
+      flex-shrink: 0
+      margin-top: ds.rem(3)
+      font-size: ds.rem(18)
+      color: #B88A00
+
+      html[data-theme="yellow-dark"] &
+        color: ds.$hex-accent
+
+    a
+      color: ds.$hex-action
+      text-decoration: none
+      @include ds.fw(pre, 500)
+
+      &:hover, &:focus-visible
+        text-decoration: underline
+
+  .plan
+    p
+      flex-grow: 0
+
+  .plan-highlighted
+    border-color: ds.$hex-accent
+
+    html[data-theme="yellow-dark"] &
+      border-color: ds.$hex-accent
+
+  .plan-rows
+    display: flex
+    flex-direction: column
+    flex-grow: 1
+    width: 100%
+    margin: ds.rem(8) 0 0
+    padding: 0
+    list-style: none
+
+    li
+      display: flex
+      justify-content: space-between
+      align-items: flex-start
+      gap: ds.rem(16)
+      padding: ds.rem(14) 0
+      border-top: 1px solid #E6E6E6
+
+      html[data-theme="yellow-dark"] &
+        border-top-color: rgba(ds.$rgb-tertiary, .5)
+
+    span
+      display: flex
+      flex-direction: column
+      gap: ds.rem(4)
+      font-size: ds.rem(15)
+      line-height: 1.5
+      @include ds.fw(pre, 600)
+
+    small
+      color: #616161
+      font-size: ds.rem(13)
+      line-height: 1.55
+      @include ds.fw(pre, 400)
+
+      html[data-theme="yellow-dark"] &
+        color: rgba(ds.$rgb-light, .8)
+
+    em
+      flex-shrink: 0
+      font-size: ds.rem(15)
+      font-style: normal
+      white-space: nowrap
+      @include ds.fw(pre, 600)
+
+  .plan-total
+    display: flex
+    flex-wrap: wrap
+    justify-content: space-between
+    align-items: center
+    gap: ds.rem(8)
+    width: 100%
+    padding: ds.rem(16) ds.rem(18)
+    border-radius: ds.rem(12)
+    background-color: #FFF6D6
+
+    html[data-theme="yellow-dark"] &
+      background-color: rgba(ds.$rgb-accent, .15)
+
+    > span:first-child
+      font-size: ds.rem(15)
+      @include ds.fw(pre, 700)
+
+    del
+      margin-right: ds.rem(8)
+      color: #9E9E9E
+      font-size: ds.rem(14)
+
+    b
+      color: #8C6600
+      font-size: ds.rem(20)
+      white-space: nowrap
+      @include ds.fw(neo, 800)
+
+      html[data-theme="yellow-dark"] &
+        color: ds.$hex-accent
+
   @media (prefers-reduced-motion: reduce)
     *, *::before, *::after
       animation: none !important
