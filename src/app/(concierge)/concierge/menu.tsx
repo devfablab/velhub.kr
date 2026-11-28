@@ -11,7 +11,6 @@ import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined';
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
 import HubOutlinedIcon from '@mui/icons-material/HubOutlined';
 import InterestsOutlinedIcon from '@mui/icons-material/InterestsOutlined';
-import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined';
@@ -361,8 +360,20 @@ export default function Container({ children }: ContainerProps) {
                       </>
                     ) : null}
                     <ListSubheader className={styles['VhiDrawer-subheader']}>기타</ListSubheader>
+                    <MenuItem key="lounge" onClick={handleCloseProfileDrawer}>
+                      <Anchor href="/">
+                        <HomeOutlinedIcon fontSize="small" />
+                        <span>라운지</span>
+                      </Anchor>
+                    </MenuItem>
                     {isLoggedIn
                       ? [
+                          <MenuItem key="hub" onClick={handleCloseProfileDrawer}>
+                            <Anchor href="/hub">
+                              <HubOutlinedIcon fontSize="small" />
+                              <span>마이허브</span>
+                            </Anchor>
+                          </MenuItem>,
                           ...(userProfile.isAuthor
                             ? [
                                 <MenuItem key="creator-library" onClick={handleCloseProfileDrawer}>
@@ -407,12 +418,6 @@ export default function Container({ children }: ContainerProps) {
                             </ListItemIcon>
                             <ListItemText className={styles['MenuItem-text']}>로그아웃</ListItemText>
                           </MenuItem>,
-                          <MenuItem key="hub" onClick={handleCloseProfileDrawer}>
-                            <Anchor href="/hub">
-                              <HubOutlinedIcon fontSize="small" />
-                              <span>마이허브</span>
-                            </Anchor>
-                          </MenuItem>,
                         ]
                       : [
                           <MenuItem key="signin" onClick={handleCloseProfileDrawer}>
@@ -428,18 +433,6 @@ export default function Container({ children }: ContainerProps) {
                             </Anchor>
                           </MenuItem>,
                         ]}
-                    <MenuItem key="lounge" onClick={handleCloseProfileDrawer}>
-                      <Anchor href="/">
-                        <HomeOutlinedIcon fontSize="small" />
-                        <span>라운지 이동</span>
-                      </Anchor>
-                    </MenuItem>
-                    <MenuItem key="heart2hearts" onClick={handleCloseProfileDrawer}>
-                      <Anchor href="/luvelhub">
-                        <LightbulbOutlinedIcon fontSize="small" />
-                        <span>이용안내</span>
-                      </Anchor>
-                    </MenuItem>
                   </List>
                 </Box>
               </Drawer>
