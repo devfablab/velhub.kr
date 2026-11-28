@@ -37,13 +37,15 @@ import {
 const typeItems: IntroCard[] = [
   {
     title: '1인 블로그',
-    description: '내 이름으로 글을 쓰고 독자와 가깝게 만나요. 구독과 후원, 공동 집필, 작은 커뮤니티를 이용할 수 있어요.',
+    description:
+      '내 이름으로 글을 쓰고 독자와 가깝게 만나요. 구독과 후원, 공동 집필, 작은 커뮤니티를 이용할 수 있어요.',
     icon: <PersonOutlineRoundedIcon />,
     href: guideUrl('499128886917'),
   },
   {
     title: '팀 블로그',
-    description: '회사, 스터디, 동아리처럼 여럿이 함께 글을 써요. 팀원을 초대하고 역할을 나누고, 팀원마다 소개를 보여줘요.',
+    description:
+      '회사, 스터디, 동아리처럼 여럿이 함께 글을 써요. 팀원을 초대하고 역할을 나누고, 팀원마다 소개를 보여줘요.',
     icon: <GroupsRoundedIcon />,
     href: guideUrl('499128886917'),
   },
@@ -99,7 +101,8 @@ const manageItems: IntroCard[] = [
   },
   {
     title: '댓글 방식 고르기',
-    description: '데브허브 댓글, Disqus, Giscus 중에서 골라요. 개발 블로그라면 GitHub Discussions를 댓글로 쓸 수 있어요.',
+    description:
+      '데브허브 댓글, Disqus, Giscus 중에서 골라요. 개발 블로그라면 GitHub Discussions를 댓글로 쓸 수 있어요.',
     icon: <CommentRoundedIcon />,
     href: guideUrl('490771741965'),
   },

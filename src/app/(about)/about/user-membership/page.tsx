@@ -7,11 +7,7 @@ import LoginRoundedIcon from '@mui/icons-material/LoginRounded';
 import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
 import VerifiedUserRoundedIcon from '@mui/icons-material/VerifiedUserRounded';
 import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
-import {
-  AFFETTO_PACKAGE_PRICE,
-  getMembershipFeatures,
-  type MembershipFeatureKey,
-} from '@/lib/memberships/catalog';
+import { AFFETTO_PACKAGE_PRICE, getMembershipFeatures, type MembershipFeatureKey } from '@/lib/memberships/catalog';
 import { originTitle, Seo } from '@/lib/seo';
 import {
   guideUrl,

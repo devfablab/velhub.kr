@@ -10,11 +10,7 @@ import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded';
 import VerifiedUserRoundedIcon from '@mui/icons-material/VerifiedUserRounded';
 import ViewModuleRoundedIcon from '@mui/icons-material/ViewModuleRounded';
 import WorkspacePremiumRoundedIcon from '@mui/icons-material/WorkspacePremiumRounded';
-import {
-  getMembershipFeatures,
-  MEMBERSHIP_PACKAGE_PRICE,
-  type MembershipFeatureKey,
-} from '@/lib/memberships/catalog';
+import { getMembershipFeatures, MEMBERSHIP_PACKAGE_PRICE, type MembershipFeatureKey } from '@/lib/memberships/catalog';
 import { originTitle, Seo } from '@/lib/seo';
 import Anchor from '@/components/Anchor';
 import {
