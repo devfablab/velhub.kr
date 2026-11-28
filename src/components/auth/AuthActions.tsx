@@ -1,6 +1,10 @@
 'use client';
 
-import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
+import AutoStoriesOutlinedIcon from '@mui/icons-material/AutoStoriesOutlined';
+import HistoryEduOutlinedIcon from '@mui/icons-material/HistoryEduOutlined';
+import InterestsOutlinedIcon from '@mui/icons-material/InterestsOutlined';
+import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined';
 import { Avatar, useMediaQuery, useTheme } from '@mui/material';
 import { maskEmail } from '@/lib/utils';
 import { useAuthState } from '@/components/auth/AuthStateProvider';
@@ -18,66 +22,75 @@ export default function AuthActions({ initialProfile }: { initialProfile: AuthAc
   const { isAuthenticated } = useAuthState();
   const theme = useTheme();
   const isNotMobile = useMediaQuery(theme.breakpoints.up('lg'));
-  const isMobile = !isNotMobile;
 
   if (initialProfile?.isLoggedIn && isAuthenticated) {
     return (
       <>
-        <div className={`${styles['user-info']} paper`}>
-          <div className={styles.avatar}>
-            <Avatar src={initialProfile.avatar || '/broken-image.jpg'} alt={initialProfile.userName ?? ''} />
-          </div>
+        {isNotMobile ? (
+          <div className={`${styles['user-info']} paper`}>
+            <div className={styles.avatar}>
+              <Avatar src={initialProfile.avatar || '/broken-image.jpg'} alt={initialProfile.userName ?? ''} />
+            </div>
 
-          <div className={styles.info}>
-            <div className={styles['info-detail']}>
-              <em>{initialProfile.userName}</em>
-              <cite>{maskEmail(initialProfile.email ?? '')}</cite>
-            </div>
-            <div className={styles.button}>
-              <Anchor href="/settings" className="button small cancel">
-                프로필 설정
-              </Anchor>
+            <div className={styles.info}>
+              <div className={styles['info-detail']}>
+                <em>{initialProfile.userName}</em>
+                <cite>{maskEmail(initialProfile.email ?? '')}</cite>
+              </div>
+              <div className={styles.button}>
+                <Anchor href="/settings" className="button small cancel">
+                  프로필 설정
+                </Anchor>
+              </div>
             </div>
           </div>
-        </div>
-        <div className={styles['new-paper']}>
-          <div className={`${styles['new']} paper`}>
-            <div className={styles.buttons}>
-              <Anchor href="/new/blog" className={`button ${isMobile ? 'small' : 'medium'} action`}>
+        ) : null}
+        <div className={`paper ${styles['new-paper']}`}>
+          <ol>
+            <li>
+              <Anchor href="/new/blog">
+                <ArticleOutlinedIcon />
                 <span>블로그 개설하기</span>
-                <AddRoundedIcon />
               </Anchor>
-              <Anchor href="/new/community" className={`button ${isMobile ? 'small' : 'medium'} action`}>
+            </li>
+            <li>
+              <Anchor href="/new/community">
+                <InterestsOutlinedIcon />
                 <span>커뮤니티 개설하기</span>
-                <AddRoundedIcon />
               </Anchor>
-            </div>
+            </li>
+          </ol>
+          <div className={styles.anchor}>
+            <Anchor href="/creator">
+              <HistoryEduOutlinedIcon />
+              <span>작가 신청하기</span>
+            </Anchor>
           </div>
-          <div className={`${styles['new']} paper`}>
-            <div className={styles.buttons}>
-              <Anchor href="/creator" className={`button ${isMobile ? 'small' : 'medium'} action`}>
-                <span>작가 신청하기</span>
-                <AddRoundedIcon />
-              </Anchor>
-              <Anchor href="/memberships/creator" className={`button ${isMobile ? 'small' : 'medium'} action`}>
-                <span>창작자 멤버십</span>
-                <AddRoundedIcon />
-              </Anchor>
-              <Anchor href="/memberships/user" className={`button ${isMobile ? 'small' : 'medium'} action`}>
-                <span>독자 멤버십</span>
-                <AddRoundedIcon />
-              </Anchor>
-            </div>
-          </div>
+          <ol>
+            <ol>
+              <li>
+                <Anchor href="/memberships/creator">
+                  <WorkspacePremiumOutlinedIcon />
+                  <span>창작자 멤버십</span>
+                </Anchor>
+              </li>
+              <li>
+                <Anchor href="/memberships/user">
+                  <AutoStoriesOutlinedIcon />
+                  <span>독자 멤버십</span>
+                </Anchor>
+              </li>
+            </ol>
+          </ol>
         </div>
       </>
     );
   }
 
   return (
-    <div className={`${styles['user-status']} paper`}>
-      <Anchor href="/auth/sign-in" className="button medium submit">
-        로그인하기
+    <div className={`${styles['user-status']} ${styles.join} paper`}>
+      <Anchor href="/auth/sign-up" className="button medium submit">
+        회원가입
       </Anchor>
     </div>
   );

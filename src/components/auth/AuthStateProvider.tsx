@@ -134,7 +134,7 @@ export default function AuthStateProvider({
       <Snackbar
         open={isAuthServiceUnavailable && hasSession}
         message="현재 인증 서버 장애로 읽기만 가능합니다"
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
       />
     </AuthStateContext.Provider>
   );

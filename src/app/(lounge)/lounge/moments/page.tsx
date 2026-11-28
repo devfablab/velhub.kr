@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { originTitle, Seo } from '@/lib/seo';
 import Container from '../../menu';
 import Aside from '../aside';
+import AuthSection from '../auth';
 import MomentsContent from './MomentsContent';
 import MomentSubMenu from './MomentSubMenu';
 import styles from '@/app/page.module.sass';
@@ -23,6 +24,7 @@ export default async function Page() {
     <Container>
       <div className={`container ${styles.container}`}>
         <div className={`content ${styles.content}`}>
+          <AuthSection />
           <MomentSubMenu />
           <MomentsContent audience="newbie" />
         </div>
