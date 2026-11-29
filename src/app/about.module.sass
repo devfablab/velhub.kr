@@ -595,6 +595,26 @@
     p
       margin-bottom: 0
 
+  .closing .closing-message
+    display: flex
+    align-items: flex-start
+    gap: ds.rem(8)
+    width: fit-content
+    max-width: ds.rem(720)
+    margin: ds.rem(-16) auto ds.rem(40)
+    padding: ds.rem(14) ds.rem(20)
+    border-radius: ds.rem(12)
+    background-color: rgba(ds.$rgb-accent, .15)
+    color: ds.$hex-accent
+    font-size: ds.rem(15)
+    line-height: 1.6
+    text-align: left
+
+    svg
+      flex-shrink: 0
+      margin-top: ds.rem(2)
+      font-size: ds.rem(20)
+
   .cards-one
     grid-template-columns: 1fr
     max-width: ds.rem(560)

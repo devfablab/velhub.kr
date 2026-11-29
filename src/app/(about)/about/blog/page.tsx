@@ -20,6 +20,7 @@ import SubscriptionsRoundedIcon from '@mui/icons-material/SubscriptionsRounded';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import VolunteerActivismRoundedIcon from '@mui/icons-material/VolunteerActivismRounded';
 import { originTitle, Seo } from '@/lib/seo';
+import { getCurrentStigma } from '@/lib/session/utils';
 import Anchor from '@/components/Anchor';
 import {
   guideUrl,
@@ -32,6 +33,8 @@ import {
   IntroSection,
   type IntroStep,
   IntroSteps,
+  canOpenSite,
+  type IntroClosingState,
 } from '../introParts';
 
 const typeItems: IntroCard[] = [
@@ -184,7 +187,35 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function Page() {
+async function getClosingState(): Promise<IntroClosingState> {
+  const currentStigma = await getCurrentStigma();
+
+  if (!currentStigma) {
+    return {
+      title: '지금 블로그를 시작해 보세요',
+      description: '회원가입하고 로그인하면 바로 내 블로그를 열 수 있어요.',
+    };
+  }
+
+  if (await canOpenSite(currentStigma.stigmaId, 'blog')) {
+    return {
+      title: '지금 블로그를 시작해 보세요',
+      description: '바로 내 블로그를 열 수 있어요.',
+      actions: [{ label: '블로그 만들기', href: '/new/blog' }],
+    };
+  }
+
+  return {
+    title: '블로그를 더 열고 싶다면',
+    description: '창작자 멤버십의 사이트 개설 개수 무제한으로 블로그를 더 열 수 있어요.',
+    message: '블로그는 기본으로 1개까지 열 수 있어요.',
+    actions: [{ label: '멤버십 가입하기', href: '/memberships/creator' }],
+  };
+}
+
+export default async function Page() {
+  const closingState = await getClosingState();
+
   return (
     <IntroPage>
       <IntroHero
@@ -259,10 +290,7 @@ export default function Page() {
         />
       </IntroSection>
 
-      <IntroClosing
-        title="지금 블로그를 시작해 보세요"
-        description="회원가입하고 로그인하면 바로 내 블로그를 열 수 있어요."
-      />
+      <IntroClosing {...closingState} />
     </IntroPage>
   );
 }

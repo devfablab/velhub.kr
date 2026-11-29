@@ -10,8 +10,15 @@ import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded';
 import VerifiedUserRoundedIcon from '@mui/icons-material/VerifiedUserRounded';
 import ViewModuleRoundedIcon from '@mui/icons-material/ViewModuleRounded';
 import WorkspacePremiumRoundedIcon from '@mui/icons-material/WorkspacePremiumRounded';
-import { getMembershipFeatures, MEMBERSHIP_PACKAGE_PRICE, type MembershipFeatureKey } from '@/lib/memberships/catalog';
+import {
+  getMembershipFeature,
+  getMembershipFeatures,
+  MEMBERSHIP_PACKAGE_PRICE,
+  type MembershipFeatureKey,
+} from '@/lib/memberships/catalog';
+import { getMembershipFeatures as getUserMembershipFeatures } from '@/lib/memberships/features';
 import { originTitle, Seo } from '@/lib/seo';
+import { getCurrentStigma } from '@/lib/session/utils';
 import Anchor from '@/components/Anchor';
 import {
   guideUrl,
@@ -26,6 +33,7 @@ import {
   IntroSection,
   type IntroStep,
   IntroSteps,
+  type IntroClosingState,
 } from '../introParts';
 
 const ownerFeatures = getMembershipFeatures('owner');
@@ -159,7 +167,43 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function Page() {
+async function getClosingState(): Promise<IntroClosingState> {
+  const currentStigma = await getCurrentStigma();
+
+  if (!currentStigma) {
+    return {
+      title: '지금 창작자 멤버십을 시작해 보세요',
+      description: '회원가입하고 로그인하면 필요한 멤버십을 골라 이용할 수 있어요.',
+    };
+  }
+
+  const userFeatures = await getUserMembershipFeatures(currentStigma.stigmaId).catch(
+    () => new Set<MembershipFeatureKey>(),
+  );
+  const usingLabels = [...userFeatures]
+    .filter((featureKey) => featureKey.startsWith('owner_') || featureKey.startsWith('creator_'))
+    .map((featureKey) => getMembershipFeature(featureKey)?.label)
+    .filter((label): label is string => Boolean(label));
+
+  if (usingLabels.length > 0) {
+    return {
+      title: '창작자 멤버십을 이용하고 있어요',
+      description: '이용 중인 멤버십과 결제 내역은 마이허브에서 확인할 수 있어요.',
+      message: `지금 이용 중인 기능: ${usingLabels.join(', ')}`,
+      actions: [{ label: '멤버십 상태 확인', href: '/hub/purchase/memberships' }],
+    };
+  }
+
+  return {
+    title: '지금 창작자 멤버십을 시작해 보세요',
+    description: '필요한 기능만 골라 바로 이용할 수 있어요.',
+    actions: [{ label: '멤버십 가입하기', href: '/memberships/creator' }],
+  };
+}
+
+export default async function Page() {
+  const closingState = await getClosingState();
+
   return (
     <IntroPage>
       <IntroHero
@@ -219,10 +263,7 @@ export default function Page() {
         />
       </IntroSection>
 
-      <IntroClosing
-        title="지금 창작자 멤버십을 시작해 보세요"
-        description="회원가입하고 로그인하면 필요한 멤버십을 골라 이용할 수 있어요."
-      />
+      <IntroClosing {...closingState} />
     </IntroPage>
   );
 }

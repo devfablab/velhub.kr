@@ -10,7 +10,10 @@ import SubscriptionsRoundedIcon from '@mui/icons-material/SubscriptionsRounded';
 import VerifiedUserRoundedIcon from '@mui/icons-material/VerifiedUserRounded';
 import VolunteerActivismRoundedIcon from '@mui/icons-material/VolunteerActivismRounded';
 import WorkspacePremiumRoundedIcon from '@mui/icons-material/WorkspacePremiumRounded';
+import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { originTitle, Seo } from '@/lib/seo';
+import { getAuthorState } from '@/lib/session/author';
+import { getCurrentStigma } from '@/lib/session/utils';
 import Anchor from '@/components/Anchor';
 import {
   guideUrl,
@@ -23,6 +26,7 @@ import {
   IntroSection,
   type IntroStep,
   IntroSteps,
+  type IntroClosingState,
 } from '../introParts';
 
 const earningItems: IntroCard[] = [
@@ -107,7 +111,63 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function Page() {
+async function getClosingState(): Promise<IntroClosingState> {
+  const currentStigma = await getCurrentStigma();
+
+  if (!currentStigma) {
+    return {
+      title: '지금 작가로 시작해 보세요',
+      description: '회원가입하고 본인인증을 마치면 바로 작가 신청을 할 수 있어요.',
+    };
+  }
+
+  const { isAuthor } = await getAuthorState(currentStigma.stigmaId);
+
+  if (isAuthor) {
+    return {
+      title: '작가로 활동하고 있어요',
+      description: '독자의 응원으로 창작을 계속 이어가 보세요.',
+      message: '이미 작가로 활동하고 있어요.',
+      actions: [{ label: '작가 정보 보기', href: '/creator' }],
+    };
+  }
+
+  if (await hasSettlement(currentStigma.stigmaId)) {
+    return {
+      title: '작가 신청을 확인하고 있어요',
+      description: '신청 결과가 나오면 작가로 활동할 수 있어요.',
+      message: '작가 신청이 접수되어 신청 결과를 확인하는 중이에요.',
+      actions: [{ label: '신청 상태 보기', href: '/creator' }],
+    };
+  }
+
+  return {
+    title: '지금 작가로 시작해 보세요',
+    description: '작가 신청을 하고 독자의 응원으로 창작을 이어가 보세요.',
+    actions: [{ label: '작가 신청하기', href: '/creator' }],
+  };
+}
+
+async function hasSettlement(stigmaId: string) {
+  const supabaseAdmin = getSupabaseAdmin();
+  const identityResult = await supabaseAdmin.from('chorogons').select('id').eq('user_id', stigmaId).maybeSingle();
+
+  if (identityResult.error || !identityResult.data) {
+    return false;
+  }
+
+  const settlementResult = await supabaseAdmin
+    .from('chorogons_banque')
+    .select('id')
+    .eq('chorogon_id', identityResult.data.id)
+    .maybeSingle();
+
+  return Boolean(settlementResult.data);
+}
+
+export default async function Page() {
+  const closingState = await getClosingState();
+
   return (
     <IntroPage>
       <IntroHero
@@ -157,10 +217,7 @@ export default function Page() {
         />
       </IntroSection>
 
-      <IntroClosing
-        title="지금 작가로 시작해 보세요"
-        description="회원가입하고 본인인증을 마치면 바로 작가 신청을 할 수 있어요."
-      />
+      <IntroClosing {...closingState} />
     </IntroPage>
   );
 }

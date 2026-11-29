@@ -19,6 +19,7 @@ import ShieldRoundedIcon from '@mui/icons-material/ShieldRounded';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import VerifiedUserRoundedIcon from '@mui/icons-material/VerifiedUserRounded';
 import { originTitle, Seo } from '@/lib/seo';
+import { getCurrentStigma } from '@/lib/session/utils';
 import Anchor from '@/components/Anchor';
 import {
   guideUrl,
@@ -31,6 +32,8 @@ import {
   IntroSection,
   type IntroStep,
   IntroSteps,
+  canOpenSite,
+  type IntroClosingState,
 } from '../introParts';
 
 const typeItems: IntroCard[] = [
@@ -161,7 +164,35 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function Page() {
+async function getClosingState(): Promise<IntroClosingState> {
+  const currentStigma = await getCurrentStigma();
+
+  if (!currentStigma) {
+    return {
+      title: '지금 커뮤니티를 시작해 보세요',
+      description: '회원가입하고 본인인증을 마치면 바로 커뮤니티를 열 수 있어요.',
+    };
+  }
+
+  if (await canOpenSite(currentStigma.stigmaId, 'community')) {
+    return {
+      title: '지금 커뮤니티를 시작해 보세요',
+      description: '관심사가 같은 사람들이 모일 공간을 열어 보세요.',
+      actions: [{ label: '커뮤니티 만들기', href: '/new/community' }],
+    };
+  }
+
+  return {
+    title: '커뮤니티를 더 열고 싶다면',
+    description: '창작자 멤버십의 사이트 개설 개수 무제한으로 커뮤니티를 더 열 수 있어요.',
+    message: '커뮤니티는 기본으로 1개까지 열 수 있어요.',
+    actions: [{ label: '멤버십 가입하기', href: '/memberships/creator' }],
+  };
+}
+
+export default async function Page() {
+  const closingState = await getClosingState();
+
   return (
     <IntroPage>
       <IntroHero
@@ -237,10 +268,7 @@ export default function Page() {
         />
       </IntroSection>
 
-      <IntroClosing
-        title="지금 커뮤니티를 시작해 보세요"
-        description="회원가입하고 본인인증을 마치면 바로 커뮤니티를 열 수 있어요."
-      />
+      <IntroClosing {...closingState} />
     </IntroPage>
   );
 }

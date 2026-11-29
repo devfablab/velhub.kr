@@ -7,8 +7,15 @@ import LoginRoundedIcon from '@mui/icons-material/LoginRounded';
 import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
 import VerifiedUserRoundedIcon from '@mui/icons-material/VerifiedUserRounded';
 import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
-import { AFFETTO_PACKAGE_PRICE, getMembershipFeatures, type MembershipFeatureKey } from '@/lib/memberships/catalog';
+import {
+  AFFETTO_PACKAGE_PRICE,
+  getMembershipFeature,
+  getMembershipFeatures,
+  type MembershipFeatureKey,
+} from '@/lib/memberships/catalog';
+import { getMembershipFeatures as getUserMembershipFeatures } from '@/lib/memberships/features';
 import { originTitle, Seo } from '@/lib/seo';
+import { getCurrentStigma } from '@/lib/session/utils';
 import {
   guideUrl,
   type IntroCard,
@@ -22,6 +29,7 @@ import {
   IntroSection,
   type IntroStep,
   IntroSteps,
+  type IntroClosingState,
 } from '../introParts';
 
 const affettoFeatures = getMembershipFeatures('affetto');
@@ -105,7 +113,43 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function Page() {
+async function getClosingState(): Promise<IntroClosingState> {
+  const currentStigma = await getCurrentStigma();
+
+  if (!currentStigma) {
+    return {
+      title: '지금 독자 멤버십을 시작해 보세요',
+      description: '회원가입하고 로그인하면 필요한 기능을 골라 이용할 수 있어요.',
+    };
+  }
+
+  const userFeatures = await getUserMembershipFeatures(currentStigma.stigmaId).catch(
+    () => new Set<MembershipFeatureKey>(),
+  );
+  const usingLabels = [...userFeatures]
+    .filter((featureKey) => featureKey.startsWith('affetto_'))
+    .map((featureKey) => getMembershipFeature(featureKey)?.label)
+    .filter((label): label is string => Boolean(label));
+
+  if (usingLabels.length > 0) {
+    return {
+      title: '독자 멤버십을 이용하고 있어요',
+      description: '이용 중인 멤버십과 결제 내역은 마이허브에서 확인할 수 있어요.',
+      message: `지금 이용 중인 기능: ${usingLabels.join(', ')}`,
+      actions: [{ label: '멤버십 상태 확인', href: '/hub/purchase/memberships' }],
+    };
+  }
+
+  return {
+    title: '지금 독자 멤버십을 시작해 보세요',
+    description: '필요한 기능만 골라 바로 이용할 수 있어요.',
+    actions: [{ label: '멤버십 가입하기', href: '/memberships/user' }],
+  };
+}
+
+export default async function Page() {
+  const closingState = await getClosingState();
+
   return (
     <IntroPage>
       <IntroHero
@@ -148,10 +192,7 @@ export default function Page() {
         <IntroNotes notes={['멤버십 결제는 데브허브 정책상 만 14세 이상부터 할 수 있어요.']} />
       </IntroSection>
 
-      <IntroClosing
-        title="지금 독자 멤버십을 시작해 보세요"
-        description="회원가입하고 로그인하면 필요한 기능을 골라 이용할 수 있어요."
-      />
+      <IntroClosing {...closingState} />
     </IntroPage>
   );
 }

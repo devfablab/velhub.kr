@@ -1,6 +1,9 @@
 import Image from 'next/image';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
+import InfoOutlineRoundedIcon from '@mui/icons-material/InfoOutlineRounded';
+import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { formatMembershipPrice } from '@/lib/memberships/catalog';
+import { hasMembershipFeature } from '@/lib/memberships/features';
 import Anchor from '@/components/Anchor';
 import IntroOpt from './introOpt';
 import styles from '@/app/about.module.sass';
@@ -204,19 +207,55 @@ export function IntroPlans({ plans, columns }: { plans: IntroPlan[]; columns: Co
   );
 }
 
-export function IntroClosing({ title, description }: { title: string; description: string }) {
+export type IntroAction = {
+  label: string;
+  href: string;
+};
+
+export type IntroClosingState = {
+  title: string;
+  description: string;
+  message?: string;
+  actions?: IntroAction[];
+};
+
+export async function canOpenSite(stigmaId: string, siteType: 'blog' | 'community') {
+  if (await hasMembershipFeature(stigmaId, 'owner_unlimited_sites')) {
+    return true;
+  }
+
+  const siteCountResult = await getSupabaseAdmin()
+    .from('rhizomes')
+    .select('id', { count: 'exact', head: true })
+    .eq('owner_id', stigmaId)
+    .eq('site_type', siteType);
+
+  return (siteCountResult.count ?? 0) < 1;
+}
+
+export function IntroClosing({ title, description, message, actions }: IntroClosingState) {
+  const closingActions = actions ?? [{ label: '회원가입', href: '/auth/sign-up' }];
+
   return (
     <section className={styles.closing}>
       <div className={styles.inner}>
         <h2>{title}</h2>
         <p>{description}</p>
+        {message ? (
+          <p className={styles['closing-message']}>
+            <InfoOutlineRoundedIcon />
+            <span>{message}</span>
+          </p>
+        ) : null}
         <div className={styles.buttons}>
           <Anchor href="/" className={styles['button-outline']}>
             뒤로가기
           </Anchor>
-          <Anchor href="/auth/sign-up" className={styles['button-primary']}>
-            회원가입
-          </Anchor>
+          {closingActions.map((action) => (
+            <Anchor key={action.href} href={action.href} className={styles['button-primary']}>
+              {action.label}
+            </Anchor>
+          ))}
         </div>
       </div>
     </section>
