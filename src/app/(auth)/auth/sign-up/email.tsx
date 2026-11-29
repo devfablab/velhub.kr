@@ -270,8 +270,8 @@ export default function EmailSignUp({
 
       if (!result.emailConfirmed) {
         showPopup(
-          '이메일 인증 안내',
-          ['이메일 인증 메일을 보냈습니다.\n메일함에서 인증을 완료해 주세요.'],
+          '회원가입 마지막 단계',
+          ['이메일 계정으로 회원가입 마지막 단계 안내를 해드렸습니다.\n반드시 메일함을 확인해 주세요.'],
           EMPTY_EMAIL_SIGN_UP_FIELD_ERRORS,
           true,
         );
