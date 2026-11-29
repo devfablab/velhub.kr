@@ -1272,6 +1272,12 @@ html[data-site-type='blog']
 
 .MuiInputBase-root.MuiOutlinedInput-root,
 .MuiPickersInputBase-root.MuiPickersOutlinedInput-root
+  border-radius: ds.rem(7)
+  background-color: #FFFFFF
+
+  html[data-theme="yellow-dark"] &
+    background-color: #000000
+
   &.Mui-focused
     .MuiOutlinedInput-notchedOutline,
     .MuiPickersOutlinedInput-notchedOutline
@@ -1511,6 +1517,8 @@ html[data-site-type='blog']
     .VhiDrawer-bottom-content
       max-height: 100vh
       overflow-y: auto
+      padding-right: ds.rem(3)
+      padding-left: ds.rem(3)
 
 .VhiDialog
   div[role="dialog"]

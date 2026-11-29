@@ -7,6 +7,7 @@ import { CSS } from '@dnd-kit/utilities';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import StarBorderRoundedIcon from '@mui/icons-material/StarBorderRounded';
+import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import {
   Box,
   CircularProgress,
@@ -1454,37 +1455,44 @@ export default function Opt({
   return (
     <div className="container">
       <div className={`content ${styles.content}`}>
-        <SiteProfile />
+        <SiteProfile
+          favoriteAction={
+            isFavoriteLoaded ? (
+              isFavoriteLoggedIn ? (
+                <button
+                  type="button"
+                  className={`button small ${isFavorited ? 'action' : 'normal'} ${styles['favorite-button']}`}
+                  onClick={() => void handleToggleFavorite()}
+                  disabled={isFavoriteSubmitting}
+                >
+                  {isFavoriteSubmitting ? (
+                    <CircularProgress color="inherit" aria-label="즐겨찾기 등록상태 저장중" size={16} />
+                  ) : isFavorited ? (
+                    <StarRoundedIcon fontSize="small" />
+                  ) : (
+                    <StarBorderRoundedIcon fontSize="small" />
+                  )}
+                  {isFavorited ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+                </button>
+              ) : (
+                <Anchor href="/auth/sign-in" className={`button small normal ${styles['favorite-button']}`}>
+                  <StarBorderRoundedIcon fontSize="small" />
+                  즐겨찾기 추가
+                </Anchor>
+              )
+            ) : null
+          }
+        />
         <div className={`${styles['site-info']} paper`}>
           <div className={styles['site-info-header']}>
             <div className={styles['info-site-name']}>
               <em>{getSiteTypeLabel(siteInfo.site_type)}</em> <strong>{siteLabel}</strong>
             </div>
             <div className={styles['info-site-favorite']}>
-              {isFavoriteLoaded ? (
-                isFavoriteLoggedIn ? (
-                  <button
-                    type="button"
-                    className={`${styles.button} ${isFavorited ? styles.active : ''}`}
-                    onClick={() => void handleToggleFavorite()}
-                    disabled={isFavoriteSubmitting}
-                    aria-label={isFavorited ? '즐겨찾기 해제' : '즐겨찾기'}
-                  >
-                    {isFavoriteSubmitting ? (
-                      <CircularProgress color="inherit" aria-label="즐겨찾기 등록상태 저장중" size={24} />
-                    ) : (
-                      <StarBorderRoundedIcon />
-                    )}
-                    <strong>즐겨찾기</strong>
-                    {favoriteCount > 0 ? <em aria-label="즐겨찾기 등록한 수">{favoriteCount}</em> : null}
-                  </button>
-                ) : (
-                  <Anchor href="/auth/sign-in" className={styles.button}>
-                    <strong>즐겨찾기</strong>
-                    {favoriteCount > 0 ? <em aria-label="즐겨찾기 등록한 수">{favoriteCount}</em> : null}
-                  </Anchor>
-                )
-              ) : null}
+              <span className={`${styles.button} ${isFavorited ? styles.active : ''}`}>
+                {isFavorited ? <StarRoundedIcon /> : <StarBorderRoundedIcon />}
+                <strong>즐겨찾기 {favoriteCount.toLocaleString('ko-KR')}명</strong>
+              </span>
             </div>
           </div>
           <p className={styles['info-date']}>({formatDate(siteInfo.created_at)} 개설)</p>
@@ -1535,10 +1543,10 @@ export default function Opt({
 
           {canEditMyMemberGeneral ? (
             <div className={styles.buttons}>
-              <button type="button" className="button small submit" onClick={handleOpenNicknameDialog}>
+              <button type="button" className="button small normal" onClick={handleOpenNicknameDialog}>
                 별명 수정
               </button>
-              <button type="button" className="button small submit" onClick={handleOpenGeneralDialog}>
+              <button type="button" className="button small normal" onClick={handleOpenGeneralDialog}>
                 기본정보 수정
               </button>
               {getMyMemberGeneral() ? (

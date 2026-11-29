@@ -229,7 +229,7 @@ function getBlogSubscriptionCancelDescription({
   return '지금 취소해도 현재 이용 기간은 그대로 사용할 수 있어요. 다음 결제일부터 자동 결제가 진행되지 않습니다.';
 }
 
-export default function SiteProfile() {
+export default function SiteProfile({ favoriteAction }: { favoriteAction?: React.ReactNode } = {}) {
   const params = useParams();
   const siteName = normalizeText(params.siteName).toLowerCase();
   const initialData = useSiteInitialData();
@@ -266,6 +266,7 @@ export default function SiteProfile() {
   const isUnder14Age = initialProfile?.identity?.identity
     ? isUnder14(initialProfile.identity.identity.birth_date)
     : false;
+  const canUsePaidActions = blogType !== 'team' && !isUnder14Age;
   const [isIdentityDialogOpen, setIsIdentityDialogOpen] = useState(false);
   const [isPaymentEmailDialogOpen, setIsPaymentEmailDialogOpen] = useState(false);
 
@@ -592,9 +593,9 @@ export default function SiteProfile() {
         </div>
       </div>
 
-      {blogType !== 'team' && !isUnder14Age ? (
+      {canUsePaidActions || favoriteAction ? (
         <div className={styles.action}>
-          {isDonationEnabled ? (
+          {canUsePaidActions && isDonationEnabled ? (
             <DonationButton
               siteName={siteName}
               targetType="site"
@@ -603,16 +604,17 @@ export default function SiteProfile() {
               onProcessingChange={setIsDonationProcessing}
             />
           ) : null}
-          {isBlogSubscriptionEnabled ? (
+          {canUsePaidActions && isBlogSubscriptionEnabled ? (
             <button
               type="button"
-              className="button small action"
+              className="button small normal"
               onClick={hasIdentity ? handleBlogSubscriptionButtonClick : handleOpenIdentityDialog}
               disabled={isDonationProcessing || isBlogSubscriptionProcessing}
             >
               {getBlogSubscriptionButtonLabel(blogSubscriptionStatus, isBlogSubscriptionRefundable)}
             </button>
           ) : null}
+          {favoriteAction}
         </div>
       ) : null}
 

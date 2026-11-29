@@ -718,12 +718,22 @@ header.header
     li
       line-height: 1
       min-height: 0
+      background: ds.$hex-white
 
       html[data-theme="yellow-dark"] &
         background: ds.$hex-black
 
       &:hover, &:focus-visible
         background: rgba(0,0,0,.1)!important
+
+        html[data-theme="yellow-dark"] &
+          background: rgba(255,255,255,.1)!important
+
+      &:global(.Mui-focusVisible)
+        background: rgba(0,0,0,.1)!important
+
+        html[data-theme="yellow-dark"] &
+          background: rgba(255,255,255,.1)!important
 
       a, span
         line-height: 1
