@@ -428,6 +428,12 @@
       background-color: rgba(ds.$rgb-accent, .1)
       color: ds.$hex-accent
 
+    .button, .submit
+      transition: all .4s cubic-bezier(.4,0,.2,1)
+
+      &:hover, &:focus-visible
+        box-shadow: 0 0 0 ds.rem(3) rgba(ds.$rgb-accent, .5)
+
   article
     display: flex
     flex-direction: column
