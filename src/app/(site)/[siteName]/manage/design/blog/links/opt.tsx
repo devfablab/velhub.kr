@@ -366,7 +366,7 @@ export default function Opt({ initialData, initialError }: OptProps) {
                   링크 추가
                 </button>
                 {isMobile ? (
-                  <div className={styles['button-top']}>
+                  <div className={`${styles['button-top']} ${styles['button-action']}`}>
                     <button type="submit" className={`button ${styles.button}`} disabled={isSaveDisabled}>
                       {isSaving ? <LoadingIndicator size={20} /> : null}
                       저장

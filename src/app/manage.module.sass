@@ -167,7 +167,6 @@
   .button-top
     position: fixed
     top: 0
-    right: ds.rem(17)
     z-index: 1200
     margin-top: 0
     height: ds.rem(47)
@@ -177,6 +176,12 @@
 
     html[data-theme="yellow-dark"] &
       background-color: ds.$hex-black
+
+    &.button-back
+      left: ds.rem(17)
+
+    &.button-action
+      right: ds.rem(17)
 
     a, button
       &.button

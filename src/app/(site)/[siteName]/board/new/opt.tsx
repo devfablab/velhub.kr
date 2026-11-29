@@ -664,6 +664,12 @@ export default function Opt({
   const canUsePollAndDraw = ['basic', 'gallery', 'youtube', 'feed'].includes(boardType);
   const youtubeId = useMemo(() => getYoutubeId(youtubeUrl), [youtubeUrl]);
   const galleryDialogImageCount = galleryDialogImages.length + galleryDialogBlobImages.length;
+  const isRequiredFieldMissing =
+    (!isFeedBoard && !normalizeText(subject)) ||
+    ((isBasicBoard || isGalleryBoard) && !normalizeText(contentMarkdown)) ||
+    (isGalleryBoard && images.length + galleryBlobImages.length < 2) ||
+    (isFeedBoard && !normalizeText(contentSimple)) ||
+    (isYoutubeBoard && (!normalizeText(summary) || !youtubeId || !youtubeCreatedAt));
 
   function handleYoutubeUrlChange(nextValue: string) {
     setYoutubeUrl(nextValue);
@@ -2301,39 +2307,79 @@ export default function Opt({
             ) : null}
 
             {errorMessage ? <div className="paper paper-error">{errorMessage}</div> : null}
-            {isMobile ? (
-              <div className={styles['button-top']}>
-                <button
-                  type="submit"
-                  className={`button ${styles.button}`}
-                  disabled={isSubmittingDraft || isSubmittingPublish || hasIncompleteAttachmentUpload}
-                >
-                  {isSubmittingPublish ? <LoadingIndicator size={20} /> : null}
-                  저장
-                </button>
-              </div>
-            ) : null}
             <div className={styles['button-group']}>
-              <a href={`/${siteName}/board`} className={`${styles.link} link`}>
-                취소
-              </a>
-              <button
-                type="button"
-                className={`${styles.button} button`}
-                disabled={isSubmittingDraft || isSubmittingPublish || hasIncompleteAttachmentUpload}
-                onClick={(event) => void handleSubmit('draft', event as unknown as FormSubmitEvent)}
-              >
-                {isSubmittingDraft ? <LoadingIndicator size={20} /> : null}
-                임시 저장
-              </button>
-              <button
-                type="submit"
-                disabled={isSubmittingDraft || isSubmittingPublish || hasIncompleteAttachmentUpload}
-                className={`${styles.submit} button`}
-              >
-                {isSubmittingPublish ? <LoadingIndicator size={20} /> : null}
-                저장
-              </button>
+              {isMobile ? (
+                <div className={`${styles['button-top']} ${styles['button-back']}`}>
+                  <a href={`/${siteName}/board`} className={`${styles.button} button`}>
+                    취소
+                  </a>
+                </div>
+              ) : (
+                <a href={`/${siteName}/board`} className={`${styles.link} link`}>
+                  취소
+                </a>
+              )}
+              {isMobile ? (
+                <div className={`${styles['button-top']} ${styles['button-action']}`}>
+                  <button
+                    type="button"
+                    className={`${styles.button} button`}
+                    disabled={
+                      isSubmittingDraft ||
+                      isSubmittingPublish ||
+                      hasIncompleteAttachmentUpload ||
+                      isRequiredFieldMissing
+                    }
+                    onClick={(event) => void handleSubmit('draft', event as unknown as FormSubmitEvent)}
+                  >
+                    {isSubmittingDraft ? <LoadingIndicator size={20} /> : null}
+                    임시 저장
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={
+                      isSubmittingDraft ||
+                      isSubmittingPublish ||
+                      hasIncompleteAttachmentUpload ||
+                      isRequiredFieldMissing
+                    }
+                    className={`${styles.button} button`}
+                  >
+                    {isSubmittingPublish ? <LoadingIndicator size={20} /> : null}
+                    저장
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className={`${styles.button} button`}
+                    disabled={
+                      isSubmittingDraft ||
+                      isSubmittingPublish ||
+                      hasIncompleteAttachmentUpload ||
+                      isRequiredFieldMissing
+                    }
+                    onClick={(event) => void handleSubmit('draft', event as unknown as FormSubmitEvent)}
+                  >
+                    {isSubmittingDraft ? <LoadingIndicator size={20} /> : null}
+                    임시 저장
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={
+                      isSubmittingDraft ||
+                      isSubmittingPublish ||
+                      hasIncompleteAttachmentUpload ||
+                      isRequiredFieldMissing
+                    }
+                    className={`${styles.submit} button`}
+                  >
+                    {isSubmittingPublish ? <LoadingIndicator size={20} /> : null}
+                    저장
+                  </button>
+                </>
+              )}
             </div>
           </fieldset>
         </form>

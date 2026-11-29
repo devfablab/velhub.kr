@@ -880,12 +880,6 @@ export default function Opt({
       >
         <div className={`container ${styles.container}`}>
           <div className={`content ${styles.content} ${styles['content-manage']} ${styles.Content}`}>
-            {isMobile ? (
-              <Typography variant="h5" component="h2" sx={{ p: 2 }}>
-                글 수정
-              </Typography>
-            ) : null}
-
             <div className={`paper ${styles.paper}`}>
               <Stack
                 component="form"
@@ -1217,22 +1211,33 @@ export default function Opt({
                 />
 
                 <Stack direction="row" gap={1.5}>
-                  <Anchor href={`/${siteName}/manage/contents/posts/c/${boardName}`} className="button medium cancel">
-                    목록으로
-                  </Anchor>
-                  {publishedStatus === 'draft' ? (
-                    <button
-                      type="button"
-                      className="button medium action"
-                      disabled={isSubmittingDraft || isSubmittingSave || !hasChanges}
-                      onClick={(event) => void handleSubmit('draft', event as unknown as FormSubmitEvent)}
-                    >
-                      {isSubmittingDraft ? <LoadingIndicator size={20} /> : null}
-                      임시 저장
-                    </button>
-                  ) : null}
                   {isMobile ? (
-                    <div className={styles['button-top']}>
+                    <div className={`${styles['button-top']} ${styles['button-back']}`}>
+                      <Anchor
+                        href={`/${siteName}/manage/contents/posts/c/${boardName}`}
+                        className={`button ${styles.button}`}
+                      >
+                        목록으로
+                      </Anchor>
+                    </div>
+                  ) : (
+                    <Anchor href={`/${siteName}/manage/contents/posts/c/${boardName}`} className="button medium cancel">
+                      목록으로
+                    </Anchor>
+                  )}
+                  {isMobile ? (
+                    <div className={`${styles['button-top']} ${styles['button-action']}`}>
+                      {publishedStatus === 'draft' ? (
+                        <button
+                          type="button"
+                          className={`button ${styles.button}`}
+                          disabled={isSubmittingDraft || isSubmittingSave || !hasChanges}
+                          onClick={(event) => void handleSubmit('draft', event as unknown as FormSubmitEvent)}
+                        >
+                          {isSubmittingDraft ? <LoadingIndicator size={20} /> : null}
+                          임시 저장
+                        </button>
+                      ) : null}
                       <button
                         type="submit"
                         className={`button ${styles.button}`}
@@ -1243,14 +1248,27 @@ export default function Opt({
                       </button>
                     </div>
                   ) : (
-                    <button
-                      type="submit"
-                      className="button medium submit"
-                      disabled={isSubmittingDraft || isSubmittingSave || !hasChanges}
-                    >
-                      {isSubmittingSave ? <LoadingIndicator size={20} /> : null}
-                      {publishedStatus === 'draft' ? '저장' : '수정'}
-                    </button>
+                    <>
+                      {publishedStatus === 'draft' ? (
+                        <button
+                          type="button"
+                          className="button medium action"
+                          disabled={isSubmittingDraft || isSubmittingSave || !hasChanges}
+                          onClick={(event) => void handleSubmit('draft', event as unknown as FormSubmitEvent)}
+                        >
+                          {isSubmittingDraft ? <LoadingIndicator size={20} /> : null}
+                          임시 저장
+                        </button>
+                      ) : null}
+                      <button
+                        type="submit"
+                        className="button medium submit"
+                        disabled={isSubmittingDraft || isSubmittingSave || !hasChanges}
+                      >
+                        {isSubmittingSave ? <LoadingIndicator size={20} /> : null}
+                        {publishedStatus === 'draft' ? '저장' : '수정'}
+                      </button>
+                    </>
                   )}
                 </Stack>
 

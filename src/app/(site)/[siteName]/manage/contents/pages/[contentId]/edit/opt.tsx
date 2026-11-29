@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
 import { type JSX, useEffect, useMemo, useRef, useState } from 'react';
@@ -656,12 +657,6 @@ export default function Opt({
     <Container pageTitle="콘텐츠 관리" pageBack={`/${siteName}/manage/contents/pages/${contentId}`} menu="contents">
       <div className={`container ${styles.container}`}>
         <div className={`content ${styles.content} ${styles['content-manage']} ${styles.Content}`}>
-          {isMobile ? (
-            <Typography variant="h6" component="h2" sx={{ p: 2 }}>
-              페이지 수정
-            </Typography>
-          ) : null}
-
           <div className={`paper ${styles.paper}`}>
             <Stack component="form" gap={2.5} onSubmit={handleSubmit}>
               <Stack gap={1}>
@@ -791,11 +786,22 @@ export default function Opt({
               />
 
               <Stack direction="row" gap={1.5} justifyContent="space-between">
-                <Anchor href={`/${siteName}/manage/contents/pages/${contentId}`} className="button medium cancel">
-                  취소
-                </Anchor>
                 {isMobile ? (
-                  <div className={styles['button-top']}>
+                  <div className={`${styles['button-top']} ${styles['button-back']}`}>
+                    <Anchor
+                      href={`/${siteName}/manage/contents/pages/${contentId}`}
+                      className={`button ${styles.button}`}
+                    >
+                      취소
+                    </Anchor>
+                  </div>
+                ) : (
+                  <Anchor href={`/${siteName}/manage/contents/pages/${contentId}`} className="button medium cancel">
+                    취소
+                  </Anchor>
+                )}
+                {isMobile ? (
+                  <div className={`${styles['button-top']} ${styles['button-action']}`}>
                     <button
                       type="submit"
                       className={`button ${styles.button}`}

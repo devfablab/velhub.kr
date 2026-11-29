@@ -861,12 +861,6 @@ export default function Opt({
     <Container pageTitle="콘텐츠 관리" pageBack={`/${siteName}/manage/contents/posts/${contentId}`} menu="contents">
       <div className={`container ${styles.container}`}>
         <div className={`content ${styles.content} ${styles['content-manage']} ${styles.Content}`}>
-          {isMobile ? (
-            <Typography variant="h5" component="h2" sx={{ p: 2 }}>
-              글 수정
-            </Typography>
-          ) : null}
-
           <div className={`paper ${styles.paper}`}>
             <Stack component="form" ref={formReference} gap={2.5} onSubmit={handleSubmit}>
               <Stack gap={1}>
@@ -905,29 +899,31 @@ export default function Opt({
                 </FormControl>
               </Stack>
 
-              <Stack gap={1}>
-                <Typography variant="subtitle2">카테고리 선택</Typography>
-                <FormControl fullWidth size="small">
-                  <Select
-                    labelId="post-category-select-label"
-                    multiple
-                    value={selectedCategories}
-                    onChange={handleCategoryChange}
-                    renderValue={(selected) =>
-                      categories
-                        .filter((category) => selected.includes(category.category_key))
-                        .map((category) => category.category_label)
-                        .join(', ')
-                    }
-                  >
-                    {categories.map((category) => (
-                      <MenuItem key={category.id} value={category.category_key}>
-                        <ListItemText primary={category.category_label} />
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Stack>
+              {categories.length > 0 ? (
+                <Stack gap={1}>
+                  <Typography variant="subtitle2">카테고리 선택</Typography>
+                  <FormControl fullWidth size="small">
+                    <Select
+                      labelId="post-category-select-label"
+                      multiple
+                      value={selectedCategories}
+                      onChange={handleCategoryChange}
+                      renderValue={(selected) =>
+                        categories
+                          .filter((category) => selected.includes(category.category_key))
+                          .map((category) => category.category_label)
+                          .join(', ')
+                      }
+                    >
+                      {categories.map((category) => (
+                        <MenuItem key={category.id} value={category.category_key}>
+                          <ListItemText primary={category.category_label} />
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Stack>
+              ) : null}
 
               <BlogPostPromotionFields
                 siteName={siteName}
@@ -1078,11 +1074,19 @@ export default function Opt({
               />
 
               <Stack direction="row" gap={1.5} justifyContent="space-between">
-                <Anchor href={`/${siteName}/manage/contents/posts`} className="button medium cancel">
-                  취소
-                </Anchor>
                 {isMobile ? (
-                  <div className={styles['button-top']}>
+                  <div className={`${styles['button-top']} ${styles['button-back']}`}>
+                    <Anchor href={`/${siteName}/manage/contents/posts`} className={`button ${styles.button}`}>
+                      취소
+                    </Anchor>
+                  </div>
+                ) : (
+                  <Anchor href={`/${siteName}/manage/contents/posts`} className="button medium cancel">
+                    취소
+                  </Anchor>
+                )}
+                {isMobile ? (
+                  <div className={`${styles['button-top']} ${styles['button-action']}`}>
                     <button
                       type="submit"
                       className={`button ${styles.button}`}

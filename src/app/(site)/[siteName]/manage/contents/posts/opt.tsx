@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
 import { type JSX, useEffect, useMemo, useState } from 'react';
@@ -880,20 +881,27 @@ export default function Opt({ initialData, initialError }: OptProps) {
   return (
     <div className={`container ${styles.container}`}>
       <div className={`content ${styles.content} ${styles['content-manage']} ${styles.Content}`}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ p: 2, pm: 0 }}>
-          <Stack direction="row" gap={1}>
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          alignItems={isMobile ? undefined : 'center'}
+          sx={{ p: 2, pm: 0 }}
+        >
+          <Stack direction={isMobile ? 'column' : 'row'} gap={1}>
             {posts.length >= 1 ? (
-              <>
+              <Stack direction="row" gap={1}>
                 <Anchor className="button small cancel" href={`/${siteName}/manage/contents/posts/category`}>
                   카테고리 관리
                 </Anchor>
                 <Anchor className="button small cancel" href={`/${siteName}/manage/contents/posts/series`}>
                   연재 관리
                 </Anchor>
-              </>
+              </Stack>
             ) : null}
-            <HashtagSettingsDialog siteName={siteName} />
-            <SpellCheckSettingsDialog siteName={siteName} />
+            <Stack direction="row" gap={1}>
+              <HashtagSettingsDialog siteName={siteName} />
+              <SpellCheckSettingsDialog siteName={siteName} />
+            </Stack>
           </Stack>
 
           <Stack direction="row" justifyContent="flex-end">
@@ -913,12 +921,7 @@ export default function Opt({ initialData, initialError }: OptProps) {
             alignItems={isMobile ? 'flex-end' : 'center'}
             sx={{ pr: 2, pl: 2 }}
           >
-            <Stack
-              direction="row"
-              gap={1}
-              justifyContent={isMobile ? 'space-between' : 'flex-end'}
-              sx={{ width: '100%' }}
-            >
+            <Stack direction="row" gap={1} justifyContent="flex-end" sx={{ width: '100%' }}>
               {isStaff ? (
                 <ButtonGroup size={isMobile ? 'small' : 'medium'}>
                   <Button
@@ -1046,7 +1049,7 @@ export default function Opt({ initialData, initialError }: OptProps) {
                         {siteType === 'blog' && post.published_status === 'published' && !post.is_closed ? (
                           <button
                             type="button"
-                            className={`button small ${post.is_recommended ? 'warning' : 'action'}`}
+                            className={`button small ${post.is_recommended ? 'danger' : 'action'}`}
                             onClick={() => void handleRecommendation(post)}
                             disabled={recommendationPostId === post.id}
                           >
@@ -1056,7 +1059,7 @@ export default function Opt({ initialData, initialError }: OptProps) {
                         {post.is_closed ? (
                           post.closed_message === '데브허브 탈퇴 신청으로 인한 삭제' ||
                           post.closed_message === '정산 정보 오류로 인한 임시 잠금' ? (
-                            <button type="button" className="button small action" disabled>
+                            <button type="button" className="button small danger" disabled>
                               복구 불가
                             </button>
                           ) : (
@@ -1071,7 +1074,7 @@ export default function Opt({ initialData, initialError }: OptProps) {
                         ) : post.is_co_post ? null : (
                           <button
                             type="button"
-                            className="button small warning"
+                            className="button small danger"
                             onClick={() => handleOpenSingleDeleteDialog(post)}
                           >
                             삭제

@@ -547,14 +547,22 @@ export default function Opt({
                   ) : null}
 
                   <Stack direction="row" justifyContent="space-between">
-                    <Anchor href={`/${siteName}/manage/contents/posts`} className="button medium cancel">
-                      목록
-                    </Anchor>
+                    {isMobile ? (
+                      <div className={`${styles['button-top']} ${styles['button-back']}`}>
+                        <Anchor href={`/${siteName}/manage/contents/posts`} className={`button ${styles.button}`}>
+                          목록
+                        </Anchor>
+                      </div>
+                    ) : (
+                      <Anchor href={`/${siteName}/manage/contents/posts`} className="button medium cancel">
+                        목록
+                      </Anchor>
+                    )}
 
                     {!post.is_closed && isAuthor ? (
                       <>
                         {isMobile ? (
-                          <div className={styles['button-top']}>
+                          <div className={`${styles['button-top']} ${styles['button-action']}`}>
                             <Anchor
                               href={`/${siteName}/manage/contents/posts/${contentId}/edit`}
                               className={`button ${styles.button}`}

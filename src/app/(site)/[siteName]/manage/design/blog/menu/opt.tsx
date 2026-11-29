@@ -388,7 +388,7 @@ export default function Opt({ initialData, initialError }: OptProps) {
                 </DndContext>
                 {menus.length > 1 ? (
                   isMobile ? (
-                    <div className={styles['button-top']}>
+                    <div className={`${styles['button-top']} ${styles['button-action']}`}>
                       <button
                         type="button"
                         className={`button ${styles.button}`}

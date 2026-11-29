@@ -2380,54 +2380,79 @@ export default function Opt({
               ) : null}
 
               {errorMessage ? <div className="paper paper-error">{errorMessage}</div> : null}
-              {isMobile ? (
-                <div className={styles['button-top']}>
-                  <button
-                    type="submit"
-                    disabled={
-                      isSubmittingDraft ||
-                      isSubmittingPublish ||
-                      hasIncompleteAttachmentUpload ||
-                      (publishedStatus === 'published' && !hasPostChanges)
-                    }
-                    className={`button ${styles.button}`}
-                  >
-                    {isSubmittingPublish ? <LoadingIndicator size={20} /> : null}
-                    저장
-                  </button>
-                </div>
-              ) : null}
               <div className={styles['button-group']}>
-                <a
-                  href={`/${siteName}/board/content?boardName=${boardName}&contentId=${contentId}`}
-                  className={`${styles.link} link`}
-                >
-                  취소
-                </a>
-                {publishedStatus === 'draft' ? (
-                  <button
-                    type="button"
-                    className={`${styles.button} button`}
-                    disabled={isSubmittingDraft || isSubmittingPublish || hasIncompleteAttachmentUpload}
-                    onClick={(event) => void handleSubmit('draft', event as unknown as FormSubmitEvent)}
+                {isMobile ? (
+                  <div className={`${styles['button-top']} ${styles['button-back']}`}>
+                    <a
+                      href={`/${siteName}/board/content?boardName=${boardName}&contentId=${contentId}`}
+                      className={`${styles.button} button`}
+                    >
+                      취소
+                    </a>
+                  </div>
+                ) : (
+                  <a
+                    href={`/${siteName}/board/content?boardName=${boardName}&contentId=${contentId}`}
+                    className={`${styles.link} link`}
                   >
-                    {isSubmittingDraft ? <LoadingIndicator size={20} /> : null}
-                    임시 저장
-                  </button>
-                ) : null}
-                <button
-                  type="submit"
-                  disabled={
-                    isSubmittingDraft ||
-                    isSubmittingPublish ||
-                    hasIncompleteAttachmentUpload ||
-                    (publishedStatus === 'published' && !hasPostChanges)
-                  }
-                  className={`${styles.submit} button`}
-                >
-                  {isSubmittingPublish ? <LoadingIndicator size={20} /> : null}
-                  저장
-                </button>
+                    취소
+                  </a>
+                )}
+                {isMobile ? (
+                  <div className={`${styles['button-top']} ${styles['button-action']}`}>
+                    {publishedStatus === 'draft' ? (
+                      <button
+                        type="button"
+                        className={`${styles.button} button`}
+                        disabled={isSubmittingDraft || isSubmittingPublish || hasIncompleteAttachmentUpload}
+                        onClick={(event) => void handleSubmit('draft', event as unknown as FormSubmitEvent)}
+                      >
+                        {isSubmittingDraft ? <LoadingIndicator size={20} /> : null}
+                        임시 저장
+                      </button>
+                    ) : null}
+                    <button
+                      type="submit"
+                      disabled={
+                        isSubmittingDraft ||
+                        isSubmittingPublish ||
+                        hasIncompleteAttachmentUpload ||
+                        (publishedStatus === 'published' && !hasPostChanges)
+                      }
+                      className={`${styles.button} button`}
+                    >
+                      {isSubmittingPublish ? <LoadingIndicator size={20} /> : null}
+                      저장
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    {publishedStatus === 'draft' ? (
+                      <button
+                        type="button"
+                        className={`${styles.button} button`}
+                        disabled={isSubmittingDraft || isSubmittingPublish || hasIncompleteAttachmentUpload}
+                        onClick={(event) => void handleSubmit('draft', event as unknown as FormSubmitEvent)}
+                      >
+                        {isSubmittingDraft ? <LoadingIndicator size={20} /> : null}
+                        임시 저장
+                      </button>
+                    ) : null}
+                    <button
+                      type="submit"
+                      disabled={
+                        isSubmittingDraft ||
+                        isSubmittingPublish ||
+                        hasIncompleteAttachmentUpload ||
+                        (publishedStatus === 'published' && !hasPostChanges)
+                      }
+                      className={`${styles.submit} button`}
+                    >
+                      {isSubmittingPublish ? <LoadingIndicator size={20} /> : null}
+                      저장
+                    </button>
+                  </>
+                )}
               </div>
             </fieldset>
           </form>

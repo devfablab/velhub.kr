@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
 import { type JSX, useEffect, useMemo, useState } from 'react';
@@ -713,11 +714,19 @@ export default function Opt({
                   ) : null}
 
                   <Stack direction="row" gap={1.5} justifyContent="space-between">
-                    <Anchor className="button medium cancel" href={`/${siteName}/manage/contents/posts`}>
-                      취소
-                    </Anchor>
                     {isMobile ? (
-                      <div className={styles['button-top']}>
+                      <div className={`${styles['button-top']} ${styles['button-back']}`}>
+                        <Anchor className={`button ${styles.button}`} href={`/${siteName}/manage/contents/posts`}>
+                          취소
+                        </Anchor>
+                      </div>
+                    ) : (
+                      <Anchor className="button medium cancel" href={`/${siteName}/manage/contents/posts`}>
+                        취소
+                      </Anchor>
+                    )}
+                    {isMobile ? (
+                      <div className={`${styles['button-top']} ${styles['button-action']}`}>
                         <button
                           type="submit"
                           className={`button ${styles.button}`}

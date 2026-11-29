@@ -977,7 +977,7 @@ export default function Opt({
                         onKeyDown={(event) => runInputAdornmentAction(event, handleCheckCategoryKey, isCheckingKey)}
                         fullWidth
                         required
-                        size="medium"
+                        size="small"
                         helperText="영문 소문자, 숫자, 하이픈('-')만 사용할 수 있습니다."
                         slotProps={{
                           htmlInput: { 'aria-label': '사이트 주소' },
@@ -1012,7 +1012,7 @@ export default function Opt({
                         onChange={handleCategoryLabelChange}
                         onKeyDown={(event) => runInputAdornmentAction(event, handleCheckCategoryLabel, isCheckingLabel)}
                         fullWidth
-                        size="medium"
+                        size="small"
                         slotProps={{
                           htmlInput: { 'aria-label': '카테고리명' },
                           input: {
@@ -1159,7 +1159,7 @@ export default function Opt({
                         onKeyDown={(event) => runInputAdornmentAction(event, handleCheckCategoryKey, isCheckingKey)}
                         fullWidth
                         required
-                        size="medium"
+                        size="small"
                         helperText="영문 소문자, 숫자, 하이픈('-')만 사용할 수 있습니다."
                         slotProps={{
                           htmlInput: { 'aria-label': '사이트 주소' },
@@ -1194,7 +1194,7 @@ export default function Opt({
                         onChange={handleCategoryLabelChange}
                         onKeyDown={(event) => runInputAdornmentAction(event, handleCheckCategoryLabel, isCheckingLabel)}
                         fullWidth
-                        size="medium"
+                        size="small"
                         slotProps={{
                           htmlInput: { 'aria-label': '카테고리명' },
                           input: {

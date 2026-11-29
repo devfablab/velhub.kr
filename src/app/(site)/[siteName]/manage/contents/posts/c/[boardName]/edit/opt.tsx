@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
 import { type JSX, useEffect, useMemo, useState } from 'react';
@@ -439,12 +440,6 @@ export default function Opt({
     <Container pageTitle="콘텐츠 관리" pageBack={`/${siteName}/manage/contents/posts/c/${boardName}`} menu="contents">
       <div className={`container ${styles.container}`}>
         <div className={`content ${styles.content} ${styles['content-manage']} ${styles.Content}`}>
-          {isMobile ? (
-            <Typography variant="h6" component="h2" sx={{ p: 2 }}>
-              게시판 수정
-            </Typography>
-          ) : null}
-
           {errorMessage ? <div className={`paper paper-error ${styles.paper}`}>{errorMessage}</div> : null}
           {boardId ? (
             <div className={`paper ${styles.paper}`}>
@@ -685,11 +680,22 @@ export default function Opt({
                 ) : null}
 
                 <Stack direction="row" gap={1.5} justifyContent="flex-end">
-                  <Anchor href={`/${siteName}/manage/contents/posts/c/${boardName}`} className="button medium cancel">
-                    취소
-                  </Anchor>
                   {isMobile ? (
-                    <div className={styles['button-top']}>
+                    <div className={`${styles['button-top']} ${styles['button-back']}`}>
+                      <Anchor
+                        href={`/${siteName}/manage/contents/posts/c/${boardName}`}
+                        className={`button ${styles.button}`}
+                      >
+                        취소
+                      </Anchor>
+                    </div>
+                  ) : (
+                    <Anchor href={`/${siteName}/manage/contents/posts/c/${boardName}`} className="button medium cancel">
+                      취소
+                    </Anchor>
+                  )}
+                  {isMobile ? (
+                    <div className={`${styles['button-top']} ${styles['button-action']}`}>
                       <button type="submit" className={`button ${styles.button}`} disabled={isSubmitting}>
                         {isSubmitting ? <LoadingIndicator size={20} /> : null}
                         저장

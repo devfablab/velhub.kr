@@ -383,7 +383,6 @@
   .button-top
     position: fixed
     top: 0
-    right: ds.rem(17)
     z-index: 1225
     height: ds.rem(47)
     display: flex
@@ -393,15 +392,23 @@
     html[data-theme="yellow-dark"] &
       background-color: ds.$hex-black
 
-    button.button
-      background-color: transparent!important
-      padding: ds.rem(8)
-      @include ds.fw(pre, 700)
-      font-size: ds.rem(16)
-      color: ds.$hex-action
+    &.button-back
+      left: ds.rem(17)
 
-      &:disabled
-        color: rgba(ds.$rgb-primary, .2)!important
+    &.button-action
+      right: ds.rem(17)
+
+    button, a
+      &.button
+        background-color: transparent!important
+        padding: ds.rem(8)
+        @include ds.fw(pre, 700)
+        font-size: ds.rem(16)
+        color: ds.$hex-action
+
+        &:disabled
+          color: rgba(ds.$rgb-primary, .3)!important
+          opacity: 1
 
   .button-group
     display: flex

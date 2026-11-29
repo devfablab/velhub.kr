@@ -831,7 +831,11 @@ export default function Opt({
             <div className={`paper ${styles.paper}`}>
               <Captcha purpose="blog-post" onPass={handleCaptchaPass} />
               <Box sx={{ pt: 2 }}>
-                <Anchor href={`/${siteName}/manage/contents/posts`} className="button small normal">
+                <Anchor
+                  href={`/${siteName}/manage/contents/posts`}
+                  className="button small normal"
+                  style={{ display: 'inline-flex' }}
+                >
                   취소
                 </Anchor>
               </Box>
@@ -846,12 +850,6 @@ export default function Opt({
     <Container pageTitle="콘텐츠 관리" pageBack={`/${siteName}/manage/contents/posts`} menu="contents">
       <div className={`container ${styles.container}`}>
         <div className={`content ${styles.content} ${styles['content-manage']} ${styles.Content}`}>
-          {isMobile ? (
-            <Typography variant="h6" component="h2" sx={{ p: 2 }}>
-              글쓰기
-            </Typography>
-          ) : null}
-
           <div className={`paper ${styles.paper}`}>
             <Stack component="form" ref={formReference} gap={2.5} onSubmit={handleSubmit}>
               <Stack gap={1}>
@@ -1141,11 +1139,19 @@ export default function Opt({
               )}
 
               <Stack direction="row" gap={1.5} justifyContent="space-between">
-                <Anchor href={`/${siteName}/manage/contents/posts`} className="button medium cancel">
-                  취소
-                </Anchor>
                 {isMobile ? (
-                  <div className={styles['button-top']}>
+                  <div className={`${styles['button-top']} ${styles['button-back']}`}>
+                    <Anchor href={`/${siteName}/manage/contents/posts`} className={`button ${styles.button}`}>
+                      취소
+                    </Anchor>
+                  </div>
+                ) : (
+                  <Anchor href={`/${siteName}/manage/contents/posts`} className="button medium cancel">
+                    취소
+                  </Anchor>
+                )}
+                {isMobile ? (
+                  <div className={`${styles['button-top']} ${styles['button-action']}`}>
                     <button
                       type="submit"
                       className={`button ${styles.button}`}

@@ -838,7 +838,7 @@ export default function Opt({ initialData, initialError }: OptProps) {
               </div>
 
               {isMobile ? (
-                <div className={styles['button-top']}>
+                <div className={`${styles['button-top']} ${styles['button-action']}`}>
                   <button type="submit" className={`button ${styles.button}`} disabled={isSubmitting}>
                     {isSubmitting ? <LoadingIndicator size={20} /> : null}
                     저장

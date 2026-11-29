@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
 import { type JSX, useEffect, useRef, useState } from 'react';
@@ -591,12 +592,6 @@ export default function Opt() {
     <Container pageTitle="콘텐츠 관리" pageBack={`/${siteName}/manage/contents/pages`} menu="contents">
       <div className={`container ${styles.container}`}>
         <div className={`content ${styles.content} ${styles['content-manage']} ${styles.Content}`}>
-          {isMobile ? (
-            <Typography variant="h6" component="h2" sx={{ p: 2 }}>
-              페이지 생성
-            </Typography>
-          ) : null}
-
           <div className={`paper ${styles.paper}`}>
             <Stack component="form" gap={2.5} onSubmit={handleSubmit}>
               <Stack gap={1}>
@@ -610,7 +605,7 @@ export default function Opt() {
                   onInvalid={() => handleInputInvalid('slug', '페이지 식별자를 영소문자로 시작해 입력해주세요.')}
                   onKeyDown={(event) => runInputAdornmentAction(event, handleCheckSlug, isCheckingSlug)}
                   fullWidth
-                  size="medium"
+                  size="small"
                   helperText={fieldErrors.slug || `관리 화면: ${baseUrl}/${siteName}/manage/contents/pages/${slug}`}
                   slotProps={{
                     htmlInput: { pattern: '[a-z][a-z0-9-]*' },
@@ -723,11 +718,19 @@ export default function Opt() {
               </Stack>
 
               <Stack direction="row" gap={1.5} justifyContent="flex-end">
-                <Anchor className="button medium cancel" href={`/${siteName}/manage/contents/pages`}>
-                  취소
-                </Anchor>
                 {isMobile ? (
-                  <div className={styles['button-top']}>
+                  <div className={`${styles['button-top']} ${styles['button-back']}`}>
+                    <Anchor className={`button ${styles.button}`} href={`/${siteName}/manage/contents/pages`}>
+                      취소
+                    </Anchor>
+                  </div>
+                ) : (
+                  <Anchor className="button medium cancel" href={`/${siteName}/manage/contents/pages`}>
+                    취소
+                  </Anchor>
+                )}
+                {isMobile ? (
+                  <div className={`${styles['button-top']} ${styles['button-action']}`}>
                     <button type="submit" className={`button ${styles.button}`} disabled={isSubmitting}>
                       {isSubmitting ? <LoadingIndicator size={20} /> : null}
                       저장

@@ -334,7 +334,7 @@ export default function Opt({ initialData, initialError }: OptProps) {
                   </SortableContext>
                 </DndContext>
                 {isMobile ? (
-                  <div className={styles['button-top']}>
+                  <div className={`${styles['button-top']} ${styles['button-action']}`}>
                     <button
                       type="button"
                       className={`button ${styles.button}`}
