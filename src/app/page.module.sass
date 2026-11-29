@@ -347,10 +347,14 @@
             position: relative
             border: 1px solid rgba(ds.$rgb-tertiary, .2)
             background-color: ds.$hex-white
+            transition: all .4s cubic-bezier(.4,0,.2,1)
 
             html[data-theme="yellow-dark"] &
               border: 1px solid rgba(ds.$rgb-tertiary, .5)
               background-color: ds.$hex-black
+
+            &:hover, &:focus-visible
+              border-color: ds.$hex-accent
 
             em
               @include ds.fw(pre, 700)
@@ -483,6 +487,11 @@
             position: relative
             overflow: hidden
 
+            &:hover, &:focus-visible
+              p, .tail
+                color: ds.$hex-white
+                opacity: 1
+
             > em
               @include ds.fw(pre, 700)
               font-size: ds.rem(12)
@@ -501,6 +510,7 @@
             strong, p, div
               z-index: 1
               position: relative
+              transition: all .4s cubic-bezier(.4,0,.2,1)
 
             strong
               @include ds.fw(neo, 800)
@@ -565,6 +575,7 @@
               display: block
               position: absolute
               inset: 0
+              transition: all .4s cubic-bezier(.4,0,.2,1)
               background: linear-gradient(to bottom, rgba(0,0,0,0.2) 0%,rgba(0,0,0,0.5) 50%,rgba(0,0,0,1) 100%)
 
   .list
