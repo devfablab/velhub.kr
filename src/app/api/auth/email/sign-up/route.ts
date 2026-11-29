@@ -8,6 +8,7 @@ import { getClientIpAddress } from '@/lib/clientRequest';
 import { getMailFrom, getResendClient } from '@/lib/clients/resend';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { encrypt } from '@/lib/encryption/encrypt';
+import { createMailHtml } from '@/lib/notifications/mailTemplate';
 import {
   createActivityNameLookupHash,
   DUPLICATE_ACTIVITY_NAME_MESSAGE,
@@ -429,12 +430,10 @@ export async function POST(request: Request) {
         from: getMailFrom(),
         to: email,
         subject: '[데브허브] 이메일 인증을 완료해 주세요',
-        html: `
-          <table style="border-collapse:collapse;width:100%;border-style:none;margin-left:auto;margin-right:auto" border="0">
-            <tr><td style="background-color:#181818"><div style="max-width:575px;width:100%;padding:23px;box-sizing:border-box;margin:0 auto"><img style="border-style:none" src="https://velhub.xyz/velhub-1-webmail.png" alt="데브허브" width="106" height="24"></div></td></tr>
-            <tr><td><div style="max-width:575px;width:100%;padding:23px;margin:0 auto;box-sizing:border-box;font-family:'Apple SD Gothic Neo', 'Noto Sans KR','Malgun Gothic', '맑은 고딕', sans-serif;color:#181818;"><h2>데브허브 이메일 인증</h2><p>콘텐츠에 가치를 더하는 복합 허브 서비스, 데브허브입니다.</p><p>데브허브 회원가입을 완료하려면 아래 버튼을 눌러 이메일 인증을 진행해 주세요.</p><p style="text-align:center"><a href="${actionLink}" style="background-color:#eeb400;color:#181818;display:inline-block;padding:12px 23px;border-radius:12px;font-weight:bolder;text-decoration:none">이메일 인증하기</a></p><p>본인이 회원가입을 요청하지 않았다면 이 이메일을 무시해 주세요.</p></div></td></tr>
-          </table>
-        `,
+        html: createMailHtml(
+          '데브허브 이메일 인증',
+          `<p>데브허브 회원가입을 완료하려면 아래 버튼을 눌러 이메일 인증을 진행해 주세요.</p><p style="text-align:center"><a href="${actionLink}" style="background-color:#eeb400;color:#181818;display:inline-block;padding:12px 23px;border-radius:12px;font-weight:bolder;text-decoration:none">이메일 인증하기</a></p><p>본인이 회원가입을 요청하지 않았다면 이 이메일을 무시해 주세요.</p>`,
+        ),
       });
 
       if (sendResult.error) {

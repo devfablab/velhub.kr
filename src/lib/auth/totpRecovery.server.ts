@@ -3,6 +3,7 @@ import { getMailFrom, getResendClient } from '@/lib/clients/resend';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
 import { createLookupHash } from '@/lib/encryption/encrypt';
+import { createMailHtml } from '@/lib/notifications/mailTemplate';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -51,7 +52,10 @@ async function sendRecoveryCode(email: string, code: string) {
     from: getMailFrom(),
     to: email,
     subject: '[데브허브] 2단계 인증 복구 코드',
-    html: `<div style="font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#181818;line-height:1.6"><h1>2단계 인증 복구 코드</h1><p>아래 6자리 복구 코드를 2단계 인증 화면에 입력해 주세요.</p><p style="font-size:28px;font-weight:700;letter-spacing:8px">${code}</p><p>복구 코드를 사용하면 새 코드가 발급되며, 기존 코드는 더 이상 사용할 수 없습니다.</p></div>`,
+    html: createMailHtml(
+      '2단계 인증 복구 코드',
+      `<p>아래 6자리 복구 코드를 2단계 인증 화면에 입력해 주세요.</p><p style="font-size:28px;font-weight:700;letter-spacing:8px">${code}</p><p>복구 코드를 사용하면 새 코드가 발급되며, 기존 코드는 더 이상 사용할 수 없습니다.</p>`,
+    ),
   });
 
   if (sendResult.error) {

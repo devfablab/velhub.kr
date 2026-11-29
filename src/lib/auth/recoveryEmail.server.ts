@@ -10,6 +10,7 @@ import { getMailFrom, getResendClient } from '@/lib/clients/resend';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
 import { createLookupHash, encrypt } from '@/lib/encryption/encrypt';
+import { createMailHtml } from '@/lib/notifications/mailTemplate';
 
 type RecoveryEmailCodeRecord = {
   emailHash: string;
@@ -26,7 +27,6 @@ export type RecoveryEmailState = {
 
 const CODE_ATTEMPT_LIMIT = 5;
 const SEND_INTERVAL_SECONDS = 60;
-const MAIL_STYLE = "font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#181818;line-height:1.6";
 
 function getCodeKey(userId: string) {
   return `recovery-email:code:${userId}`;
@@ -146,7 +146,10 @@ export async function sendRecoveryEmailCode(userId: string, email: string, accou
     await sendMail(
       email,
       `[데브허브] ${RECOVERY_EMAIL_LABEL} 확인 번호`,
-      `<div style="${MAIL_STYLE}"><h1>${RECOVERY_EMAIL_LABEL} 확인 번호</h1><p>아래 6자리 확인 번호를 데브허브 화면에 입력해 주세요. 확인 번호는 10분 동안만 쓸 수 있습니다.</p><p style="font-size:28px;font-weight:700;letter-spacing:8px">${code}</p><p>직접 요청하지 않았다면 이 메일은 무시해 주세요.</p></div>`,
+      createMailHtml(
+        `${RECOVERY_EMAIL_LABEL} 확인 번호`,
+        `<p>아래 6자리 확인 번호를 데브허브 화면에 입력해 주세요. 확인 번호는 10분 동안만 쓸 수 있습니다.</p><p style="font-size:28px;font-weight:700;letter-spacing:8px">${code}</p><p>직접 요청하지 않았다면 이 메일은 무시해 주세요.</p>`,
+      ),
     );
   } catch (error) {
     await redis.del(getSendIntervalKey(userId));
@@ -224,7 +227,10 @@ export async function saveRecoveryEmail(userId: string, email: string) {
     await sendMail(
       previousEmail,
       `[데브허브] ${RECOVERY_EMAIL_LABEL}이 바뀌었습니다`,
-      `<div style="${MAIL_STYLE}"><h1>${RECOVERY_EMAIL_LABEL}이 바뀌었습니다</h1><p>데브허브 계정의 ${RECOVERY_EMAIL_LABEL}이 다른 주소로 바뀌었습니다. 앞으로 이 주소로는 인증번호와 임시 보안 비밀번호가 가지 않습니다.</p><p>직접 바꾸지 않았다면 바로 데브허브 컨시어지로 문의해 주세요.</p></div>`,
+      createMailHtml(
+        `${RECOVERY_EMAIL_LABEL}이 바뀌었습니다`,
+        `<p>데브허브 계정의 ${RECOVERY_EMAIL_LABEL}이 다른 주소로 바뀌었습니다. 앞으로 이 주소로는 인증번호와 임시 보안 비밀번호가 가지 않습니다.</p><p>직접 바꾸지 않았다면 바로 데브허브 컨시어지로 문의해 주세요.</p>`,
+      ),
     ).catch((error) => console.error('[recovery-email] change notice error', error));
   }
 }

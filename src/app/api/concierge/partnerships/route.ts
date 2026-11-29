@@ -3,6 +3,7 @@ import { getMailFrom, getResendClient } from '@/lib/clients/resend';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
 import { encrypt } from '@/lib/encryption/encrypt';
+import { createMailHtml } from '@/lib/notifications/mailTemplate';
 import { isPartnershipAttachment, PARTNERSHIP_ATTACHMENT_MAX_BYTES } from '@/lib/service/concierge/partnerships';
 import { getPartnershipFormInfo, getPartnershipProposals } from '@/lib/service/concierge/partnerships.server';
 import { getCurrentStigma } from '@/lib/session/utils';
@@ -77,7 +78,10 @@ async function sendPartnershipProposalEmail({
     to: 'chloe@dev1stud.io',
     replyTo: proposerEmail,
     subject: `[데브허브 제휴 제안] ${subject}`,
-    html: `<p>회사/기관명: ${escapeHtml(organizationName)}</p><p>제안자명: ${escapeHtml(proposerName)}</p><p>전화번호: ${escapeHtml(proposerPhone)}</p><p>이메일: ${escapeHtml(proposerEmail)}</p>${homepageUrl ? `<p>홈페이지: ${escapeHtml(homepageUrl)}</p>` : ''}<p style="white-space:pre-wrap">${escapeHtml(content)}</p>`,
+    html: createMailHtml(
+      '제휴 제안',
+      `<p>회사/기관명: ${escapeHtml(organizationName)}</p><p>제안자명: ${escapeHtml(proposerName)}</p><p>전화번호: ${escapeHtml(proposerPhone)}</p><p>이메일: ${escapeHtml(proposerEmail)}</p>${homepageUrl ? `<p>홈페이지: ${escapeHtml(homepageUrl)}</p>` : ''}<p style="white-space:pre-wrap">${escapeHtml(content)}</p>`,
+    ),
     attachments,
   });
   if (sendResult.error) throw new Error(sendResult.error.message || '제휴 제안 메일을 보내지 못했습니다.');

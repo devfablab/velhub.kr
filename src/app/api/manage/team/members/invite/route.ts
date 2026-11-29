@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto';
 import { Resend } from 'resend';
 import { createInviteEmailProof } from '@/lib/auth/inviteEmailProof';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
+import { createMailHtml } from '@/lib/notifications/mailTemplate';
 import { NOTIFICATION_TYPE } from '@/lib/notifications/types';
 import verifySession from '@/lib/session/verifySession';
 import { normalizeText } from '@/lib/utils';
@@ -84,18 +85,9 @@ async function sendInviteEmail(params: {
     from,
     to: params.email,
     subject: `[${siteLabel}] 팀블로그 초대`,
-    html: `
-      <table style="border-collapse:collapse;width:100%;border-style:none;margin-left:auto;margin-right:auto" border="0">
-        <tr>
-          <td style="background-color:#181818">
-            <div style="max-width:575px;width:100%;padding:23px;box-sizing:border-box;margin:0 auto"><img style="border-style:none" src="https://velhub.xyz/velhub-1-webmail.png" alt="데브허브" width="106" height="24"></div>
-          </td>
-        </tr>
-        <tr>
-          <td>
-            <div style="max-width:575px;width:100%;padding:23px;margin:0 auto;box-sizing:border-box;font-family:'Apple SD Gothic Neo', 'Noto Sans KR','Malgun Gothic', '맑은 고딕', sans-serif;">
-              <h1>팀블로그 초대</h1>
-              <table style="border-collapse:collapse;width:100%;border-style:none;margin-left:auto;margin-right:auto" border="0">
+    html: createMailHtml(
+      '팀블로그 초대',
+      `<table style="border-collapse:collapse;width:100%;border-style:none;margin-left:auto;margin-right:auto" border="0">
                 <tr>
                   <td style="background-color:#181818;color:#d7d7d7;height:53px;text-align:center;font-weight:bolder">사이트</td>
                   <td style="background-color:#181818;color:#d7d7d7;text-align:center;font-weight:bolder">역할</td>
@@ -112,17 +104,8 @@ async function sendInviteEmail(params: {
                   <td style="background-color:#181818;height:1px"></td>
                 </tr>
               </table>
-              <p style="text-align:center"><a href="${inviteUrl}" style="background-color:#eeb400;color:#181818;display:inline-block;padding:12px 12px;font-weight:bolder;text-decoration:none">가입하러 가기</a></p>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <td style="background-color:#181818">
-            <div style="max-width:575px;width:100%;padding:23px;margin:0 auto;box-sizing:border-box;font-family:'Apple SD Gothic Neo', 'Noto Sans KR','Malgun Gothic', '맑은 고딕', sans-serif;"><span style="color:#d7d7d7;font-size:12px">&copy; <img src="https://velhub.xyz/velhub-2-webmail.png" alt="데브런닷스튜디오" width="90" height="12"> All rights reserved. <strong style="color:#ff69b4;padding-left:12px">&hearts; velhub</strong></span></div>
-          </td>
-        </tr>
-      </table>
-    `,
+              <p style="text-align:center"><a href="${inviteUrl}" style="background-color:#eeb400;color:#181818;display:inline-block;padding:12px 23px;border-radius:12px;font-weight:bolder;text-decoration:none">가입하러 가기</a></p>`,
+    ),
   });
 }
 

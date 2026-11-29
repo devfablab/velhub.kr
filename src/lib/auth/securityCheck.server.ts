@@ -8,6 +8,7 @@ import { redis } from '@/lib/clients/redis';
 import { getMailFrom, getResendClient } from '@/lib/clients/resend';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { createLookupHash } from '@/lib/encryption/encrypt';
+import { createMailHtml } from '@/lib/notifications/mailTemplate';
 import type { SessionClaims } from '@/lib/session/server';
 
 type HeaderReader = {
@@ -357,7 +358,10 @@ export async function sendSecurityEmailCode(userId: string, sessionId: string) {
     from: getMailFrom(),
     to: email,
     subject: '[데브허브] 본인 확인 인증번호',
-    html: `<div style="font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#181818;line-height:1.6"><h1>본인 확인 인증번호</h1><p>아래 6자리 인증번호를 본인 확인 화면에 입력해 주세요. 인증번호는 5분 동안만 쓸 수 있습니다.</p><p style="font-size:28px;font-weight:700;letter-spacing:8px">${code}</p><p>직접 요청하지 않았다면 다른 사람이 계정에 접속하려는 것일 수 있습니다. 보안 비밀번호를 다른 사람에게 알려 주지 마세요.</p></div>`,
+    html: createMailHtml(
+      '본인 확인 인증번호',
+      `<p>아래 6자리 인증번호를 본인 확인 화면에 입력해 주세요. 인증번호는 5분 동안만 쓸 수 있습니다.</p><p style="font-size:28px;font-weight:700;letter-spacing:8px">${code}</p><p>직접 요청하지 않았다면 다른 사람이 계정에 접속하려는 것일 수 있습니다. 보안 비밀번호를 다른 사람에게 알려 주지 마세요.</p>`,
+    ),
   });
 
   if (sendResult.error) {
