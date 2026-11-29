@@ -830,6 +830,11 @@ export default function Opt({
           <div className={`content ${styles.content} ${styles['content-manage']} ${styles.Content}`}>
             <div className={`paper ${styles.paper}`}>
               <Captcha purpose="blog-post" onPass={handleCaptchaPass} />
+              <Box sx={{ pt: 2 }}>
+                <Anchor href={`/${siteName}/manage/contents/posts`} className="button small normal">
+                  취소
+                </Anchor>
+              </Box>
             </div>
           </div>
         </div>

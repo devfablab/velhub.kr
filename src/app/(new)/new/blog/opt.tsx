@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
 import { type JSX, useEffect, useRef, useState } from 'react';
@@ -555,6 +556,64 @@ export default function Opt() {
     return (
       <div className={`paper ${styles.paper}`}>
         <Captcha purpose="site-new" onPass={handleCaptchaPass} />
+        <Box sx={{ pt: 2 }}>
+          <button type="button" className="button small normal" onClick={openCancelDialog}>
+            개설 취소
+          </button>
+        </Box>
+        {isMobile ? (
+          <Drawer
+            anchor="bottom"
+            open={isCancelDialogOpen}
+            onClose={closeCancelDialog}
+            className="VhiDrawer-bottom VhiDrawer-bottom-service"
+            slotProps={{ paper: { 'aria-labelledby': 'new-blog-drawer-title' } }}
+          >
+            <h2 id="new-blog-drawer-title">개설 취소</h2>
+            <Tooltip title="닫기">
+              <button type="button" className="close-button" onClick={closeCancelDialog}>
+                <CloseRoundedIcon />
+              </button>
+            </Tooltip>
+            <div className="VhiDrawer-bottom-content">
+              <Typography>정말로 개설을 취소하시겠어요?</Typography>
+            </div>
+            <div className="drawer-dialog-actions">
+              <button type="button" className="cancel-button" onClick={closeCancelDialog}>
+                닫기
+              </button>
+              <button type="button" className="danger-button" onClick={handleConfirmCancel}>
+                개설 취소
+              </button>
+            </div>
+          </Drawer>
+        ) : (
+          <Dialog
+            open={isCancelDialogOpen}
+            onClose={closeCancelDialog}
+            fullWidth
+            maxWidth="xs"
+            className="vh-dialog vh-alert-dialog"
+          >
+            <DialogTitle>개설 취소</DialogTitle>
+            <Tooltip title="닫기">
+              <button type="button" className="close-button" onClick={closeCancelDialog}>
+                <CloseRoundedIcon />
+              </button>
+            </Tooltip>
+            <DialogContent>
+              <Typography>정말로 개설을 취소하시겠어요?</Typography>
+            </DialogContent>
+            <DialogActions>
+              <button type="button" className="cancel-button" onClick={closeCancelDialog}>
+                닫기
+              </button>
+              <button type="button" className="danger-button" onClick={handleConfirmCancel}>
+                개설 취소
+              </button>
+            </DialogActions>
+          </Dialog>
+        )}
       </div>
     );
   }

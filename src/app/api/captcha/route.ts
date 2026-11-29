@@ -65,6 +65,14 @@ export async function POST(request: Request) {
       subject = sessionClaims.userId;
     }
 
+    if (requestBody?.provider === 'development') {
+      if (process.env.NODE_ENV !== 'development') {
+        return Response.json({ error: FAILED_MESSAGE }, { status: 400 });
+      }
+
+      return Response.json({ passToken: createCaptchaPassToken(purpose, subject) }, { headers: NO_STORE_HEADERS });
+    }
+
     if (requestBody?.provider === 'turnstile') {
       if (!(await isFCaptchaUnavailable()) || !(await verifyTurnstileToken(token, clientIpAddress))) {
         return Response.json({ error: FAILED_MESSAGE }, { status: 400 });

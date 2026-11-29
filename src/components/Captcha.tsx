@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
+import { Checkbox, Stack } from '@mui/material';
 
 type CaptchaTheme = 'light' | 'dark';
 
@@ -47,6 +48,8 @@ declare global {
 
 type Provider = 'fcaptcha' | 'turnstile';
 
+type RequestProvider = Provider | 'development';
+
 type CaptchaResponse = { passToken?: string; fallback?: boolean; error?: string } | null;
 
 type Props = {
@@ -55,6 +58,8 @@ type Props = {
   resetKey?: number;
   onPass: (passToken: string) => void;
 };
+
+const isDevelopment = process.env.NODE_ENV === 'development';
 
 const FCAPTCHA_SERVER_URL = 'https://fcaptcha.webdecoy.com';
 const SCRIPT_SOURCES: Record<Provider, string> = {
@@ -91,7 +96,7 @@ function loadScript(provider: Provider) {
   return scriptPromises[provider];
 }
 
-async function postCaptcha(body: Record<string, string>) {
+async function postCaptcha(body: Record<string, string> & { provider?: RequestProvider }) {
   const response = await fetch('/api/captcha', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -106,6 +111,7 @@ export default function Captcha({ purpose, theme = 'light', resetKey = 0, onPass
   const onPassReference = useRef(onPass);
   const [provider, setProvider] = useState<Provider>('fcaptcha');
   const [errorMessage, setErrorMessage] = useState('');
+  const [isBypassChecked, setIsBypassChecked] = useState(false);
 
   useEffect(() => {
     onPassReference.current = onPass;
@@ -223,15 +229,45 @@ export default function Captcha({ purpose, theme = 'light', resetKey = 0, onPass
     };
   }, [provider, purpose, theme, resetKey]);
 
+  async function handleBypassChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const isChecked = event.target.checked;
+    setIsBypassChecked(isChecked);
+
+    if (!isChecked) return;
+
+    setErrorMessage('');
+
+    try {
+      const { ok, result } = await postCaptcha({ provider: 'development', token: 'development', purpose });
+
+      if (!ok || !result?.passToken) {
+        setIsBypassChecked(false);
+        setErrorMessage(result?.error || FAILED_MESSAGE);
+        return;
+      }
+
+      onPassReference.current(result.passToken);
+    } catch {
+      setIsBypassChecked(false);
+      setErrorMessage(FAILED_MESSAGE);
+    }
+  }
+
   return (
-    <div>
+    <Stack direction="row" gap={1}>
       <div ref={containerReference} key={`${provider}-${resetKey}`} />
+      {isDevelopment ? (
+        <label>
+          <Checkbox size="small" checked={isBypassChecked} onChange={(event) => void handleBypassChange(event)} />
+          <span>개발환경 캡챠 바이패스</span>
+        </label>
+      ) : null}
       {errorMessage ? (
         <p className="alert error" role="alert">
           <ErrorOutlineRoundedIcon />
           <span>{errorMessage}</span>
         </p>
       ) : null}
-    </div>
+    </Stack>
   );
 }
