@@ -1170,9 +1170,13 @@
           gap: ds.rem(3)
           font-size: ds.rem(14)
           color: ds.$hex-secondary
+          transition: all .4s cubic-bezier(.4,0,.2,1)
 
           html[data-theme="yellow-dark"] &
             color: ds.$hex-light
+
+          &:hover, &:focus-visible
+            color: ds.$hex-action
 
           span
             @include ds.fw(pre, 600)
@@ -1244,9 +1248,15 @@
               position: relative
               overflow: hidden
 
+              &:hover, &:focus-visible
+                p, .tail
+                  color: ds.$hex-white
+                  opacity: 1
+
               strong, p, div
                 z-index: 1
                 position: relative
+                transition: all .4s cubic-bezier(.4,0,.2,1)
 
               strong
                 @include ds.fw(neo, 800)
@@ -2167,6 +2177,10 @@
     display: flex
     flex-direction: column
     gap: ds.rem(12)
+
+    &:hover, &:focus-visible
+      strong
+        text-decoration: underline
 
     .thumbnail
       position: relative

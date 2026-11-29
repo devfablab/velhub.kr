@@ -2262,14 +2262,16 @@ export default function Opt({
                 ) : null}
 
                 {isBasicBoard && selectedBoardKey ? (
-                  <PostAttachmentUploader
-                    boardName={selectedBoardKey}
-                    disabled={isSubmittingDraft || isSubmittingPublish}
-                    onChange={setAttachments}
-                    onUploadStateChange={setHasIncompleteAttachmentUpload}
-                    siteName={siteName}
-                    value={attachments}
-                  />
+                  <div className="paper">
+                    <PostAttachmentUploader
+                      boardName={selectedBoardKey}
+                      disabled={isSubmittingDraft || isSubmittingPublish}
+                      onChange={setAttachments}
+                      onUploadStateChange={setHasIncompleteAttachmentUpload}
+                      siteName={siteName}
+                      value={attachments}
+                    />
+                  </div>
                 ) : null}
 
                 <div className="paper">
