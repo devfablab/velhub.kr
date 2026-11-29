@@ -1,23 +1,15 @@
-'use client';
+import { redirect } from 'next/navigation';
+import { createPaymentResultPath, getSafeReturnPath, PAYMENT_RETURN_PARAM } from '@/lib/payments/paymentResult';
+import { normalizeText } from '@/lib/utils';
 
-import { useSearchParams } from 'next/navigation';
-import Container from '../../menu';
-import Content from '../tab';
-import styles from '@/app/hub.module.sass';
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
-export default function Page() {
-  const searchParams = useSearchParams();
-  const message = searchParams.get('message') || '결제 수단 추가가 취소되었거나 실패했습니다.';
-
-  return (
-    <Container pageTitle="결제 수단 추가 실패" pageBack="/hub/purchase">
-      <div className="container">
-        <Content>
-          <section className={`paper ${styles.paper}`}>
-            <p>{message}</p>
-          </section>
-        </Content>
-      </div>
-    </Container>
-  );
+export default async function Page({ searchParams }: Props) {
+  const query = await searchParams;
+  const value = (key: string) => normalizeText(typeof query[key] === 'string' ? query[key] : '');
+  const message = value('message') || '결제 수단 추가가 취소되었거나 실패했습니다.';
+  const returnPath = getSafeReturnPath(value(PAYMENT_RETURN_PARAM), '/hub/purchase');
+  redirect(createPaymentResultPath(returnPath, 'fail', message));
 }

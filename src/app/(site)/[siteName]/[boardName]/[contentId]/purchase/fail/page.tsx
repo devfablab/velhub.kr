@@ -1,6 +1,7 @@
+import { redirect } from 'next/navigation';
+import { createPaymentResultPath, getSafeReturnPath, PAYMENT_RETURN_PARAM } from '@/lib/payments/paymentResult';
 import { getSiteApiData } from '@/lib/service/site/getSiteApiData';
 import { normalizeText } from '@/lib/utils';
-import Opt from './opt';
 
 type Props = {
   params: Promise<{ siteName: string; boardName: string; contentId: string }>;
@@ -48,5 +49,6 @@ export default async function Page({ params, searchParams }: Props) {
     );
     logErrorMessage = result.error;
   }
-  return <Opt {...{ siteName, boardName, contentId, message, logErrorMessage }} />;
+  const returnPath = getSafeReturnPath(value(PAYMENT_RETURN_PARAM), `/${siteName}/${boardName}/${contentId}`);
+  redirect(createPaymentResultPath(returnPath, 'fail', message));
 }

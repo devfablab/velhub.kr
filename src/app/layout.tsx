@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, Suspense } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { Hahmlet, Noto_Sans_KR, Noto_Serif_KR } from 'next/font/google';
 import localFont from 'next/font/local';
@@ -15,6 +15,7 @@ import SecurityCheckGuard from '@/components/auth/SecurityCheck';
 import TotpGuard from '@/components/auth/TotpGuard';
 import WithdrawalGuard from '@/components/auth/WithdrawalGuard';
 import { ChannelWorksMemberProvider } from '@/components/ChannelWorksContext';
+import PaymentResultPopup from '@/components/PaymentResultPopup';
 import ThemeProviderClient from './themeProvider';
 import './globals.sass';
 import 'slick-carousel/slick/slick-theme.css';
@@ -129,6 +130,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                       <SecurityCheckGuard needsCheck={securityState?.needsAccessCheck === true} purpose="access">
                         {sessionClaims?.userId && !needsTotp ? <RecoveryEmailReminder /> : null}
                         {children}
+                        <Suspense fallback={null}>
+                          <PaymentResultPopup />
+                        </Suspense>
                       </SecurityCheckGuard>
                     </TotpGuard>
                   </WithdrawalGuard>

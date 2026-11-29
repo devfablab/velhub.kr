@@ -1,6 +1,7 @@
+import { redirect } from 'next/navigation';
+import { createPaymentResultPath, getSafeReturnPath, PAYMENT_RETURN_PARAM } from '@/lib/payments/paymentResult';
 import { getSiteApiData } from '@/lib/service/site/getSiteApiData';
 import { normalizeText } from '@/lib/utils';
-import Opt from './opt';
 
 type Props = {
   params: Promise<{ siteName: string; boardName: string }>;
@@ -45,5 +46,12 @@ export default async function Page({ params, searchParams }: Props) {
     );
     errorMessage = result.error;
   }
-  return <Opt {...{ siteName, boardName, errorMessage }} />;
+  const returnPath = getSafeReturnPath(value(PAYMENT_RETURN_PARAM), `/${siteName}/${boardName}`);
+  redirect(
+    createPaymentResultPath(
+      returnPath,
+      errorMessage ? 'fail' : 'success',
+      errorMessage || '연재 구독이 완료되었습니다.',
+    ),
+  );
 }

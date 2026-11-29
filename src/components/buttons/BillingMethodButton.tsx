@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import * as PortOne from '@portone/browser-sdk/v2';
+import { openPaymentResult, withPaymentReturnPath } from '@/lib/payments/paymentResult';
 import { normalizeText } from '@/lib/utils';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
@@ -74,8 +75,8 @@ export default function BillingMethodButton({ siteId }: BillingMethodButtonProps
       },
       body: JSON.stringify({
         orderName: '데브허브 결제 수단 추가',
-        successUrl: `${window.location.origin}/hub/purchase/success`,
-        failUrl: `${window.location.origin}/hub/purchase/fail`,
+        successUrl: withPaymentReturnPath(`${window.location.origin}/hub/purchase/success`),
+        failUrl: withPaymentReturnPath(`${window.location.origin}/hub/purchase/fail`),
       }),
     });
 
@@ -124,7 +125,8 @@ export default function BillingMethodButton({ siteId }: BillingMethodButtonProps
     }
 
     if (billingKeyResponse.code) {
-      throw new Error(billingKeyResponse.message || '결제 수단 추가에 실패했습니다.');
+      openPaymentResult('fail', billingKeyResponse.message || '결제 수단 추가에 실패했습니다.');
+      return;
     }
 
     if (!billingKeyResponse.billingKey) {
@@ -148,7 +150,8 @@ export default function BillingMethodButton({ siteId }: BillingMethodButtonProps
     const successResult = (await successResponse.json()) as { error?: string; duplicatePaymentMethod?: boolean };
 
     if (!successResponse.ok) {
-      throw new Error(successResult.error ?? '결제 수단을 추가하지 못했습니다.');
+      openPaymentResult('fail', successResult.error ?? '결제 수단을 추가하지 못했습니다.');
+      return;
     }
 
     if (successResult.duplicatePaymentMethod) {
@@ -157,7 +160,7 @@ export default function BillingMethodButton({ siteId }: BillingMethodButtonProps
       return;
     }
 
-    window.location.reload();
+    openPaymentResult('success', '결제 수단 추가가 완료되었습니다.');
   }
 
   async function handleAddBillingMethod() {

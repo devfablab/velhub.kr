@@ -17,6 +17,7 @@ import {
 } from '@mui/material';
 import PortOne from '@portone/browser-sdk/v2';
 import { requestGuardianIdentityVerification } from '@/lib/identity/requestGuardianVerification';
+import { withPaymentReturnPath } from '@/lib/payments/paymentResult';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import MinorPaymentControl, { type MinorPaymentControlResult } from '../MinorPaymentControl';
@@ -238,8 +239,8 @@ export default function PostPurchaseButton(props: Props) {
           siteName,
           boardName,
           contentId,
-          successUrl: getSuccessUrl(props),
-          failUrl: getFailUrl(props),
+          successUrl: withPaymentReturnPath(getSuccessUrl(props)),
+          failUrl: withPaymentReturnPath(getFailUrl(props)),
           guardianIdentityVerificationId,
         }),
       });

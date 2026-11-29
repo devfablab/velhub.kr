@@ -1,8 +1,6 @@
 import { redirect } from 'next/navigation';
+import { createPaymentResultPath, getSafeReturnPath, PAYMENT_RETURN_PARAM } from '@/lib/payments/paymentResult';
 import { getHubApiData } from '@/lib/service/hub/getData';
-import Container from '../../menu';
-import Content from '../tab';
-import styles from '@/app/hub.module.sass';
 
 type BillingMethodSuccessResponse =
   | {
@@ -31,23 +29,17 @@ export default async function Page({ searchParams }: Props) {
       }),
     },
   );
+  const returnPath = getSafeReturnPath(
+    typeof params[PAYMENT_RETURN_PARAM] === 'string' ? params[PAYMENT_RETURN_PARAM] : '',
+    '/hub/purchase',
+  );
 
   if (!result.error && result.data && 'ok' in result.data && result.data.ok) {
-    redirect('/hub/purchase');
+    redirect(createPaymentResultPath(returnPath, 'success', '결제 수단 추가가 완료되었습니다.'));
   }
 
   const responseError = result.data && 'error' in result.data ? result.data.error : '';
   const message = result.error || responseError || '결제 수단을 추가하지 못했습니다.';
 
-  return (
-    <Container pageTitle="결제 수단 추가" pageBack="/hub/purchase">
-      <div className="container">
-        <Content>
-          <section className={`paper ${styles.paper}`}>
-            <p>{message}</p>
-          </section>
-        </Content>
-      </div>
-    </Container>
-  );
+  redirect(createPaymentResultPath(returnPath, 'fail', message));
 }

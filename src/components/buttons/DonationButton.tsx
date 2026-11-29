@@ -19,6 +19,7 @@ import {
 import PortOne from '@portone/browser-sdk/v2';
 import { requestGuardianIdentityVerification } from '@/lib/identity/requestGuardianVerification';
 import { formatCurrencyInput, parseCurrencyInput } from '@/lib/payments/currencyInput';
+import { withPaymentReturnPath } from '@/lib/payments/paymentResult';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import MinorPaymentControl, { type MinorPaymentControlResult } from '../MinorPaymentControl';
@@ -191,8 +192,8 @@ function createRequestBody(props: Props, amount: number) {
       contentId: props.contentId,
       commentContent: getPostDonationCommentContent(props),
       amount,
-      successUrl: getSuccessUrl(props),
-      failUrl: getFailUrl(props),
+      successUrl: withPaymentReturnPath(getSuccessUrl(props)),
+      failUrl: withPaymentReturnPath(getFailUrl(props)),
     };
   }
 
@@ -203,8 +204,8 @@ function createRequestBody(props: Props, amount: number) {
       boardName: props.boardName,
       seriesName: props.seriesName,
       amount,
-      successUrl: getSuccessUrl(props),
-      failUrl: getFailUrl(props),
+      successUrl: withPaymentReturnPath(getSuccessUrl(props)),
+      failUrl: withPaymentReturnPath(getFailUrl(props)),
     };
   }
 
@@ -212,8 +213,8 @@ function createRequestBody(props: Props, amount: number) {
     targetType: 'site',
     siteName: props.siteName,
     amount,
-    successUrl: getSuccessUrl(props),
-    failUrl: getFailUrl(props),
+    successUrl: withPaymentReturnPath(getSuccessUrl(props)),
+    failUrl: withPaymentReturnPath(getFailUrl(props)),
   };
 }
 

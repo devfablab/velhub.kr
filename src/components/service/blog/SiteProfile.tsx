@@ -25,6 +25,7 @@ import {
   Tooltip,
 } from '@mui/material';
 import * as PortOne from '@portone/browser-sdk/v2';
+import { openPaymentResult, withPaymentReturnPath } from '@/lib/payments/paymentResult';
 import { normalizeText } from '@/lib/utils';
 import DonationButton from '@/components/buttons/DonationButton';
 import AppIconAvatar from '@/components/customUI/AppIconAvatar';
@@ -328,8 +329,8 @@ export default function SiteProfile({ favoriteAction }: { favoriteAction?: React
         body: JSON.stringify({
           siteName,
           targetType: 'site',
-          successUrl: `/${siteName}/subscription/success`,
-          failUrl: `/${siteName}/subscription/fail`,
+          successUrl: withPaymentReturnPath(`/${siteName}/subscription/success`),
+          failUrl: withPaymentReturnPath(`/${siteName}/subscription/fail`),
         }),
       });
 
@@ -349,8 +350,7 @@ export default function SiteProfile({ favoriteAction }: { favoriteAction?: React
       if (result.mode === 'direct_billing') {
         setBlogSubscriptionStatus('active');
         setIsBlogSubscriptionDialogOpen(false);
-        setIsBlogSubscriptionProcessing(false);
-        window.location.reload();
+        openPaymentResult('success', '블로그 구독 가입이 완료되었습니다.');
         return;
       }
 
@@ -390,7 +390,8 @@ export default function SiteProfile({ favoriteAction }: { favoriteAction?: React
       }
 
       if (billingKeyResponse.code) {
-        throw new Error(billingKeyResponse.message || '블로그 구독 결제수단 등록에 실패했습니다.');
+        openPaymentResult('fail', billingKeyResponse.message || '블로그 구독 결제수단 등록에 실패했습니다.');
+        return;
       }
 
       if (!billingKeyResponse.billingKey) {
@@ -415,14 +416,13 @@ export default function SiteProfile({ favoriteAction }: { favoriteAction?: React
       const successResult = (await successResponse.json()) as BlogSubscriptionActionResponse;
 
       if (!successResponse.ok) {
-        setBlogSubscriptionErrorTitle(successResponse.status < 500 ? '블로그 구독' : null);
-        throw new Error(successResult.error ?? '블로그 구독 가입을 완료하지 못했습니다.');
+        openPaymentResult('fail', successResult.error ?? '블로그 구독 가입을 완료하지 못했습니다.');
+        return;
       }
 
       setBlogSubscriptionStatus('active');
       setIsBlogSubscriptionDialogOpen(false);
-      setIsBlogSubscriptionProcessing(false);
-      window.location.reload();
+      openPaymentResult('success', '블로그 구독 가입이 완료되었습니다.');
     } catch (unknownError) {
       if (unknownError instanceof Error) {
         setBlogSubscriptionErrorMessage(unknownError.message || '블로그 구독 가입을 시작하지 못했습니다.');

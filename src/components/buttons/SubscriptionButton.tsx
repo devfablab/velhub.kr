@@ -20,9 +20,9 @@ import {
 } from '@mui/material';
 import * as PortOne from '@portone/browser-sdk/v2';
 import { requestGuardianIdentityVerification } from '@/lib/identity/requestGuardianVerification';
+import { openPaymentResult, withPaymentReturnPath } from '@/lib/payments/paymentResult';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
-import PopupMessage from '@/components/PopupMessage';
 import MinorPaymentControl, { type MinorPaymentControlResult } from '../MinorPaymentControl';
 import PaymentEmailDialog from '../modals/PaymentEmailDialog';
 import PaymentTerms from '../modals/PaymentTerms';
@@ -269,7 +269,6 @@ export default function SubscriptionButton({
   const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [errorTitle, setErrorTitle] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const purchaseAvailable = siteInitialData?.purchaseAvailable ?? false;
   const [minorControlMode, setMinorControlMode] = useState<MinorPaymentControlResult['mode']>(null);
@@ -367,8 +366,8 @@ export default function SubscriptionButton({
           boardName,
           targetType,
           seriesName: selectedSeries?.series_key ?? null,
-          successUrl: `/${siteName}/${boardName}/subscription/success`,
-          failUrl: `/${siteName}/${boardName}/subscription/fail`,
+          successUrl: withPaymentReturnPath(`/${siteName}/${boardName}/subscription/success`),
+          failUrl: withPaymentReturnPath(`/${siteName}/${boardName}/subscription/fail`),
           guardianIdentityVerificationId,
         }),
       });
@@ -398,9 +397,8 @@ export default function SubscriptionButton({
       if (result.mode === 'direct_billing') {
         setSubscriptionStatus('active');
         onStatusChange?.('active');
-        setSuccessMessage(`앞으로 ${targetLabel} 월 ${formatPrice(price ?? 0)} 원 결제됩니다.`);
         setIsDialogOpen(false);
-        window.location.reload();
+        openPaymentResult('success', `앞으로 ${targetLabel} 월 ${formatPrice(price ?? 0)} 원 결제됩니다.`);
         return;
       }
 
@@ -460,7 +458,8 @@ export default function SubscriptionButton({
       }
 
       if (billingKeyResponse.code) {
-        throw new Error(billingKeyResponse.message || '구독 결제수단 등록에 실패했습니다.');
+        openPaymentResult('fail', billingKeyResponse.message || '구독 결제수단 등록에 실패했습니다.');
+        return;
       }
 
       if (!billingKeyResponse.billingKey) {
@@ -487,15 +486,14 @@ export default function SubscriptionButton({
       const successResult = (await successResponse.json()) as SubscriptionActionResponse;
 
       if (!successResponse.ok) {
-        setErrorTitle(successResponse.status < 500 ? '연재 구독' : null);
-        throw new Error('error' in successResult ? successResult.error : '구독을 완료하지 못했습니다.');
+        openPaymentResult('fail', 'error' in successResult ? successResult.error : '구독을 완료하지 못했습니다.');
+        return;
       }
 
       setSubscriptionStatus('active');
       onStatusChange?.('active');
       setIsDialogOpen(false);
-      setSuccessMessage(`앞으로 ${targetLabel} 월 ${formatPrice(price ?? 0)} 원 결제됩니다.`);
-      window.location.reload();
+      openPaymentResult('success', `앞으로 ${targetLabel} 월 ${formatPrice(price ?? 0)} 원 결제됩니다.`);
     } catch (unknownError) {
       if (unknownError instanceof Error) {
         setErrorMessage(unknownError.message || '결제에 실패했습니다. 카드 한도 확인 및 유효기간 등을 확인하세요.');
@@ -685,10 +683,6 @@ export default function SubscriptionButton({
             setErrorTitle(null);
           }}
         />
-      ) : null}
-
-      {successMessage ? (
-        <PopupMessage open={Boolean(successMessage)} message={successMessage} onClose={() => setSuccessMessage('')} />
       ) : null}
 
       {isMobile ? (

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
 import * as PortOne from '@portone/browser-sdk/v2';
+import { openPaymentResult, withPaymentReturnPath } from '@/lib/payments/paymentResult';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import DuplicateBillingMethodDialog from '@/components/modals/DuplicateBillingMethodDialog';
@@ -30,18 +30,6 @@ type BillingMethodStartResponse = {
 
 type ErrorDialogState = { title: string | null; message: string };
 
-function getBillingMethodMessage(status: string | null) {
-  if (status === 'success') {
-    return '결제수단을 변경했습니다.';
-  }
-
-  if (status === 'fail') {
-    return '결제수단을 변경하지 못했습니다. 카드 정보를 확인한 뒤 다시 시도해 주세요.';
-  }
-
-  return '';
-}
-
 function getPortOneFailureMessage(code: string | undefined) {
   const normalizedCode = code?.toUpperCase() ?? '';
   if (normalizedCode.includes('CANCEL')) return '결제수단 변경을 취소했습니다.';
@@ -52,12 +40,9 @@ function getPortOneFailureMessage(code: string | undefined) {
 }
 
 export default function ChangePaymentMethodButton() {
-  const searchParams = useSearchParams();
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorDialog, setErrorDialog] = useState<ErrorDialogState | null>(null);
   const [isDuplicatePaymentMethodDialogOpen, setIsDuplicatePaymentMethodDialogOpen] = useState(false);
-
-  const billingMethodMessage = getBillingMethodMessage(searchParams.get('billingMethod'));
 
   async function handleChangePaymentMethod() {
     try {
@@ -72,8 +57,8 @@ export default function ChangePaymentMethodButton() {
         },
         body: JSON.stringify({
           orderName: '데브허브 결제 수단 변경',
-          successUrl: `${window.location.origin}/hub/purchase/success`,
-          failUrl: `${window.location.origin}/hub/purchase/fail`,
+          successUrl: withPaymentReturnPath(`${window.location.origin}/hub/purchase/success`),
+          failUrl: withPaymentReturnPath(`${window.location.origin}/hub/purchase/fail`),
         }),
       });
 
@@ -137,7 +122,7 @@ export default function ChangePaymentMethodButton() {
       }
 
       if (billingKeyResponse.code) {
-        setErrorDialog({ title: '결제수단 변경', message: getPortOneFailureMessage(billingKeyResponse.code) });
+        openPaymentResult('fail', getPortOneFailureMessage(billingKeyResponse.code));
         return;
       }
 
@@ -168,12 +153,9 @@ export default function ChangePaymentMethodButton() {
         if (successResponse.status === 401) {
           setErrorDialog({ title: '로그인 필요', message: '로그인 후 결제수단을 변경해 주세요.' });
         } else if (successResponse.status === 400) {
-          setErrorDialog({
-            title: '결제수단 확인',
-            message: '결제수단 정보를 확인하지 못했습니다. 다시 등록해 주세요.',
-          });
+          openPaymentResult('fail', '결제수단 정보를 확인하지 못했습니다. 다시 등록해 주세요.');
         } else {
-          setErrorDialog({ title: null, message: '결제수단을 변경하지 못했습니다. 잠시 후 다시 시도해 주세요.' });
+          openPaymentResult('fail', '결제수단을 변경하지 못했습니다. 잠시 후 다시 시도해 주세요.');
         }
         return;
       }
@@ -184,7 +166,7 @@ export default function ChangePaymentMethodButton() {
         return;
       }
 
-      window.location.href = '/hub/purchase?billingMethod=success';
+      openPaymentResult('success', '결제수단을 변경했습니다.');
     } catch {
       setErrorDialog({ title: null, message: '인터넷 연결을 확인한 뒤 다시 시도해 주세요.' });
     } finally {
@@ -198,12 +180,11 @@ export default function ChangePaymentMethodButton() {
         {isProcessing ? <LoadingIndicator size={20} /> : null}
         결제수단 변경
       </button>
-      {billingMethodMessage ? <p role="status">{billingMethodMessage}</p> : null}
       <DuplicateBillingMethodDialog
         open={isDuplicatePaymentMethodDialogOpen}
         title="결제수단 변경"
         onClose={() => setIsDuplicatePaymentMethodDialogOpen(false)}
-        onConfirm={() => (window.location.href = '/hub/purchase?billingMethod=success')}
+        onConfirm={() => openPaymentResult('success', '결제수단을 변경했습니다.')}
       />
       <FormErrorDialog
         open={Boolean(errorDialog)}

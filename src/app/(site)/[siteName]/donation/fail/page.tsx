@@ -1,6 +1,7 @@
+import { redirect } from 'next/navigation';
+import { createPaymentResultPath, getSafeReturnPath, PAYMENT_RETURN_PARAM } from '@/lib/payments/paymentResult';
 import { getSiteApiData } from '@/lib/service/site/getSiteApiData';
 import { normalizeText } from '@/lib/utils';
-import Opt from './opt';
 
 type Props = {
   params: Promise<{ siteName: string }>;
@@ -43,5 +44,6 @@ export default async function Page({ params, searchParams }: Props) {
     );
     errorMessage = result.error || value('message');
   }
-  return <Opt {...{ siteName, errorMessage }} />;
+  const returnPath = getSafeReturnPath(value(PAYMENT_RETURN_PARAM), `/${siteName}`);
+  redirect(createPaymentResultPath(returnPath, 'fail', errorMessage || '후원이 취소되었거나 실패했습니다.'));
 }
