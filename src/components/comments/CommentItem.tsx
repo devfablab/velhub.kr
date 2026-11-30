@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
+import SubdirectoryArrowRightRoundedIcon from '@mui/icons-material/SubdirectoryArrowRightRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
@@ -561,7 +561,7 @@ export default function CommentItem({
               {canReply ? (
                 <Tooltip title="답글 달기">
                   <button type="button" onClick={() => onReplyClick(comment)} disabled={isSubmitting}>
-                    <ChatBubbleOutlineRoundedIcon />
+                    <SubdirectoryArrowRightRoundedIcon />
                   </button>
                 </Tooltip>
               ) : null}
