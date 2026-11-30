@@ -481,6 +481,15 @@
       @include ds.fw(pre, 600)
       font-size: ds.rem(14)
       color: rgba(ds.$rgb-tertiary, 1)
+      transition: all .4s cubic-bezier(.4,0,.2,1)
+
+      &:hover, &:focus-visible
+        box-shadow: 0 0 0 ds.rem(3) rgba(ds.$rgb-accent, .5)
+        background-color: ds.$hex-accent
+        color: ds.$hex-white
+
+        html[data-theme="yellow-dark"] &
+          color: ds.$hex-black
 
     h3
       display: flex
@@ -888,6 +897,7 @@
         background-color: transparent
         padding: 0
         color: rgba(ds.$rgb-secondary, .7)
+        transition: all .4s cubic-bezier(.4,0,.2,1)
 
         @include ds.mq(minMedium)
           gap: ds.rem(5)
@@ -898,7 +908,7 @@
         &:disabled
           opacity: .5
 
-        &.active
+        &.active, &:hover, &:focus-visible
           color: ds.$hex-accent!important
 
         svg
@@ -2669,8 +2679,10 @@
       a
         @include ds.fw(pre, 600)
         font-size: ds.rem(14)
-
         color: ds.$hex-secondary
+
+        &:hover, &:focus-visible
+          text-decoration: underline
 
         html[data-theme="yellow-dark"] &
           color: ds.$hex-light

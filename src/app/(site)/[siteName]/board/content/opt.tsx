@@ -12,8 +12,10 @@ import EditNoteRoundedIcon from '@mui/icons-material/EditNoteRounded';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded';
+import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded';
 import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined';
 import PushPinRoundedIcon from '@mui/icons-material/PushPinRounded';
+import TurnedInRoundedIcon from '@mui/icons-material/TurnedInRounded';
 import TurnedInNotRoundedIcon from '@mui/icons-material/TurnedInNotRounded';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import {
@@ -716,7 +718,7 @@ export default function Opt({
           {isTogglingLike ? (
             <CircularProgress color="inherit" aria-label="좋아요 상태 저장중" size={24} />
           ) : (
-            <FavoriteBorderRoundedIcon />
+            isLiked ? <FavoriteRoundedIcon /> : <FavoriteBorderRoundedIcon />
           )}
           <strong>좋아요</strong>
           {likeCount > 0 ? <em aria-label="좋아요 갯수">{likeCount}</em> : null}
@@ -731,7 +733,7 @@ export default function Opt({
           {isTogglingSave ? (
             <CircularProgress color="inherit" aria-label="저장" size={24} />
           ) : (
-            <TurnedInNotRoundedIcon />
+            isSaved ? <TurnedInRoundedIcon /> : <TurnedInNotRoundedIcon />
           )}
           <strong>저장</strong>
         </button>

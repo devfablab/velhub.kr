@@ -64,17 +64,26 @@
         padding: 0 ds.rem(12)!important
         font-size: ds.rem(14)!important
         color: ds.$hex-primary
+        transition: all .4s cubic-bezier(.4,0,.2,1)
 
         html[data-theme="yellow-dark"] &
           color: ds.$hex-bright
 
+        &:not(:disabled)
+          &:hover, &:focus-visible
+            color: ds.$hex-accent
+
         &:disabled
           opacity: .2
-          cursor: not-allowed
 
       .cancel-button
         opacity: .5
         @include ds.fw(pre, 400)
+
+        &:hover, &:focus-visible
+          text-decoration: underline
+          opacity: 1
+          @include ds.fw(pre, 600)
 
       .submit-button
         @include ds.fw(pre, 600)
@@ -89,11 +98,17 @@
       border: 1px solid rgba(ds.$rgb-tertiary, .2)
       background-color: rgba(ds.$rgb-bright, .5)
       color: rgba(ds.$rgb-primary, .7)
+      transition: all .4s cubic-bezier(.4,0,.2,1)
 
       html[data-theme="yellow-dark"] &
         border: 1px solid rgba(ds.$rgb-tertiary, .5)
         background-color: rgba(ds.$rgb-primary, .5)
         color: rgba(ds.$rgb-bright, .7)
+
+    a, textarea
+      &:hover, &:focus-visible
+        border-color: ds.$hex-accent
+        box-shadow: 0 0 0 ds.rem(3) rgba(ds.$rgb-accent, .5)
 
     a, p
       line-height: 1

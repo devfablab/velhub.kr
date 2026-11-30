@@ -455,7 +455,7 @@ function BlogRecentPosts({ boardName, siteName }: { boardName: string; siteName:
           `/api/boards/${encodeURIComponent(boardName)}?${new URLSearchParams({
             siteName,
             page: '1',
-            size: '12',
+            size: '9',
             includePin: 'false',
           }).toString()}`,
           { signal: controller.signal },

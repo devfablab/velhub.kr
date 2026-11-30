@@ -238,6 +238,9 @@ button
   html[data-theme="yellow-dark"] &
     color: ds.$hex-bright
 
+  &:disabled
+    cursor: not-allowed
+
 input
   color: ds.$hex-primary
 
@@ -1324,13 +1327,14 @@ html[data-site-type='blog']
       color: ds.$hex-accent
       transition: all .4s cubic-bezier(.4,0,.2,1)
 
-      &:hover, &:focus-visible
-        box-shadow: 0 0 0 ds.rem(3) rgba(ds.$rgb-accent, .5)
-        background-color: ds.$hex-accent
-        color: ds.$hex-white
+      &:not(:disabled)
+        &:hover, &:focus-visible
+          box-shadow: 0 0 0 ds.rem(3) rgba(ds.$rgb-accent, .5)
+          background-color: ds.$hex-accent
+          color: ds.$hex-white
 
-        html[data-theme="yellow-dark"] &
-          color: ds.$hex-black
+          html[data-theme="yellow-dark"] &
+            color: ds.$hex-black
 
       &.delete-button
         background-color: transparent!important
@@ -1520,8 +1524,7 @@ html[data-site-type='blog']
     .VhiDrawer-bottom-content
       max-height: 100vh
       overflow-y: auto
-      padding-right: ds.rem(3)
-      padding-left: ds.rem(3)
+      padding: ds.rem(3)
 
 .VhiDialog
   div[role="dialog"]
@@ -1639,14 +1642,19 @@ html[data-site-type='blog']
           border-radius: ds.rem(7)
           @include ds.fw(pre, 700)
           font-size: ds.rem(16)
-          background-color: ds.$hex-accent
           white-space: nowrap
-          color: ds.$hex-bright
           background-color: rgba(ds.$rgb-accent, .1)
           color: ds.$hex-accent
+          transition: all .4s cubic-bezier(.4,0,.2,1)
 
-          &:hover, &:focus-visible
-            box-shadow: 0 0 0 ds.rem(3) rgba(ds.$rgb-accent, .5)
+          &:not(:disabled)
+            &:hover, &:focus-visible
+              box-shadow: 0 0 0 ds.rem(3) rgba(ds.$rgb-accent, .5)
+              background-color: ds.$hex-accent
+              color: ds.$hex-white
+
+              html[data-theme="yellow-dark"] &
+                color: ds.$hex-black
 
           &.delete-button
             background-color: transparent!important
