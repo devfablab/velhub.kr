@@ -1206,6 +1206,10 @@
       margin-top: ds.rem(-32)
       padding-top: ds.rem(38)
 
+      @include ds.mq(minMedium)
+        :global(.slick-list)
+          mask-image: linear-gradient(to right, #000 calc(100% - ds.rem(80)), transparent)
+
       .slick-arrow
         position: absolute
         top: 0
@@ -1329,6 +1333,10 @@
       position: relative
       margin-top: ds.rem(-32)
       padding-top: ds.rem(39)
+
+      @include ds.mq(minMedium)
+        :global(.slick-list)
+          mask-image: linear-gradient(to right, #000 calc(100% - ds.rem(80)), transparent)
 
       .slick-arrow
         position: absolute
