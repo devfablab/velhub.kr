@@ -1,6 +1,6 @@
 'use client';
 
-import { type MouseEvent, type SyntheticEvent, useState } from 'react';
+import { type MouseEvent, type ReactNode, type SyntheticEvent, useState } from 'react';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
@@ -36,6 +36,13 @@ import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import styles from '@/app/reports.module.sass';
 
+export type ReportMenuItem = {
+  label: string;
+  icon: ReactNode;
+  disabled?: boolean;
+  onClick: () => void;
+};
+
 type ReportButtonProps = {
   targetType: ReportTargetType;
   reportItemsTargetType?: ReportTargetType;
@@ -45,6 +52,7 @@ type ReportButtonProps = {
   commentId?: string | number | null;
   triggerLabel?: string;
   menuLabel?: string;
+  menuItems?: ReportMenuItem[];
 };
 
 type ReportResponse = {
@@ -73,6 +81,7 @@ export default function ReportButton({
   commentId = null,
   triggerLabel,
   menuLabel,
+  menuItems = [],
 }: ReportButtonProps) {
   const [menuAnchorElement, setMenuAnchorElement] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
@@ -317,13 +326,27 @@ export default function ReportButton({
         </button>
       ) : (
         <>
-          <Tooltip title="신고 메뉴 열기">
+          <Tooltip title={menuItems.length ? '부가 메뉴 열기' : '신고 메뉴 열기'}>
             <IconButton type="button" aria-haspopup="menu" onClick={handleMenuOpen}>
               <MoreHorizIcon />
             </IconButton>
           </Tooltip>
 
           <Menu anchorEl={menuAnchorElement} open={menuOpen} onClose={handleMenuClose}>
+            {menuItems.map((menuItem) => (
+              <MenuItem
+                key={menuItem.label}
+                dense
+                disabled={menuItem.disabled}
+                onClick={() => {
+                  handleMenuClose();
+                  menuItem.onClick();
+                }}
+              >
+                <ListItemIcon>{menuItem.icon}</ListItemIcon>
+                <ListItemText>{menuItem.label}</ListItemText>
+              </MenuItem>
+            ))}
             <MenuItem dense onClick={handleOpen}>
               <ListItemIcon>
                 <ReportOutlinedIcon fontSize="small" />

@@ -1,9 +1,17 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
+import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
 import InfoOutlineRoundedIcon from '@mui/icons-material/InfoOutlineRounded';
+import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
+import ThumbDownAltRoundedIcon from '@mui/icons-material/ThumbDownAltRounded';
+import ThumbDownOffAltRoundedIcon from '@mui/icons-material/ThumbDownOffAltRounded';
+import ThumbUpAltRoundedIcon from '@mui/icons-material/ThumbUpAltRounded';
+import ThumbUpOffAltRoundedIcon from '@mui/icons-material/ThumbUpOffAltRounded';
 import {
   Avatar,
   Chip,
@@ -23,7 +31,7 @@ import CommentForm, { type CommentImageChange } from '@/components/comments/Comm
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import OptimizedImage from '@/components/OptimizedImage';
 import YoutubeTimestampText from '@/components/service/YoutubeTimestampText';
-import ReportButton from '../buttons/ReportButton';
+import ReportButton, { type ReportMenuItem } from '../buttons/ReportButton';
 import CommunityMemberMenu from '../service/community/CommunityMemberMenu';
 import styles from '@/app/comments.module.sass';
 
@@ -296,6 +304,41 @@ export default function CommentItem({
     };
   })();
 
+  const canReact = !comment.is_deleted && !comment.is_blinded && (isCommentLikeEnabled || isCommentDislikeEnabled);
+  const canReply = depth === 0 && !comment.is_deleted && !comment.is_blinded;
+  const commentMenuItems: ReportMenuItem[] = [
+    ...(comment.can_pin
+      ? [
+          {
+            label: comment.is_pinned ? '댓글 고정 취소' : '댓글 고정',
+            icon: <PushPinOutlinedIcon fontSize="small" />,
+            disabled: isSubmitting,
+            onClick: () => setConfirmAction(comment.is_pinned ? 'unpin' : 'pin'),
+          },
+        ]
+      : []),
+    ...(comment.can_edit
+      ? [
+          {
+            label: '수정',
+            icon: <EditRoundedIcon fontSize="small" />,
+            disabled: isSubmitting || isEditing,
+            onClick: () => setIsEditing(true),
+          },
+        ]
+      : []),
+    ...(comment.can_delete || isStaff
+      ? [
+          {
+            label: '삭제',
+            icon: <DeleteOutlineRoundedIcon fontSize="small" />,
+            disabled: isSubmitting,
+            onClick: () => setConfirmAction('delete'),
+          },
+        ]
+      : []),
+  ];
+
   async function handleEdit(content: string, image: CommentImageChange) {
     const submitError = await onEdit(comment.id, content, image);
 
@@ -403,6 +446,7 @@ export default function CommentItem({
             boardName={boardName}
             contentId={contentId}
             commentId={comment.id}
+            menuItems={commentMenuItems}
           />
         </div>
 
@@ -484,56 +528,44 @@ export default function CommentItem({
         <div className={styles.options}>
           <time>{formatDateTime(comment.created_at)}</time>
 
-          {isCommentLikeEnabled && !comment.is_deleted && !comment.is_blinded ? (
-            <button
-              type="button"
-              onClick={() => void handleLike()}
-              disabled={isSubmitting || isReacting}
-              className={comment.is_liked ? styles.active : undefined}
-              aria-pressed={Boolean(comment.is_liked)}
-            >
-              좋아요
-            </button>
-          ) : null}
+          {canReact || canReply ? (
+            <div className={styles.reactions}>
+              {canReact && isCommentLikeEnabled ? (
+                <Tooltip title={comment.is_liked ? '좋아요 취소' : '좋아요'}>
+                  <button
+                    type="button"
+                    onClick={() => void handleLike()}
+                    disabled={isSubmitting || isReacting}
+                    className={comment.is_liked ? styles.active : undefined}
+                    aria-pressed={Boolean(comment.is_liked)}
+                  >
+                    {comment.is_liked ? <ThumbUpAltRoundedIcon /> : <ThumbUpOffAltRoundedIcon />}
+                  </button>
+                </Tooltip>
+              ) : null}
 
-          {isCommentDislikeEnabled && !comment.is_deleted && !comment.is_blinded ? (
-            <button
-              type="button"
-              onClick={() => void handleDislike()}
-              disabled={isSubmitting || isReacting}
-              className={comment.is_disliked ? styles.active : undefined}
-              aria-pressed={Boolean(comment.is_disliked)}
-            >
-              싫어요
-            </button>
-          ) : null}
+              {canReact && isCommentDislikeEnabled ? (
+                <Tooltip title={comment.is_disliked ? '싫어요 취소' : '싫어요'}>
+                  <button
+                    type="button"
+                    onClick={() => void handleDislike()}
+                    disabled={isSubmitting || isReacting}
+                    className={comment.is_disliked ? styles.active : undefined}
+                    aria-pressed={Boolean(comment.is_disliked)}
+                  >
+                    {comment.is_disliked ? <ThumbDownAltRoundedIcon /> : <ThumbDownOffAltRoundedIcon />}
+                  </button>
+                </Tooltip>
+              ) : null}
 
-          {depth === 0 && !comment.is_deleted && !comment.is_blinded ? (
-            <button type="button" onClick={() => onReplyClick(comment)} disabled={isSubmitting}>
-              답글 달기
-            </button>
-          ) : null}
-
-          {comment.can_edit ? (
-            <button type="button" onClick={() => setIsEditing(true)} disabled={isSubmitting || isEditing}>
-              수정
-            </button>
-          ) : null}
-
-          {comment.can_pin ? (
-            <button
-              type="button"
-              onClick={() => setConfirmAction(comment.is_pinned ? 'unpin' : 'pin')}
-              disabled={isSubmitting}
-            >
-              {comment.is_pinned ? '댓글 고정취소' : '댓글 고정'}
-            </button>
-          ) : null}
-
-          {comment.can_delete || isStaff ? (
-            <button type="button" onClick={() => setConfirmAction('delete')} disabled={isSubmitting}>
-              삭제
-            </button>
+              {canReply ? (
+                <Tooltip title="답글 달기">
+                  <button type="button" onClick={() => onReplyClick(comment)} disabled={isSubmitting}>
+                    <ChatBubbleOutlineRoundedIcon />
+                  </button>
+                </Tooltip>
+              ) : null}
+            </div>
           ) : null}
         </div>
 

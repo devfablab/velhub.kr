@@ -39,7 +39,7 @@
       bottom: ds.rem(12)
       display: flex
       justify-content: flex-end
-      gap: ds.rem(7)
+      gap: ds.rem(3)
 
       .submit, .cancel-button, .submit-button
         display: flex
@@ -122,7 +122,7 @@
       line-height: 1.25
 
       &.reply-textarea
-        padding-top: ds.rem(32)
+        padding-top: ds.rem(38)
 
     strong
       @include ds.fw(pre, 700)
@@ -135,23 +135,14 @@
   .comment-image-preview
     position: relative
     width: 50%
-    margin-top: ds.rem(7)
+    margin-top: ds.rem(23)
 
     img
       display: block
       width: 100%
       height: auto
       border-radius: ds.rem(12)
-
-    button
-      position: absolute
-      top: ds.rem(7)
-      right: ds.rem(7)
-      padding: ds.rem(3) ds.rem(7)
-      border-radius: ds.rem(12)
-      font-size: ds.rem(12)
-      background-color: rgba(ds.$rgb-primary, .7)
-      color: ds.$hex-bright
+      margin: ds.rem(12) 0
 
   .comment-items
     display: flex
@@ -184,7 +175,7 @@
       .comment-detail
         display: flex
         flex-direction: column
-        gap: ds.rem(5)
+        gap: ds.rem(12)
         @include ds.col
 
         .comment-author-info
@@ -199,6 +190,7 @@
 
           cite
             @include ds.fw(pre, 600)
+            font-size: ds.rem(14)
 
           .membership-fan-badge
             width: ds.rem(16)
@@ -264,23 +256,47 @@
             @include ds.fw(pre, 700)
             color: ds.$hex-accent
 
-        .options
+        > .options
           display: flex
-          gap: ds.rem(7)
+          flex-direction: column
+          align-items: flex-start
+          gap: ds.rem(4)
           font-size: ds.rem(12)
 
           time
             @include ds.fw(pre, 700)
-            opacity: .7
+            opacity: .5
 
-          button
-            background-color: transparent
-            padding: 0
-            font-size: ds.rem(12)
+          .reactions
+            display: flex
+            gap: ds.rem(12)
+            margin-left: ds.rem(-2)
 
-            &.active
-              @include ds.fw(pre, 700)
-              color: ds.$hex-accent
+            button
+              display: flex
+              justify-content: center
+              align-items: center
+              width: ds.rem(20)
+              height: ds.rem(20)
+              padding: 0
+              border-radius: 50%
+              background-color: transparent
+              color: inherit
+              opacity: .5
+              transition: all .4s cubic-bezier(.4,0,.2,1)
+
+              svg
+                width: ds.rem(16)
+                height: ds.rem(16)
+
+              &:not(:disabled)
+                &:hover, &:focus-visible
+                  opacity: 1
+                  color: ds.$hex-accent
+
+              &.active
+                opacity: 1
+                color: ds.$hex-accent
 
         .comment-replies
           display: flex

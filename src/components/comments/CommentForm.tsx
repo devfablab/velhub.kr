@@ -2,7 +2,7 @@
 
 import { type ChangeEvent, JSX, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
-import { styled } from '@mui/material';
+import { styled, Typography } from '@mui/material';
 import Avatar from '@mui/material/Avatar';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import styles from '@/app/comments.module.sass';
@@ -261,7 +261,7 @@ export default function CommentForm({
 
             {renderDonationAction?.(formId)}
 
-            <button type="submit" disabled={isSubmitting} className={styles['submit-button']}>
+            <button type="submit" disabled={isSubmitting || !content.trim()} className={styles['submit-button']}>
               {isSubmitting ? <LoadingIndicator size={20} /> : null}
               {submitLabel}
             </button>
@@ -269,8 +269,9 @@ export default function CommentForm({
         </div>
         {shownImageUrl ? (
           <div className={styles['comment-image-preview']}>
-            <img src={shownImageUrl} alt="댓글에 첨부할 이미지" />
-            <button type="button" disabled={isSubmitting} onClick={handleImageRemove}>
+            <Typography variant="subtitle2">이미지 미리보기</Typography>
+            <img src={shownImageUrl} alt="" />
+            <button type="button" disabled={isSubmitting} onClick={handleImageRemove} className="button small action">
               이미지 삭제
             </button>
           </div>
