@@ -333,15 +333,6 @@ export default function BlogVideoUploader({ siteName, disabled = false, value, o
     }
   }
 
-  async function handleRemoveThumbnail() {
-    if (!value) {
-      return;
-    }
-
-    await deleteUnsavedThumbnail(value.thumbnailImage);
-    onChange({ ...value, thumbnailImage: null, thumbnailImageUrl: '' });
-  }
-
   const uploaded = typeof uppyFile?.progress.bytesUploaded === 'number' ? uppyFile.progress.bytesUploaded : 0;
   const total =
     typeof uppyFile?.progress.bytesTotal === 'number' ? uppyFile.progress.bytesTotal : (uppyFile?.size ?? 0);
@@ -454,7 +445,7 @@ export default function BlogVideoUploader({ siteName, disabled = false, value, o
       {value ? (
         <Stack direction="column" gap={1.5}>
           <Stack gap={0.5}>
-            <Typography variant="subtitle2">영상 썸네일</Typography>
+            <Typography variant="subtitle2">영상 썸네일 *</Typography>
             <Typography variant="body2">1280 x 720 크기로 맞춰집니다. 1MB 이하 png, jpg, webp 이미지.</Typography>
           </Stack>
           <VisuallyHiddenInput
@@ -481,16 +472,6 @@ export default function BlogVideoUploader({ siteName, disabled = false, value, o
               {isUploadingThumbnail ? <LoadingIndicator size={20} /> : null}
               {value.thumbnailImageUrl ? '이미지 교체' : '이미지 추가'}
             </button>
-            {value.thumbnailImageUrl ? (
-              <button
-                type="button"
-                className="button small default"
-                disabled={disabled || isUploadingThumbnail}
-                onClick={() => void handleRemoveThumbnail()}
-              >
-                이미지 삭제
-              </button>
-            ) : null}
           </Stack>
         </Stack>
       ) : null}

@@ -9,6 +9,7 @@ import sharp from 'sharp';
 import subsetFont from 'subset-font';
 import { r2Storage } from '@/lib/clients/r2Storage';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
+import { getBlogVideoThumbnailUrl } from '@/lib/service/site/blog/blogVideos.server';
 import { decryptNullable } from '@/lib/users/utils';
 import { normalizeText } from '@/lib/utils';
 
@@ -635,6 +636,35 @@ async function generateCollectionImage(table: 'board_categories' | 'board_series
   await saveImage(table, id, row.auto_og_image as string | null, image);
 }
 
+async function renderVideoThumbnailImage(postId: string | number) {
+  const supabaseAdmin = getSupabaseAdmin();
+  const videoResult = await supabaseAdmin
+    .from('blog_videos')
+    .select('thumbnail_image')
+    .eq('post_id', postId)
+    .maybeSingle();
+  const thumbnailUrl = getBlogVideoThumbnailUrl(normalizeText(videoResult.data?.thumbnail_image));
+
+  if (!thumbnailUrl) {
+    return null;
+  }
+
+  try {
+    const response = await fetch(thumbnailUrl, { signal: AbortSignal.timeout(IMAGE_FETCH_TIMEOUT_MS) });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    return await sharp(Buffer.from(await response.arrayBuffer()))
+      .resize(IMAGE_WIDTH, IMAGE_HEIGHT, { fit: 'cover', position: 'centre' })
+      .webp()
+      .toBuffer();
+  } catch {
+    return null;
+  }
+}
+
 async function generatePostImage(postId: string | number) {
   const supabaseAdmin = getSupabaseAdmin();
   const postResult = await supabaseAdmin
@@ -665,6 +695,13 @@ async function generatePostImage(postId: string | number) {
   const site = await getSite(post.site_id);
 
   if (!site || site.site_type !== 'blog') {
+    return;
+  }
+
+  const videoThumbnail = await renderVideoThumbnailImage(post.id);
+
+  if (videoThumbnail) {
+    await saveImage('posts', post.id, post.auto_og_image, videoThumbnail);
     return;
   }
 

@@ -190,7 +190,11 @@ export async function saveBlogVideo({
     throw new Error('영상은 구독 연재 글에만 올릴 수 있습니다.');
   }
 
-  if (video.thumbnailImage && !isBlogVideoThumbnailPath(video.thumbnailImage)) {
+  if (!video.thumbnailImage) {
+    throw new Error('영상 썸네일을 등록해 주세요.');
+  }
+
+  if (!isBlogVideoThumbnailPath(video.thumbnailImage)) {
     throw new Error('영상 썸네일 경로가 유효하지 않습니다.');
   }
 

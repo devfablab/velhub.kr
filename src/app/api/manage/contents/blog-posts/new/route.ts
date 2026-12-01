@@ -11,6 +11,7 @@ import {
 import { normalizeBlogVideoValue } from '@/lib/service/site/blog/blogVideos';
 import { saveBlogVideo } from '@/lib/service/site/blog/blogVideos.server';
 import verifySession from '@/lib/session/verifySession';
+import { scheduleAutoOgImage } from '@/lib/site/autoOgImage.server';
 import { normalizeText } from '@/lib/utils';
 
 type RequestBody = {
@@ -302,6 +303,8 @@ export async function POST(request: Request) {
         throw recommendationError;
       }
     }
+
+    scheduleAutoOgImage({ type: 'post', postId: createdPost.post_id });
 
     return Response.json({
       ok: true,

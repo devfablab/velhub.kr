@@ -667,6 +667,13 @@ export default function Opt({
       return;
     }
 
+    if (video && !video.thumbnailImage) {
+      const message = '영상 썸네일을 등록해 주세요.';
+      setErrorMessage(message);
+      setFormErrorDialog({ title: '글쓰기', messages: [message] });
+      return;
+    }
+
     if (video && !isSubscriptionSeries) {
       const message = '영상은 구독 연재 글에만 올릴 수 있습니다. 구독 연재를 고르거나 영상을 삭제해 주세요.';
       setErrorMessage(message);

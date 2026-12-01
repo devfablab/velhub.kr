@@ -29,9 +29,22 @@
       object-fit: cover
       object-position: center
 
+    &.playable
+      cursor: pointer
+
+      &:hover
+        button:not(:disabled) span
+          background-color: rgba(ds.$rgb-black, .5)
+          color: rgba(ds.$rgb-accent, 1)
+
     button
       position: absolute
-      inset: 0
+      top: 50%
+      left: 50%
+      transform: translate(-50%, -50%)
+      width: ds.rem(56)
+      height: ds.rem(56)
+      border-radius: 100%
       background-color: transparent
 
       &:not(:disabled)
@@ -47,12 +60,9 @@
           opacity: .5
 
       span
-        position: absolute
-        top: 50%
-        left: 50%
-        transform: translate(-50%, -50%)
-        width: ds.rem(56)
-        height: ds.rem(56)
+        display: block
+        width: 100%
+        height: 100%
         background-color: rgba(ds.$rgb-black, .3)
         color: rgba(ds.$rgb-white, 1)
         border-radius: 100%

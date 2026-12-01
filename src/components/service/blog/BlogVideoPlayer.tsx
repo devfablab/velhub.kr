@@ -16,8 +16,6 @@ type Props = {
   canPlay: boolean;
 };
 
-const LOCKED_MESSAGE = '블로그 구독자만 볼 수 있는 영상입니다.';
-
 export default function BlogVideoPlayer({ siteName, boardName, contentId, thumbnailImageUrl, canPlay }: Props) {
   const videoReference = useRef<HTMLVideoElement | null>(null);
   const [videoUrl, setVideoUrl] = useState('');
@@ -60,7 +58,11 @@ export default function BlogVideoPlayer({ siteName, boardName, contentId, thumbn
     };
   }, [boardName, canPlay, contentId, siteName]);
 
-  function handlePlayButtonClick() {
+  function handleCoverClick() {
+    if (!canPlay || !videoUrl) {
+      return;
+    }
+
     setIsCoverVisible(false);
     void videoReference.current?.play().catch(() => undefined);
   }
@@ -85,13 +87,16 @@ export default function BlogVideoPlayer({ siteName, boardName, contentId, thumbn
       ) : null}
 
       {isCoverVisible ? (
-        <div className={styles.cover}>
+        <div
+          className={`${styles.cover}${canPlay && videoUrl ? ` ${styles.playable}` : ''}`}
+          onClick={handleCoverClick}
+        >
           {thumbnailImageUrl ? <img src={thumbnailImageUrl} alt="" /> : null}
-          {!canPlay || errorMessage ? (
-            <p className={styles['cover-message']}>{canPlay ? errorMessage : LOCKED_MESSAGE}</p>
+          {!canPlay ? null : errorMessage ? (
+            <p className={styles['cover-message']}>{errorMessage}</p>
           ) : (
             <Tooltip title="영상 재생하기">
-              <button type="button" onClick={handlePlayButtonClick} disabled={!videoUrl}>
+              <button type="button" disabled={!videoUrl}>
                 <span>
                   <PlayArrowRoundedIcon />
                 </span>

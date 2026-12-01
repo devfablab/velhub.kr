@@ -16,8 +16,10 @@
 - mp4, webm, mov, m4v / H.264, VP8, VP9
 - R2 버킷 blog-videos (비공개), DB 테이블 blog_videos
 - 업로드는 첨부 파일 업로더(Uppy 멀티파트) 방식, 파일 하나만
-- 썸네일 선택, 1280x720 cover 가운데
+- 썸네일 필수, 1280x720 cover 가운데 (교체만 가능, 삭제 버튼 없음)
 - 영상 화면: 썸네일 유무와 관계없이 덮개 + 재생 버튼, 누르면 Video.js 재생
+- 볼 권한 없는 사람에게는 영상 썸네일만 보임
+- 포스팅 썸네일이 없는 영상 글은 자동 썸네일(오픈그래프) 자리에 영상 썸네일 사용
 - 블로그 구독자, 작성자, 운영진, 연재 구독자, 포스팅 구매자가 영상 글 열람 (기존 구독 연재 글 구조)
 - 블로그 구독이 끊기면(구독 끄기, 팀 블로그 전환 등) 영상 글은 삭제(비공개) 처리. 구매자는 기존 구조대로 계속 열람
 
@@ -28,6 +30,7 @@
 - [x] 글쓰기, 글 수정 화면과 저장 API 3곳
 - [x] 영상 플레이어(Video.js 10.7.1), 재생 주소 API, 글 보기 연결
 - [x] 열람 권한(본문, 영상, 댓글), 구독 끄기와 팀 블로그 전환 시 비공개, 글 보기와 재생 때도 확인
+- [x] 포스팅 썸네일 없는 영상 글은 영상 썸네일을 자동 썸네일로 저장
 - [x] 타입 검사
 
 ## 12. 변경한 파일
@@ -50,6 +53,8 @@
 | src/app/api/manage/payments/subscriptions/site, info/general/site/[siteName]/edit | 구독 끄기, 팀 전환 시 비공개 | 완료 |
 | src/components/service/blog/BlogVideoUploader.tsx, BlogVideoPlayer.tsx, src/app/blogVideo.module.sass | 업로더, 플레이어 | 완료 |
 | 글쓰기/글 수정/글 보기 opt.tsx | 업로더, 플레이어 연결 | 완료 |
+| src/lib/site/autoOgImage.server.ts | 영상 글 자동 썸네일을 영상 썸네일로 (1200x630 cover) | 완료 |
+| src/app/api/manage/contents/blog-posts/new | 출간 시 자동 썸네일 생성 호출 추가 | 완료 |
 
 ## 13. 인수인계 메모 (전환 시에만 작성)
 
