@@ -13,6 +13,8 @@ import {
   getBlogRecommendationContext,
   removeRecommendedBlogPost,
 } from '@/lib/service/site/blog/blogRecommendations.server';
+import { normalizeBlogVideoValue } from '@/lib/service/site/blog/blogVideos';
+import { saveBlogVideo } from '@/lib/service/site/blog/blogVideos.server';
 import { CO_POST_DIRECT_CHANGE_ERROR, isPostInCoPost } from '@/lib/service/site/blog/coPosts';
 import {
   canManageCommunityBoardContents,
@@ -92,6 +94,7 @@ type RequestBody = {
   drawLimit?: number | null;
   drawEndsAt?: string | null;
   attachments?: unknown;
+  video?: unknown;
 };
 
 type SubscriptionNotificationRow = {
@@ -1359,6 +1362,17 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     if (updatePost.error || !updatePost.data) {
       return Response.json({ error: '글 수정에 실패했습니다.' }, { status: 500 });
+    }
+
+    if (requestBody.video !== undefined && board.data.board_type === 'blog') {
+      await saveBlogVideo({
+        supabaseAdmin,
+        siteId: rhizomeData.id,
+        postId: currentPostId,
+        stigmaId: session.stigmaId,
+        authUserId: session.authUserId,
+        video: normalizeBlogVideoValue(requestBody.video),
+      });
     }
 
     if (shouldUpdateAttachments) {

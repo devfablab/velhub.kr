@@ -1,6 +1,7 @@
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { hasValidBlogSubscription, hasValidSeriesSubscription } from '@/lib/payments/blogDonation';
 import { PAYMENT_STATUS, PAYMENT_TARGET_TYPE, PAYMENT_TYPE, SUBSCRIPTION_TYPE } from '@/lib/payments/types';
+import { canPlayBlogVideo } from '@/lib/service/site/blog/blogVideos.server';
 
 type SupabaseAdminClient = ReturnType<typeof getSupabaseAdmin>;
 
@@ -67,6 +68,25 @@ export async function canAccessSubscriptionSeriesComments({
   }
 
   const seriesId = postResult.data.series_id as string | null;
+  const blogVideoResult = await supabaseAdmin.from('blog_videos').select('id').eq('post_id', postId).maybeSingle();
+
+  if (blogVideoResult.error) {
+    throw new Error('영상 정보를 확인하지 못했습니다.');
+  }
+
+  if (blogVideoResult.data) {
+    if (isPrivileged || (stigmaId && stigmaId === postResult.data.user_id)) {
+      return true;
+    }
+
+    return canPlayBlogVideo({
+      supabaseAdmin,
+      siteId,
+      post: { id: postId, user_id: postResult.data.user_id as string | null, series_id: seriesId, is_closed: false },
+      stigmaId,
+      sessionCase: 'member',
+    });
+  }
 
   if (!seriesId) {
     return true;

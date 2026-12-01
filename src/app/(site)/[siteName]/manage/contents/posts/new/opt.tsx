@@ -43,6 +43,7 @@ import BlogPostPromotionFields, {
   type BlogPromotionStatus,
   type BlogPromotionValue,
 } from '@/components/service/blog/BlogPostPromotionFields';
+import BlogVideoUploader, { type BlogVideoFormValue } from '@/components/service/blog/BlogVideoUploader';
 import Container from '../../../menu';
 import CoPostPartnerPicker, { type CoPostPartner } from '../coPostPartnerPicker';
 import HashtagInput from '../hashtagInput';
@@ -61,6 +62,7 @@ export type StatusResponse = {
   commentProvider: CommentProvider;
   markdown_status: string | null;
   authority: string;
+  canUploadVideo?: boolean;
 };
 
 type CreateResponse = {
@@ -271,6 +273,9 @@ export default function Opt({
   const [promotion, setPromotion] = useState<BlogPromotionValue>(emptyBlogPromotion);
   const [attachments, setAttachments] = useState<PostAttachmentValue[]>([]);
   const [hasIncompleteAttachmentUpload, setHasIncompleteAttachmentUpload] = useState(false);
+  const [video, setVideo] = useState<BlogVideoFormValue | null>(null);
+  const [hasIncompleteVideoUpload, setHasIncompleteVideoUpload] = useState(false);
+  const canUploadVideo = initialStatus?.canUploadVideo === true;
   const [errorMessage, setErrorMessage] = useState(initialError);
   const [fieldErrors, setFieldErrors] = useState<{ subject?: string; content?: string; scheduled?: string }>({});
   const [formErrorDialog, setFormErrorDialog] = useState<{ title: string | null; messages: string[] } | null>(
@@ -655,6 +660,20 @@ export default function Opt({
       return;
     }
 
+    if (hasIncompleteVideoUpload) {
+      const message = '영상 업로드가 끝난 뒤 저장해주세요.';
+      setErrorMessage(message);
+      setFormErrorDialog({ title: '글쓰기', messages: [message] });
+      return;
+    }
+
+    if (video && !isSubscriptionSeries) {
+      const message = '영상은 구독 연재 글에만 올릴 수 있습니다. 구독 연재를 고르거나 영상을 삭제해 주세요.';
+      setErrorMessage(message);
+      setFormErrorDialog({ title: '글쓰기', messages: [message] });
+      return;
+    }
+
     if (isCoPost && !coPostPartner) {
       const message = '공동 집필 상대를 선택해주세요.';
       setErrorMessage(message);
@@ -743,6 +762,7 @@ export default function Opt({
           isRecommended: !isCoPost && publishTimeMode === 'now' ? isRecommended : false,
           aiUsage,
           attachments,
+          video: canUploadVideo && !isCoPost && isSubscriptionSeries ? video : null,
           captchaPassToken,
         }),
       });
@@ -984,6 +1004,16 @@ export default function Opt({
                 </Stack>
               </Stack>
 
+              {canUploadVideo && !isCoPost && (isSubscriptionSeries || video) ? (
+                <BlogVideoUploader
+                  siteName={siteName}
+                  disabled={isSubmitting}
+                  value={video}
+                  onChange={setVideo}
+                  onUploadStateChange={setHasIncompleteVideoUpload}
+                />
+              ) : null}
+
               {canRegisterPaidPreview ? (
                 <>
                   <Stack gap={0.5}>
@@ -1155,7 +1185,12 @@ export default function Opt({
                     <button
                       type="submit"
                       className={`button ${styles.button}`}
-                      disabled={isSubmitting || isUploadingThumbnail || hasIncompleteAttachmentUpload}
+                      disabled={
+                        isSubmitting ||
+                        isUploadingThumbnail ||
+                        hasIncompleteAttachmentUpload ||
+                        hasIncompleteVideoUpload
+                      }
                     >
                       {isSubmitting ? <LoadingIndicator size={20} /> : null}
                       저장
@@ -1165,7 +1200,9 @@ export default function Opt({
                   <button
                     type="submit"
                     className="button medium submit"
-                    disabled={isSubmitting || isUploadingThumbnail || hasIncompleteAttachmentUpload}
+                    disabled={
+                      isSubmitting || isUploadingThumbnail || hasIncompleteAttachmentUpload || hasIncompleteVideoUpload
+                    }
                   >
                     {isSubmitting ? <LoadingIndicator size={20} /> : null}
                     저장

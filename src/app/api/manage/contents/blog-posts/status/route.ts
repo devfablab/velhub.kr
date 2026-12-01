@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
+import { isBlogVideoAvailable } from '@/lib/service/site/blog/blogVideos.server';
 import verifySession from '@/lib/session/verifySession';
 import { normalizeText } from '@/lib/utils';
 
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
         return Response.json({ error: '접근 권한이 없습니다.' }, { status: 403 });
       }
 
-      const [board, blog] = await Promise.all([
+      const [board, blog, canUploadVideo] = await Promise.all([
         supabaseAdmin
           .from('boards')
           .select('id, board_key')
@@ -47,6 +48,7 @@ export async function GET(request: Request) {
           .eq('board_type', 'blog')
           .maybeSingle(),
         supabaseAdmin.from('blogs').select('comment_provider').eq('site_id', rhizome.data.id).maybeSingle(),
+        isBlogVideoAvailable(supabaseAdmin, rhizome.data.id),
       ]);
 
       if (board.error) {
@@ -64,6 +66,7 @@ export async function GET(request: Request) {
         siteId: rhizome.data.id,
         commentProvider: blog.data.comment_provider,
         authority: session.case,
+        canUploadVideo,
       });
     }
 

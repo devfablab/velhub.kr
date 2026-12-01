@@ -8,6 +8,8 @@ import {
   addRecommendedBlogPost,
   getBlogRecommendationContext,
 } from '@/lib/service/site/blog/blogRecommendations.server';
+import { normalizeBlogVideoValue } from '@/lib/service/site/blog/blogVideos';
+import { saveBlogVideo } from '@/lib/service/site/blog/blogVideos.server';
 import verifySession from '@/lib/session/verifySession';
 import { normalizeText } from '@/lib/utils';
 
@@ -29,6 +31,7 @@ type RequestBody = {
   promotion?: BlogPostPromotionInput | null;
   attachments?: unknown;
   blogHashtags?: unknown;
+  video?: unknown;
 };
 
 function normalizePublishedAt(value: unknown) {
@@ -224,6 +227,24 @@ export async function POST(request: Request) {
       if (attachmentResult.error) {
         await supabaseAdmin.from('posts').delete().eq('id', createdPost.post_id);
         return Response.json({ error: '첨부 파일을 저장하지 못했습니다.' }, { status: 500 });
+      }
+    }
+
+    const video = normalizeBlogVideoValue(requestBody.video);
+
+    if (video) {
+      try {
+        await saveBlogVideo({
+          supabaseAdmin,
+          siteId: rhizome.data.id,
+          postId: String(createdPost.post_id),
+          stigmaId: session.stigmaId,
+          authUserId: session.authUserId,
+          video,
+        });
+      } catch (videoError) {
+        await supabaseAdmin.from('posts').delete().eq('id', createdPost.post_id);
+        throw videoError;
       }
     }
 

@@ -1,0 +1,73 @@
+.blog-video
+  aspect-ratio: 16 / 9
+  position: relative
+  overflow: hidden
+  border-radius: ds.rem(12)
+  background-color: rgba(ds.$rgb-black, 1)
+
+  .player
+    width: 100%
+    height: 100%
+    --media-border-radius: 0
+    --media-object-fit: contain
+    --media-object-position: center
+    --media-accent-color: #{ds.$hex-accent}
+
+    video
+      width: 100%
+      height: 100%
+
+  .cover
+    position: absolute
+    inset: 0
+    z-index: 1
+    background-color: rgba(ds.$rgb-black, 1)
+
+    img
+      width: 100%
+      height: 100%
+      object-fit: cover
+      object-position: center
+
+    button
+      position: absolute
+      inset: 0
+      background-color: transparent
+
+      &:not(:disabled)
+        &:hover, &:focus-visible
+          span
+            background-color: rgba(ds.$rgb-black, .5)
+            color: rgba(ds.$rgb-accent, 1)
+
+      &:disabled
+        cursor: default
+
+        span
+          opacity: .5
+
+      span
+        position: absolute
+        top: 50%
+        left: 50%
+        transform: translate(-50%, -50%)
+        width: ds.rem(56)
+        height: ds.rem(56)
+        background-color: rgba(ds.$rgb-black, .3)
+        color: rgba(ds.$rgb-white, 1)
+        border-radius: 100%
+        transition: all .4s cubic-bezier(.4,0,.2,1)
+
+      svg
+        width: 100%
+        height: 100%
+
+  .cover-message
+    position: absolute
+    top: 50%
+    left: 50%
+    transform: translate(-50%, -50%)
+    width: calc(100% - #{ds.rem(48)})
+    text-align: center
+    font-size: ds.rem(14)
+    color: rgba(ds.$rgb-white, .8)

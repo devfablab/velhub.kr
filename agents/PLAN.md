@@ -1,30 +1,55 @@
 # PLAN.md
 
-> 마지막 갱신: 2026-11-30 / 작성: Claude
+> 마지막 갱신: 2026-12-02 / 작성: Claude
 > 기준 브랜치: main / 이 작업은 아직 미커밋 상태
 
 ## 4. 현재 상태
 
-- 지금 작업 중인 단계: 결제 성공/실패 별도 페이지를 팝업으로 변경 (코드 완료)
-- 테스트 상태: tsc 통과, 화면 확인 미실행
-- 미커밋 변경 요약: 결제 결과 페이지는 확인 후 원래 화면으로 되돌림, 원래 화면에서 결제 성공/결제 실패 팝업
+- 지금 작업 중인 단계: 블로그 구독자 전용 영상 포스팅
+- 테스트 상태: tsc 통과, 화면 확인 미실행 (R2 버킷 blog-videos 생성 전)
+- 미커밋 변경 요약: 아래 12번 참조
+
+### 정한 것
+
+- 블로그 구독이 켜진 1인 블로그의 구독 연재 글에만, 블로그 글쓰기와 글 수정 화면에서만 영상 업로드 (연재 미선택, 일반 연재면 영상 칸 숨김, 서버도 거부)
+- 글 하나에 영상 하나, 파일 하나당 2GB, 블로그 전체 한도 없음
+- mp4, webm, mov, m4v / H.264, VP8, VP9
+- R2 버킷 blog-videos (비공개), DB 테이블 blog_videos
+- 업로드는 첨부 파일 업로더(Uppy 멀티파트) 방식, 파일 하나만
+- 썸네일 선택, 1280x720 cover 가운데
+- 영상 화면: 썸네일 유무와 관계없이 덮개 + 재생 버튼, 누르면 Video.js 재생
+- 블로그 구독자, 작성자, 운영진, 연재 구독자, 포스팅 구매자가 영상 글 열람 (기존 구독 연재 글 구조)
+- 블로그 구독이 끊기면(구독 끄기, 팀 블로그 전환 등) 영상 글은 삭제(비공개) 처리. 구매자는 기존 구조대로 계속 열람
 
 ## 5. 완료한 것
 
-- [x] 결제 결과 주소 도구 (`src/lib/paymentResult.ts`)
-- [x] 결제 결과 팝업 (`src/components/PaymentResultPopup.tsx`, `src/app/layout.tsx`)
-- [x] 성공/실패 페이지 12개를 되돌리기로 변경
-- [x] 구매, 후원, 구독, 결제 수단 추가/변경 버튼에 돌아올 주소 추가, PC 카드 등록 결과도 같은 팝업
+- [x] DB 테이블 blog_videos (linked DB 적용 완료), R2 업로드 서명/삭제 API
+- [x] 영상 업로드 컴포넌트, 코덱 검사, 썸네일
+- [x] 글쓰기, 글 수정 화면과 저장 API 3곳
+- [x] 영상 플레이어(Video.js 10.7.1), 재생 주소 API, 글 보기 연결
+- [x] 열람 권한(본문, 영상, 댓글), 구독 끄기와 팀 블로그 전환 시 비공개, 글 보기와 재생 때도 확인
+- [x] 타입 검사
 
 ## 12. 변경한 파일
 
 (커밋 로그가 없으므로 이 목록이 변경 이력 역할)
 | 파일 | 변경 내용 | 상태 (완료 / 작업 중 / 임시) |
 |---|---|---|
-| src/lib/paymentResult.ts | 새 파일, 결과 주소 만들기 | 완료 |
-| src/components/PaymentResultPopup.tsx | 새 파일, 결과 팝업 | 완료 |
-| 결제 성공/실패 page.tsx 12개 | 원래 화면으로 되돌리기 | 완료 |
-| 결제 버튼 6개 | 돌아올 주소, 결과 팝업 연결 | 완료 |
+| package.json, pnpm-lock.yaml | @videojs/react 10.7.1, mp4box 2.6.0 추가 (pnpm-workspace.yaml 대기 예외 포함) | 완료 |
+| supabase/migrations/20261202100000_blog_videos.sql | blog_videos 테이블 | 완료 |
+| src/lib/service/site/blog/blogVideos.ts | 공통 상수, 값 정리 | 완료 |
+| src/lib/service/site/blog/blogVideos.server.ts | 업로드 가능 여부, 비공개 처리, 저장, 재생 권한, 재생 주소 | 완료 |
+| src/lib/service/site/blog/blogVideoCodec.client.ts | 올리기 전 코덱 검사 | 완료 |
+| src/app/api/manage/contents/blog-videos/sign, delete | 업로드 서명, 저장 전 영상 삭제 | 완료 |
+| src/app/api/boards/[boardName]/[contentId]/video | 재생 주소 | 완료 |
+| src/app/api/attachment/add/post, delete/post | video-thumbnail 폴더 (1280x720 cover) | 완료 |
+| src/app/api/manage/contents/blog-posts/status, new | 업로드 가능 여부, 영상 저장 | 완료 |
+| src/app/api/boards/[boardName]/new, [contentId]/edit | 영상 저장 | 완료 |
+| src/app/api/boards/[boardName]/[contentId]/route.ts | 영상 정보, 열람 잠금, 비공개 확인 | 완료 |
+| src/lib/payments/postCommentAccess.ts | 영상 글 댓글 권한 | 완료 |
+| src/app/api/manage/payments/subscriptions/site, info/general/site/[siteName]/edit | 구독 끄기, 팀 전환 시 비공개 | 완료 |
+| src/components/service/blog/BlogVideoUploader.tsx, BlogVideoPlayer.tsx, src/app/blogVideo.module.sass | 업로더, 플레이어 | 완료 |
+| 글쓰기/글 수정/글 보기 opt.tsx | 업로더, 플레이어 연결 | 완료 |
 
 ## 13. 인수인계 메모 (전환 시에만 작성)
 

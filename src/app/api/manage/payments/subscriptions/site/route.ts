@@ -12,6 +12,7 @@ import {
   SUBSCRIPTION_STATUS,
   SUBSCRIPTION_TYPE,
 } from '@/lib/payments/types';
+import { closeUnavailableBlogVideoPosts } from '@/lib/service/site/blog/blogVideos.server';
 import { getAuthorState } from '@/lib/session/author';
 import verifySession from '@/lib/session/verifySession';
 import { normalizeText } from '@/lib/utils';
@@ -490,6 +491,10 @@ export async function PATCH(request: Request) {
       console.error(subscriptionPriceUpdateResult.error);
 
       return Response.json({ error: '기존 블로그 구독자의 다음 결제 금액을 바꾸지 못했습니다.' }, { status: 500 });
+    }
+
+    if (!body.isEnabled) {
+      await closeUnavailableBlogVideoPosts(supabaseAdmin, site.id);
     }
 
     return Response.json({

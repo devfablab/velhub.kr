@@ -34,6 +34,7 @@ import BlogPostPromotionFields, {
   emptyBlogPromotion,
   type BlogPromotionValue,
 } from '@/components/service/blog/BlogPostPromotionFields';
+import BlogVideoUploader, { type BlogVideoFormValue } from '@/components/service/blog/BlogVideoUploader';
 import Container from '../../../../menu';
 import HashtagInput from '../../hashtagInput';
 import styles from '@/app/manage.module.sass';
@@ -47,6 +48,7 @@ export type StatusResponse = {
   hasBoard: boolean;
   boardName: string | null;
   commentProvider: CommentProvider;
+  canUploadVideo?: boolean;
 };
 
 type CategoryRow = {
@@ -95,6 +97,13 @@ export type ContentResponse = {
     is_recommended: boolean;
     ai_usage?: string | null;
     markdown_status: string | null;
+    blog_video?: {
+      file_name?: string;
+      file_size?: number;
+      storage_path?: string;
+      thumbnail_image?: string | null;
+      thumbnail_image_url: string;
+    } | null;
     attachments?: Array<{
       file_name: string;
       file_size: number;
@@ -376,6 +385,21 @@ export default function Opt({
     })),
   );
   const [hasIncompleteAttachmentUpload, setHasIncompleteAttachmentUpload] = useState(false);
+  const [video, setVideo] = useState<BlogVideoFormValue | null>(() => {
+    const blogVideo = initialContent?.content?.blog_video;
+
+    return blogVideo?.storage_path && blogVideo.file_name
+      ? {
+          fileName: blogVideo.file_name,
+          fileSize: blogVideo.file_size ?? 0,
+          storagePath: blogVideo.storage_path,
+          thumbnailImage: blogVideo.thumbnail_image ?? null,
+          thumbnailImageUrl: blogVideo.thumbnail_image_url,
+        }
+      : null;
+  });
+  const [hasIncompleteVideoUpload, setHasIncompleteVideoUpload] = useState(false);
+  const canUploadVideo = initialStatus?.canUploadVideo === true;
   const [promotionLoaded] = useState(Boolean(initialPromotion));
   const [hasBoard, setHasBoard] = useState(initialStatus?.hasBoard || false);
   const [boardName] = useState<string | null>(initialStatus?.boardName ?? null);
@@ -737,6 +761,20 @@ export default function Opt({
       return;
     }
 
+    if (hasIncompleteVideoUpload) {
+      const message = '영상 업로드가 끝난 뒤 저장해주세요.';
+      setErrorMessage(message);
+      setFormErrorDialog({ title: '글 수정', messages: [message] });
+      return;
+    }
+
+    if (video && !isSubscriptionSeries) {
+      const message = '영상은 구독 연재 글에만 올릴 수 있습니다. 구독 연재를 고르거나 영상을 삭제해 주세요.';
+      setErrorMessage(message);
+      setFormErrorDialog({ title: '글 수정', messages: [message] });
+      return;
+    }
+
     const nextErrors: { subject?: string; content?: string } = {};
     if (!subject.trim()) nextErrors.subject = '제목을 입력해주세요.';
     if (!hasEditorContent(contentHtml)) nextErrors.content = '내용을 입력해주세요.';
@@ -795,6 +833,7 @@ export default function Opt({
           isRecommended,
           aiUsage,
           attachments,
+          ...(canUploadVideo ? { video } : {}),
         }),
       });
 
@@ -1018,6 +1057,16 @@ export default function Opt({
                 </>
               ) : null}
 
+              {canUploadVideo && (isSubscriptionSeries || video) ? (
+                <BlogVideoUploader
+                  siteName={siteName}
+                  disabled={isSubmitting}
+                  value={video}
+                  onChange={setVideo}
+                  onUploadStateChange={setHasIncompleteVideoUpload}
+                />
+              ) : null}
+
               <Stack gap={1}>
                 <Stack gap={0.5}>
                   <Typography variant="subtitle2">{canRegisterPaidPreview ? '본문작성 *' : '내용 *'}</Typography>
@@ -1090,7 +1139,12 @@ export default function Opt({
                     <button
                       type="submit"
                       className={`button ${styles.button}`}
-                      disabled={isSubmitting || isUploadingThumbnail || hasIncompleteAttachmentUpload}
+                      disabled={
+                        isSubmitting ||
+                        isUploadingThumbnail ||
+                        hasIncompleteAttachmentUpload ||
+                        hasIncompleteVideoUpload
+                      }
                     >
                       {isSubmitting ? <LoadingIndicator size={20} /> : null}
                       저장
@@ -1100,7 +1154,9 @@ export default function Opt({
                   <button
                     type="submit"
                     className="button medium submit"
-                    disabled={isSubmitting || isUploadingThumbnail || hasIncompleteAttachmentUpload}
+                    disabled={
+                      isSubmitting || isUploadingThumbnail || hasIncompleteAttachmentUpload || hasIncompleteVideoUpload
+                    }
                   >
                     {isSubmitting ? <LoadingIndicator size={20} /> : null}
                     저장

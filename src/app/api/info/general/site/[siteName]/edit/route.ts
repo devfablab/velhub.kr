@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { hasMembershipFeature } from '@/lib/memberships/features';
 import { cancelPortOnePayment } from '@/lib/payments/portone';
 import { PAYMENT_STATUS, PAYMENT_TARGET_TYPE, SUBSCRIPTION_STATUS, SUBSCRIPTION_TYPE } from '@/lib/payments/types';
+import { closeUnavailableBlogVideoPosts } from '@/lib/service/site/blog/blogVideos.server';
 import { getCommunityManagerAccess } from '@/lib/service/site/community/communityManager/utils';
 import verifySession from '@/lib/session/verifySession';
 import { scheduleAutoOgImage } from '@/lib/site/autoOgImage.server';
@@ -534,6 +535,8 @@ export async function POST(request: Request, context: RouteContext) {
       if (updateBlog.error) {
         return Response.json({ error: '블로그 타입 수정에 실패했습니다.' }, { status: 500 });
       }
+
+      await closeUnavailableBlogVideoPosts(access.supabaseAdmin, access.rhizome.id);
     } else {
       const isCustomDomainChanged = requestBody.field === 'custom_domain' && previousValue !== nextValue;
       const logoSize =

@@ -17,6 +17,7 @@ type StatusPageSummary = {
 
 const STATUS_SUMMARY_URL = 'https://status.supabase.com/api/v2/summary.json';
 const STATUS_CACHE_MS = 30_000;
+const BLOCKING_PROVIDER_STATUSES = new Set(['major_outage', 'under_maintenance']);
 
 let cachedHealth: SupabaseAuthHealth | null = null;
 let cachedAt = 0;
@@ -28,6 +29,27 @@ function createHealth(status: SupabaseAuthHealthStatus, providerStatus: string |
     providerStatus,
     checkedAt: new Date().toISOString(),
   };
+}
+
+async function isProjectAuthAvailable() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseKey) {
+    return true;
+  }
+
+  try {
+    const response = await fetch(`${supabaseUrl}/auth/v1/health`, {
+      cache: 'no-store',
+      headers: { apikey: supabaseKey },
+      signal: AbortSignal.timeout(5_000),
+    });
+
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
 
 async function loadSupabaseAuthHealth() {
@@ -54,7 +76,15 @@ async function loadSupabaseAuthHealth() {
       return createHealth('unknown', null);
     }
 
-    return createHealth(providerStatus === 'operational' ? 'operational' : 'outage', providerStatus);
+    if (BLOCKING_PROVIDER_STATUSES.has(providerStatus)) {
+      return createHealth('outage', providerStatus);
+    }
+
+    if (providerStatus === 'partial_outage') {
+      return createHealth((await isProjectAuthAvailable()) ? 'operational' : 'outage', providerStatus);
+    }
+
+    return createHealth('operational', providerStatus);
   } catch {
     return createHealth('unknown', null);
   }

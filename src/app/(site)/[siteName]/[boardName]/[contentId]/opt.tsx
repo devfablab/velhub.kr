@@ -57,6 +57,7 @@ import MenuItem from '@/components/SelectMenuItem';
 import Select from '@/components/SelectWithCheck';
 import AiUsageChip from '@/components/service/blog/AiUsageChip';
 import BlogAdReportButton from '@/components/service/blog/BlogAdReportButton';
+import BlogVideoPlayer from '@/components/service/blog/BlogVideoPlayer';
 import BoardPostCountTableList from '@/components/service/community/BoardPostCountTableList';
 import type { BoardPostCountResponse } from '@/components/service/community/BoardPostCountTableList';
 import BoardRecentTableList, { type BoardRecentResponse } from '@/components/service/community/BoardRecentTableList';
@@ -268,6 +269,10 @@ type PostContent = {
     storage_path: string;
     url: string;
   }>;
+  blog_video?: {
+    can_view: boolean;
+    thumbnail_image_url: string;
+  } | null;
   promotion?: {
     sponsorship: { id: string; sponsorName: string; linkUrl: string; targetType: 'postAd' } | null;
     ads: {
@@ -1508,6 +1513,17 @@ export default function Opt({
             ) : null}
             {isBasicBoard || isBlogBoard ? (
               <div className={`${styles['board-container']} ${styles['basic-board']}`}>
+                {isBlogBoard && content.blog_video ? (
+                  <div className="paper paper-p0">
+                    <BlogVideoPlayer
+                      siteName={siteName}
+                      boardName={boardName}
+                      contentId={content.slug}
+                      thumbnailImageUrl={content.blog_video.thumbnail_image_url || undefined}
+                      canPlay={content.blog_video.can_view}
+                    />
+                  </div>
+                ) : null}
                 <div className="paper">
                   {isBlogBoard && promotion.sponsorship ? (
                     <p className={`paper ${styles['sponsorship-message']}`} style={{ marginBottom: 16 }}>

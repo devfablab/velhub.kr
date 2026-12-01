@@ -1,20 +1,25 @@
 import sharp from 'sharp';
 import { r2Storage } from '@/lib/clients/r2Storage';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
+import {
+  BLOG_VIDEO_THUMBNAIL_FOLDER,
+  BLOG_VIDEO_THUMBNAIL_HEIGHT,
+  BLOG_VIDEO_THUMBNAIL_WIDTH,
+} from '@/lib/service/site/blog/blogVideos';
 import verifySession from '@/lib/session/verifySession';
 import { normalizeText } from '@/lib/utils';
 
 const THUMBNAIL_WIDTH = 1200;
 const THUMBNAIL_HEIGHT = 630;
 
-type AllowedFolder = 'thumbnail' | 'images' | 'editor';
+type AllowedFolder = 'thumbnail' | 'images' | 'editor' | typeof BLOG_VIDEO_THUMBNAIL_FOLDER;
 
 const POST_BUCKET = 'post';
 const MAX_FILE_SIZE = 1024 * 1024;
 const ALLOWED_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
 function isAllowedFolder(value: string): value is AllowedFolder {
-  return value === 'thumbnail' || value === 'images' || value === 'editor';
+  return value === 'thumbnail' || value === 'images' || value === 'editor' || value === BLOG_VIDEO_THUMBNAIL_FOLDER;
 }
 
 function getExtensionlessFilePath(userId: string, folder: AllowedFolder) {
@@ -77,7 +82,12 @@ export async function POST(request: Request) {
     const outputBuffer = await (
       folder === 'thumbnail'
         ? sharpImage.resize(THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT, { fit: 'cover', position: 'centre' })
-        : sharpImage
+        : folder === BLOG_VIDEO_THUMBNAIL_FOLDER
+          ? sharpImage.resize(BLOG_VIDEO_THUMBNAIL_WIDTH, BLOG_VIDEO_THUMBNAIL_HEIGHT, {
+              fit: 'cover',
+              position: 'centre',
+            })
+          : sharpImage
     )
       .webp({ quality: 90 })
       .toBuffer();

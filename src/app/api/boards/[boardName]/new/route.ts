@@ -13,6 +13,8 @@ import {
   addRecommendedBlogPost,
   getBlogRecommendationContext,
 } from '@/lib/service/site/blog/blogRecommendations.server';
+import { normalizeBlogVideoValue } from '@/lib/service/site/blog/blogVideos';
+import { saveBlogVideo } from '@/lib/service/site/blog/blogVideos.server';
 import { type CoPostPartnerCandidate, createCoPostInvite, validateCoPostInvite } from '@/lib/service/site/blog/coPosts';
 import {
   assertCommunityBoardWritePermission,
@@ -94,6 +96,7 @@ type RequestBody = {
   publishedAt?: string | null;
   promotion?: BlogPostPromotionInput | null;
   attachments?: unknown;
+  video?: unknown;
 };
 
 function normalizePublishedAt(value: unknown) {
@@ -1135,6 +1138,29 @@ export async function POST(request: Request, context: RouteContext) {
       if (attachmentResult.error) {
         await supabaseAdmin.from('posts').delete().eq('id', postId);
         return Response.json({ error: '첨부 파일을 저장하지 못했습니다.' }, { status: 500 });
+      }
+    }
+
+    const video = normalizeBlogVideoValue(requestBody.video);
+
+    if (video) {
+      if (rhizomeData.site_type !== 'blog' || board.data.board_type !== 'blog' || coPostPartnerSiteId) {
+        await supabaseAdmin.from('posts').delete().eq('id', postId);
+        return Response.json({ error: '영상은 블로그 글에만 올릴 수 있습니다.' }, { status: 400 });
+      }
+
+      try {
+        await saveBlogVideo({
+          supabaseAdmin,
+          siteId: rhizomeData.id,
+          postId,
+          stigmaId: session.stigmaId,
+          authUserId: session.authUserId,
+          video,
+        });
+      } catch (videoError) {
+        await supabaseAdmin.from('posts').delete().eq('id', postId);
+        throw videoError;
       }
     }
 

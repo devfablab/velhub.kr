@@ -1,5 +1,6 @@
 import { r2Storage } from '@/lib/clients/r2Storage';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
+import { BLOG_VIDEO_THUMBNAIL_FOLDER } from '@/lib/service/site/blog/blogVideos';
 import verifySession from '@/lib/session/verifySession';
 import { normalizeText } from '@/lib/utils';
 
@@ -11,7 +12,12 @@ type RequestBody = {
 const POST_BUCKET = 'post';
 
 function isAllowedPostPath(value: string) {
-  return value.startsWith('thumbnail/') || value.startsWith('images/') || value.startsWith('editor/');
+  return (
+    value.startsWith('thumbnail/') ||
+    value.startsWith('images/') ||
+    value.startsWith('editor/') ||
+    value.startsWith(`${BLOG_VIDEO_THUMBNAIL_FOLDER}/`)
+  );
 }
 
 export async function POST(request: Request) {

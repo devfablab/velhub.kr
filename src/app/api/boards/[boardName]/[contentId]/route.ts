@@ -2,11 +2,16 @@ import { NextResponse } from 'next/server';
 import { r2Storage } from '@/lib/clients/r2Storage';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
-import { hasValidSeriesSubscription } from '@/lib/payments/blogDonation';
+import { hasValidBlogSubscription, hasValidSeriesSubscription } from '@/lib/payments/blogDonation';
 import { canAccessSubscriptionSeriesComments } from '@/lib/payments/postCommentAccess';
 import { PAYMENT_STATUS, PAYMENT_TARGET_TYPE, PAYMENT_TYPE, SUBSCRIPTION_TYPE } from '@/lib/payments/types';
 import { getVisibleBlogPostPromotion } from '@/lib/service/site/blog/blogAds/server';
 import { getHashtagsByIds } from '@/lib/service/site/blog/blogHashtags';
+import {
+  closeUnavailableBlogVideoPosts,
+  getBlogVideoByPostId,
+  getBlogVideoThumbnailUrl,
+} from '@/lib/service/site/blog/blogVideos.server';
 import {
   findSharedCoPostForSite,
   getActiveCoPostByPostId,
@@ -1267,6 +1272,18 @@ export async function GET(request: Request, context: RouteContext) {
         }
       : post.data;
     const activeCoPost = rhizomeData.site_type === 'blog' ? await getActiveCoPostByPostId(postData.id) : null;
+    const blogVideo =
+      rhizomeData.site_type === 'blog' && boardData.board_type === 'blog'
+        ? await getBlogVideoByPostId(supabaseAdmin, postData.id)
+        : null;
+
+    if (
+      blogVideo &&
+      postData.is_closed !== true &&
+      !(await closeUnavailableBlogVideoPosts(supabaseAdmin, rhizomeData.id))
+    ) {
+      postData.is_closed = true;
+    }
 
     const isAuthor =
       Boolean(session.stigmaId) &&
@@ -1581,9 +1598,22 @@ export async function GET(request: Request, context: RouteContext) {
       previewHtml: postData.preview_html,
       previewMarkdown: postData.preview_markdown,
     });
+    const hasBlogVideoSubscription =
+      blogVideo && session.stigmaId
+        ? await hasValidBlogSubscription({ supabaseAdmin, subscriberId: session.stigmaId, siteId: rhizomeData.id })
+        : false;
+    const canViewBlogVideo =
+      isAuthor ||
+      canManageContent ||
+      hasBlogVideoSubscription ||
+      (paidContentAccess.is_purchase_required && paidContentAccess.can_view_paid_content) ||
+      hasDeletedPostPermanentPurchase;
+    const isBlogVideoLocked = Boolean(blogVideo) && !canViewBlogVideo;
     const shouldShowPaidPreview =
-      paidContentAccess.is_purchase_required &&
-      !paidContentAccess.can_view_paid_content &&
+      ((paidContentAccess.is_purchase_required &&
+        !paidContentAccess.can_view_paid_content &&
+        !hasBlogVideoSubscription) ||
+        isBlogVideoLocked) &&
       !isAuthor &&
       !canManageContent;
 
@@ -1597,8 +1627,9 @@ export async function GET(request: Request, context: RouteContext) {
           })
         : null;
 
-    const canViewPaidContent =
-      isAuthor || canManageContent || paidContentAccess.can_view_paid_content || hasDeletedPostPermanentPurchase;
+    const canViewPaidContent = blogVideo
+      ? canViewBlogVideo
+      : isAuthor || canManageContent || paidContentAccess.can_view_paid_content || hasDeletedPostPermanentPurchase;
     const canViewSubscriptionComments = await canViewSubscriptionCommentsPromise;
     let isGallerySubscriptionPreview = boardData.board_type === 'gallery' && paidContentAccess.has_subscription_series;
 
@@ -1755,6 +1786,20 @@ export async function GET(request: Request, context: RouteContext) {
           url: r2Storage.from('post').getPublicUrl(attachment.storage_path).data.publicUrl,
         })),
         promotion,
+        blog_video: blogVideo
+          ? {
+              can_view: canViewBlogVideo,
+              thumbnail_image_url: getBlogVideoThumbnailUrl(blogVideo.thumbnail_image),
+              ...(isAuthor || canManageContent
+                ? {
+                    file_name: blogVideo.file_name,
+                    file_size: blogVideo.file_size,
+                    storage_path: blogVideo.storage_path,
+                    thumbnail_image: blogVideo.thumbnail_image,
+                  }
+                : {}),
+            }
+          : null,
       },
       categories,
       series,
