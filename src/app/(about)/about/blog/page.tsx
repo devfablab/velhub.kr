@@ -13,6 +13,7 @@ import HistoryEduRoundedIcon from '@mui/icons-material/HistoryEduRounded';
 import LanguageRoundedIcon from '@mui/icons-material/LanguageRounded';
 import LoginRoundedIcon from '@mui/icons-material/LoginRounded';
 import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
+import PlayCircleRoundedIcon from '@mui/icons-material/PlayCircleRounded';
 import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded';
 import SpellcheckRoundedIcon from '@mui/icons-material/SpellcheckRounded';
 import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded';
@@ -127,6 +128,12 @@ const manageItems: IntroCard[] = [
     description: '블로그에 광고를 붙이고, 연재글에 소개하고 싶은 상품을 걸어요.',
     icon: <StorefrontRoundedIcon />,
     href: guideUrl('885483395006'),
+  },
+  {
+    title: '구독자 전용 영상',
+    description: '구독 연재 글에 영상을 올려 블로그 구독자와 소장한 독자에게만 보여줘요.',
+    icon: <PlayCircleRoundedIcon />,
+    href: guideUrl('972678566329'),
   },
 ];
 
