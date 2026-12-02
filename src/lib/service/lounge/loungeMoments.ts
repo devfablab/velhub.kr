@@ -6,6 +6,8 @@ import { decrypt } from '@/lib/encryption/decrypt';
 import { isMinor } from '@/lib/identity/age';
 import { getChorogonBirthDate } from '@/lib/identity/chorogon';
 import { getUsersWithMembershipFeature } from '@/lib/memberships/features';
+import type { PostPromotionBadge, PostSeriesBadge } from '@/lib/service/site/blog/postBadges';
+import { attachPostBadgesByPostId } from '@/lib/service/site/blog/postBadges.server';
 import { getSiteCategoryGroups } from '@/lib/service/siteCategories';
 import { getPublicSiteUrl } from '@/lib/siteUrl';
 import { normalizeText } from '@/lib/utils';
@@ -122,6 +124,8 @@ export type MomentPostCard = {
   author_avatar: string | null;
   published_at: string;
   ai_usage?: string | null;
+  promotion_badge?: PostPromotionBadge | null;
+  series_badge?: PostSeriesBadge | null;
   subject?: string | null;
   summary?: string | null;
   content_html?: string | null;
@@ -688,9 +692,9 @@ export async function getRecentMomentPosts(
   const sortedPosts = [...posts].sort((left, right) => right.published_at.localeCompare(left.published_at));
   for (const days of PERIOD_DAYS) {
     const selected = byAuthor(sortedPosts.filter((post) => post.published_at >= getDateBefore(days)));
-    if (selected.length >= limit) return selected.slice(0, limit);
+    if (selected.length >= limit) return attachPostBadgesByPostId(selected.slice(0, limit));
   }
-  return byAuthor(sortedPosts).slice(0, limit);
+  return attachPostBadgesByPostId(byAuthor(sortedPosts).slice(0, limit));
 }
 
 async function getPostScoreMap(
@@ -745,7 +749,7 @@ async function getRankedMomentPosts(
     if (ranked.length >= limit) break;
   }
 
-  return ranked.slice(0, limit).map((item) => item.post);
+  return attachPostBadgesByPostId(ranked.slice(0, limit).map((item) => item.post));
 }
 
 type RisingEntry = { createdAt: string; score: number };
@@ -1182,7 +1186,10 @@ export async function getOnePickPosts({
   pageSize = ONE_PICK_SLICK_LIMIT,
 }: { page?: number; pageSize?: number } = {}): Promise<{ posts: MomentPostCard[]; total: number }> {
   const cards = await getOnePickPostCards();
-  return { posts: cards.slice((page - 1) * pageSize, page * pageSize), total: cards.length };
+  return {
+    posts: await attachPostBadgesByPostId(cards.slice((page - 1) * pageSize, page * pageSize)),
+    total: cards.length,
+  };
 }
 
 export const ONE_PICK_LIST_TYPES = ['creator-sites', 'creator-posts', 'owner-sites'] as const;

@@ -3,6 +3,8 @@ import { getR2PublicUrl } from '@/lib/clients/r2Public';
 import { r2Storage } from '@/lib/clients/r2Storage';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
+import type { PostBadges } from '@/lib/service/site/blog/postBadges';
+import { getPostBadgeMap, getPostBadges } from '@/lib/service/site/blog/postBadges.server';
 import { normalizeText } from '@/lib/utils';
 
 type RouteContext = {
@@ -11,6 +13,8 @@ type RouteContext = {
 
 type BlogPostRow = {
   id: string;
+  site_id: string;
+  series_id: string | null;
   ai_usage?: string | null;
   slug: string;
   subject: string;
@@ -76,6 +80,7 @@ function toBlogPost(
   post: BlogPostRow,
   author: { name: string; avatarUrl: string | null } | undefined,
   likeCount: number,
+  badges: PostBadges,
 ) {
   return {
     id: post.id,
@@ -92,6 +97,8 @@ function toBlogPost(
     authorName: author?.name ?? '',
     authorAvatarUrl: author?.avatarUrl ?? null,
     aiUsage: post.ai_usage ?? null,
+    promotionBadge: badges.promotionBadge,
+    seriesBadge: badges.seriesBadge,
   };
 }
 
@@ -134,7 +141,7 @@ export async function GET(request: Request, context: RouteContext) {
     const siteId = siteResult.data.id;
     const boardId = boardResult.data.id;
     const postColumns =
-      'id, slug, subject, summary, content_html, thumbnail_image, thumbnail_width, thumbnail_height, auto_og_image, published_at, post_count, user_id, ai_usage';
+      'id, slug, subject, summary, content_html, thumbnail_image, thumbnail_width, thumbnail_height, auto_og_image, published_at, post_count, user_id, ai_usage, site_id, series_id';
     const createVisibleBlogPostsQuery = () =>
       supabaseAdmin
         .from('posts')
@@ -182,15 +189,18 @@ export async function GET(request: Request, context: RouteContext) {
       )
       .slice(0, 30);
     const authorIds = [...new Set([...recommendedRows, ...popularPosts].map((post) => post.user_id))];
-    const authors = await getPostAuthors(authorIds);
+    const [authors, badgeMap] = await Promise.all([
+      getPostAuthors(authorIds),
+      getPostBadgeMap([...recommendedRows, ...popularPosts]),
+    ]);
     const communityPosts = communityEnabledResult.data?.is_enabled ? await getBlogCommunityPosts(siteId) : [];
 
     return Response.json({
       recommendedPosts: recommendedRows.map((post) =>
-        toBlogPost(post, authors.get(post.user_id), likeCountMap.get(post.id) ?? 0),
+        toBlogPost(post, authors.get(post.user_id), likeCountMap.get(post.id) ?? 0, getPostBadges(badgeMap, post.id)),
       ),
       popularPosts: popularPosts.map((post) =>
-        toBlogPost(post, authors.get(post.user_id), likeCountMap.get(post.id) ?? 0),
+        toBlogPost(post, authors.get(post.user_id), likeCountMap.get(post.id) ?? 0, getPostBadges(badgeMap, post.id)),
       ),
       communityPosts,
     });

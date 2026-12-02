@@ -29,7 +29,7 @@ import type { SubscriptionStatusResponse } from '@/components/buttons/Subscripti
 import OptimizedImage from '@/components/OptimizedImage';
 import MenuItem from '@/components/SelectMenuItem';
 import Select from '@/components/SelectWithCheck';
-import AiUsageChip from '@/components/service/blog/AiUsageChip';
+import PostBadgeChips, { hasPostBadgeChips } from '@/components/service/blog/PostBadgeChips';
 import SiteProfile from '@/components/service/blog/SiteProfile';
 import BoardPostCountTableList from '@/components/service/community/BoardPostCountTableList';
 import type { BoardPostCountResponse } from '@/components/service/community/BoardPostCountTableList';
@@ -73,6 +73,8 @@ type PostImage = {
 type PostItem = {
   id: string;
   ai_usage?: string | null;
+  promotion_badge?: string | null;
+  series_badge?: string | null;
   idx: number;
   series_idx: number | null;
   slug: string;
@@ -716,11 +718,17 @@ export default function Opt({
                     <li key={content.id}>
                       <Anchor href={getContentHref(content.slug)}>
                         <div className="subject">
-                          {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                          {hasPostBadgeChips({
+                            aiUsage: content.ai_usage,
+                            promotionBadge: content.promotion_badge,
+                            seriesBadge: content.series_badge,
+                          }) ? (
                             <Box sx={{ mb: 0.5 }}>
-                              {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
-                                <AiUsageChip value={content.ai_usage} />
-                              ) : null}
+                              <PostBadgeChips
+                                aiUsage={content.ai_usage}
+                                promotionBadge={content.promotion_badge}
+                                seriesBadge={content.series_badge}
+                              />
                             </Box>
                           ) : null}
                           <div className="board-subject">
@@ -786,11 +794,17 @@ export default function Opt({
                     {contents.map((content) => (
                       <tr key={content.id} className={content.is_pin ? 'pinned' : undefined}>
                         <td className="long-cell">
-                          {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                          {hasPostBadgeChips({
+                            aiUsage: content.ai_usage,
+                            promotionBadge: content.promotion_badge,
+                            seriesBadge: content.series_badge,
+                          }) ? (
                             <Box sx={{ mb: 0.5 }}>
-                              {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
-                                <AiUsageChip value={content.ai_usage} />
-                              ) : null}
+                              <PostBadgeChips
+                                aiUsage={content.ai_usage}
+                                promotionBadge={content.promotion_badge}
+                                seriesBadge={content.series_badge}
+                              />
                             </Box>
                           ) : null}
                           <div className="board-subject">
@@ -884,11 +898,17 @@ export default function Opt({
                       </Anchor>
                       <div className={styles.info}>
                         <div className={styles.subject}>
-                          {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                          {hasPostBadgeChips({
+                            aiUsage: content.ai_usage,
+                            promotionBadge: content.promotion_badge,
+                            seriesBadge: content.series_badge,
+                          }) ? (
                             <Box sx={{ mb: 0.5 }}>
-                              {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
-                                <AiUsageChip value={content.ai_usage} />
-                              ) : null}
+                              <PostBadgeChips
+                                aiUsage={content.ai_usage}
+                                promotionBadge={content.promotion_badge}
+                                seriesBadge={content.series_badge}
+                              />
                             </Box>
                           ) : null}
                           <strong>
@@ -940,11 +960,17 @@ export default function Opt({
                     </div>
                     <div className={styles.info}>
                       <div className={styles.subject}>
-                        {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                        {hasPostBadgeChips({
+                          aiUsage: content.ai_usage,
+                          promotionBadge: content.promotion_badge,
+                          seriesBadge: content.series_badge,
+                        }) ? (
                           <Box sx={{ mb: 0.5 }}>
-                            {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
-                              <AiUsageChip value={content.ai_usage} />
-                            ) : null}
+                            <PostBadgeChips
+                              aiUsage={content.ai_usage}
+                              promotionBadge={content.promotion_badge}
+                              seriesBadge={content.series_badge}
+                            />
                           </Box>
                         ) : null}
                         <strong>
@@ -1018,11 +1044,17 @@ export default function Opt({
                     </div>
                     <div className={styles.info}>
                       <div className={styles.subject}>
-                        {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                        {hasPostBadgeChips({
+                          aiUsage: content.ai_usage,
+                          promotionBadge: content.promotion_badge,
+                          seriesBadge: content.series_badge,
+                        }) ? (
                           <Box sx={{ mb: 0.5 }}>
-                            {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
-                              <AiUsageChip value={content.ai_usage} />
-                            ) : null}
+                            <PostBadgeChips
+                              aiUsage={content.ai_usage}
+                              promotionBadge={content.promotion_badge}
+                              seriesBadge={content.series_badge}
+                            />
                           </Box>
                         ) : null}
                         <strong>
@@ -1051,11 +1083,17 @@ export default function Opt({
                     <li key={content.id}>
                       <Anchor className={content.is_pin ? 'pinned' : undefined} href={getContentHref(content.slug)}>
                         <div className="subject">
-                          {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                          {hasPostBadgeChips({
+                            aiUsage: content.ai_usage,
+                            promotionBadge: content.promotion_badge,
+                            seriesBadge: content.series_badge,
+                          }) ? (
                             <Box sx={{ mb: 0.5 }}>
-                              {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
-                                <AiUsageChip value={content.ai_usage} />
-                              ) : null}
+                              <PostBadgeChips
+                                aiUsage={content.ai_usage}
+                                promotionBadge={content.promotion_badge}
+                                seriesBadge={content.series_badge}
+                              />
                             </Box>
                           ) : null}
                           <div className="board-subject">
@@ -1123,11 +1161,17 @@ export default function Opt({
                     {contents.map((content) => (
                       <tr key={content.id} className={content.is_pin ? 'pinned' : undefined}>
                         <td className="long-cell">
-                          {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                          {hasPostBadgeChips({
+                            aiUsage: content.ai_usage,
+                            promotionBadge: content.promotion_badge,
+                            seriesBadge: content.series_badge,
+                          }) ? (
                             <Box sx={{ mb: 0.5 }}>
-                              {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
-                                <AiUsageChip value={content.ai_usage} />
-                              ) : null}
+                              <PostBadgeChips
+                                aiUsage={content.ai_usage}
+                                promotionBadge={content.promotion_badge}
+                                seriesBadge={content.series_badge}
+                              />
                             </Box>
                           ) : null}
                           <div className="board-subject">

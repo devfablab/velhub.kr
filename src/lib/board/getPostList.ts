@@ -2,6 +2,8 @@ import { getPostThumbnailUrl } from '@/lib/board/postThumbnail';
 import { getR2PublicUrl } from '@/lib/clients/r2Public';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
+import type { PostPromotionBadge, PostSeriesBadge } from '@/lib/service/site/blog/postBadges';
+import { getPostBadgeMap, getPostBadges } from '@/lib/service/site/blog/postBadges.server';
 import { normalizeText } from '@/lib/utils';
 
 type SessionCase = 'guest' | 'member' | 'staff';
@@ -139,6 +141,8 @@ export type PostListItem = {
   is_pin: boolean;
   is_recommended: boolean;
   ai_usage?: string | null;
+  promotion_badge: PostPromotionBadge | null;
+  series_badge: PostSeriesBadge | null;
   is_co_post: boolean;
   board_key: string;
   board_label: string;
@@ -493,6 +497,7 @@ export async function getPostList({
     new Set(mergedPosts.map((post) => post.series_id).filter((value): value is string => Boolean(value))),
   );
 
+  const badgeMapPromise = getPostBadgeMap(mergedPosts);
   const [coPostResult, boardsResult, rhizomeStigmasResult, stigmaResult, prefixResult, seriesResult, commentResult] =
     await Promise.all([
       siteType === 'blog' && postIds.length > 0
@@ -528,6 +533,8 @@ export async function getPostList({
   ) {
     throw new Error('글 목록을 불러오지 못했습니다.');
   }
+
+  const badgeMap = await badgeMapPromise;
 
   const coPostIds = new Set((coPostResult.data ?? []).map((row) => row.post_id as string));
 
@@ -622,6 +629,8 @@ export async function getPostList({
       is_pin: post.is_pin === true,
       is_recommended: post.is_recommended === true,
       ai_usage: post.ai_usage ?? null,
+      promotion_badge: getPostBadges(badgeMap, post.id).promotionBadge,
+      series_badge: getPostBadges(badgeMap, post.id).seriesBadge,
       is_co_post: coPostIds.has(post.id),
       board_key: boardInfo?.board_key ?? '',
       board_label: boardInfo?.board_label ?? '',

@@ -3,7 +3,7 @@
 import { HubPostDisplay } from '@/lib/service/hub/postDisplay';
 import { formatDateSimple } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
-import AiUsageChip from '@/components/service/blog/AiUsageChip';
+import PostBadgeChips from '@/components/service/blog/PostBadgeChips';
 import ScreenState from '@/components/service/ScreenState';
 import { ServiceNoDataIcon } from '@/components/Svgs';
 import styles from '@/app/hub.module.sass';
@@ -43,7 +43,11 @@ export default function ReadsItems({ initialData, initialError }: Props) {
               <li key={post.id}>
                 <Anchor href={post.post.href} className="paper">
                   <div>
-                    <AiUsageChip value={post.post.aiUsage} />
+                    <PostBadgeChips
+                      aiUsage={post.post.aiUsage}
+                      promotionBadge={post.post.promotionBadge}
+                      seriesBadge={post.post.seriesBadge}
+                    />
                   </div>
                   <strong aria-label="글 제목">{post.post.subject}</strong>
                   <cite aria-label="작성자">{post.post.authorName}</cite>

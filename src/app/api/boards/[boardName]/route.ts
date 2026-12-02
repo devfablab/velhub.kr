@@ -3,6 +3,7 @@ import { getPostThumbnailUrl } from '@/lib/board/postThumbnail';
 import { r2Storage } from '@/lib/clients/r2Storage';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
+import { getPostBadgeMap, getPostBadges } from '@/lib/service/site/blog/postBadges.server';
 import {
   canManageCommunityBoardContents,
   canManageCommunityBoardSettings,
@@ -69,6 +70,7 @@ type PostRow = {
   auto_og_image: string | null;
   images: unknown;
   youtube_id: string | null;
+  ai_usage: string | null;
 };
 
 type StigmaRow = {
@@ -287,7 +289,7 @@ async function getSeriesFilteredPostList({
   let postsQuery = supabaseAdmin
     .from('posts')
     .select(
-      'id, idx, series_idx, slug, subject, summary, content_simple, created_at, user_id, post_count, is_pin, board_id, prefix_id, series_id, poll, published_at, published_status, thumbnail_image, thumbnail_width, thumbnail_height, auto_og_image, images, youtube_id',
+      'id, idx, series_idx, slug, subject, summary, content_simple, created_at, user_id, post_count, is_pin, board_id, prefix_id, series_id, poll, published_at, published_status, thumbnail_image, thumbnail_width, thumbnail_height, auto_og_image, images, youtube_id, ai_usage',
       { count: 'exact' },
     )
     .eq('site_id', siteId)
@@ -374,6 +376,7 @@ async function getSeriesFilteredPostList({
     ((prefixResult.data ?? []) as PrefixRow[]).map((prefix) => [prefix.id, normalizeText(prefix.prefix_label)]),
   );
 
+  const badgeMap = await getPostBadgeMap(posts.map((post) => ({ ...post, site_id: siteId })));
   const contents = posts.map((post) => {
     const subject = normalizeText(post.subject);
     const contentSimple = normalizeText(post.content_simple);
@@ -409,6 +412,9 @@ async function getSeriesFilteredPostList({
       thumbnail_height: post.thumbnail_height ?? 675,
       images: normalizeImages(post.images),
       youtube_id: post.youtube_id,
+      ai_usage: siteType === 'blog' ? (post.ai_usage ?? null) : null,
+      promotion_badge: getPostBadges(badgeMap, post.id).promotionBadge,
+      series_badge: getPostBadges(badgeMap, post.id).seriesBadge,
     };
   });
 

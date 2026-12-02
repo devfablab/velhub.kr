@@ -5,7 +5,7 @@ import { Avatar } from '@mui/material';
 import { formatTimeAgo } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
 import OptimizedImage from '@/components/OptimizedImage';
-import AiUsageChip from '@/components/service/blog/AiUsageChip';
+import PostBadgeChips from '@/components/service/blog/PostBadgeChips';
 import ScreenState from '@/components/service/ScreenState';
 import YoutubeEmbed from '@/components/service/YoutubeEmbed';
 import styles from '@/app/new.module.sass';
@@ -21,6 +21,8 @@ export type CreatorTimelinePost = {
   imageHeight: number | null;
   youtubeId: string | null;
   aiUsage?: string | null;
+  promotionBadge?: string | null;
+  seriesBadge?: string | null;
   creator: {
     activityName: string;
     handleName: string;
@@ -69,7 +71,7 @@ function FeedContent({ content }: { content: string }) {
 function PostContent({ post }: { post: CreatorTimelinePost }) {
   return (
     <div className={styles['creator-following-content']}>
-      <AiUsageChip value={post.aiUsage} />
+      <PostBadgeChips aiUsage={post.aiUsage} promotionBadge={post.promotionBadge} seriesBadge={post.seriesBadge} />
       {post.boardType === 'gallery' && post.image ? (
         <OptimizedImage
           src={post.image}

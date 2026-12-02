@@ -3,6 +3,8 @@ import { r2Storage } from '@/lib/clients/r2Storage';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
 import { getCoAuthorNamesByPostIds } from '@/lib/service/site/blog/coPosts';
+import type { PostPromotionBadge, PostSeriesBadge } from '@/lib/service/site/blog/postBadges';
+import { getPostBadgeMap, getPostBadges } from '@/lib/service/site/blog/postBadges.server';
 import { normalizeText } from '@/lib/utils';
 
 type SiteType = 'blog' | 'community';
@@ -27,6 +29,7 @@ type StoredPost = {
   post_count: number | null;
   user_id: string | null;
   site_id: string;
+  series_id: string | null;
   board_id: string;
   published_status: string;
   is_closed: boolean;
@@ -55,6 +58,8 @@ export type HubPostDisplay = {
   imageHeight: number | null;
   youtubeId: string | null;
   aiUsage: string | null;
+  promotionBadge: PostPromotionBadge | null;
+  seriesBadge: PostSeriesBadge | null;
   isClosed: boolean;
   isPublished: boolean;
 };
@@ -156,7 +161,7 @@ export async function getHubPostDisplayMap({
   const postsResult = await supabaseAdmin
     .from('posts')
     .select(
-      'id, slug, subject, summary, content_html, content_simple, images, thumbnail_image, thumbnail_width, thumbnail_height, auto_og_image, youtube_id, youtube_url, ai_usage, published_at, post_count, user_id, site_id, board_id, published_status, is_closed',
+      'id, slug, subject, summary, content_html, content_simple, images, thumbnail_image, thumbnail_width, thumbnail_height, auto_og_image, youtube_id, youtube_url, ai_usage, published_at, post_count, user_id, site_id, series_id, board_id, published_status, is_closed',
     )
     .in('id', uniquePostIds)
     .or(`is_wording_blinded.eq.false,user_id.eq.${viewerStigmaId ?? ''}`);
@@ -207,7 +212,10 @@ export async function getHubPostDisplayMap({
     (membersResult.data ?? []).map((member) => [`${member.site_id}:${member.user_id}`, normalizeText(member.nickname)]),
   );
 
-  const coAuthorNames = await getCoAuthorNamesByPostIds(posts.map((post) => post.id));
+  const [coAuthorNames, badgeMap] = await Promise.all([
+    getCoAuthorNamesByPostIds(posts.map((post) => post.id)),
+    getPostBadgeMap(posts),
+  ]);
 
   posts.forEach((post) => {
     const board = boardMap.get(post.board_id);
@@ -241,6 +249,8 @@ export async function getHubPostDisplayMap({
       imageHeight: firstImage.height,
       youtubeId: post.youtube_id || extractYoutubeId(post.youtube_url),
       aiUsage: site.site_type === 'blog' ? (post.ai_usage ?? null) : null,
+      promotionBadge: getPostBadges(badgeMap, post.id).promotionBadge,
+      seriesBadge: getPostBadges(badgeMap, post.id).seriesBadge,
       isClosed: post.is_closed,
       isPublished: post.published_status === 'published',
     });

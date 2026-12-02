@@ -31,6 +31,7 @@
 - [x] 영상 플레이어(Video.js 10.7.1), 재생 주소 API, 글 보기 연결
 - [x] 열람 권한(본문, 영상, 댓글), 구독 끄기와 팀 블로그 전환 시 비공개, 글 보기와 재생 때도 확인
 - [x] 포스팅 썸네일 없는 영상 글은 영상 썸네일을 자동 썸네일로 저장
+- [x] 목록의 AI 표시 옆에 광고(프로모션, 스폰서, 광고 포함), 연재(일반 연재물, 구독 연재물) 표시
 - [x] 타입 검사
 
 ## 12. 변경한 파일
@@ -55,6 +56,9 @@
 | 글쓰기/글 수정/글 보기 opt.tsx | 업로더, 플레이어 연결 | 완료 |
 | src/lib/site/autoOgImage.server.ts | 영상 글 자동 썸네일을 영상 썸네일로 (1200x630 cover) | 완료 |
 | src/app/api/manage/contents/blog-posts/new | 출간 시 자동 썸네일 생성 호출 추가 | 완료 |
+| src/lib/service/site/blog/postBadges.ts, postBadges.server.ts, src/components/service/blog/PostBadgeChips.tsx | 광고, 연재 표시 계산과 칩 | 완료 |
+| getPostList, boards/[boardName], blog-home, home/posts, loungeMoments, creatorFollowing, hub postDisplay, creator, user API, 연재 페이지 | 목록 데이터에 광고, 연재 표시 추가 | 완료 |
+| 목록 화면 15곳 (보드, 연재, 태그, 카테고리, 블로그 홈, 라운지, 허브, 서재) | AI 칩을 PostBadgeChips로 교체 | 완료 |
 
 ## 13. 인수인계 메모 (전환 시에만 작성)
 

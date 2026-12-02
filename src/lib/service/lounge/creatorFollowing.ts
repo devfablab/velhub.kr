@@ -3,6 +3,8 @@ import { r2Storage } from '@/lib/clients/r2Storage';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
 import { getPostContentText } from '@/lib/reports/manage';
+import type { PostPromotionBadge, PostSeriesBadge } from '@/lib/service/site/blog/postBadges';
+import { getPostBadgeMap, getPostBadges } from '@/lib/service/site/blog/postBadges.server';
 import { getAuthorState } from '@/lib/session/author';
 import { normalizeText } from '@/lib/utils';
 
@@ -17,6 +19,8 @@ export type CreatorFollowingPost = {
   imageHeight: number | null;
   youtubeId: string | null;
   aiUsage: string | null;
+  promotionBadge: PostPromotionBadge | null;
+  seriesBadge: PostSeriesBadge | null;
   creator: {
     activityName: string;
     handleName: string;
@@ -187,7 +191,7 @@ export async function getCreatorFollowingTimeline(stigmaId: string): Promise<Cre
   const postsResult = await supabaseAdmin
     .from('posts')
     .select(
-      'id, site_id, board_id, slug, published_at, user_id, summary, content_html, content_markdown, content_simple, images, youtube_id, youtube_url, ai_usage',
+      'id, site_id, board_id, slug, published_at, user_id, summary, content_html, content_markdown, content_simple, images, youtube_id, youtube_url, ai_usage, series_id',
     )
     .in('user_id', creatorUserIds)
     .eq('published_status', 'published')
@@ -198,7 +202,7 @@ export async function getCreatorFollowingTimeline(stigmaId: string): Promise<Cre
   if (postsResult.error) throw new Error('글을 불러오지 못했습니다.');
 
   const posts = postsResult.data ?? [];
-  const [stigmasResult, sitesResult, boardsResult] = await Promise.all([
+  const [stigmasResult, sitesResult, boardsResult, badgeMap] = await Promise.all([
     supabaseAdmin.from('stigmas').select('id, user_name, avatar').in('id', creatorUserIds),
     posts.length
       ? supabaseAdmin
@@ -212,6 +216,7 @@ export async function getCreatorFollowingTimeline(stigmaId: string): Promise<Cre
           .select('id, board_key, board_type')
           .in('id', [...new Set(posts.map((post) => post.board_id))])
       : { data: [], error: null },
+    getPostBadgeMap(posts),
   ]);
   if (stigmasResult.error || sitesResult.error || boardsResult.error) throw new Error('글 정보를 불러오지 못했습니다.');
 
@@ -252,6 +257,8 @@ export async function getCreatorFollowingTimeline(stigmaId: string): Promise<Cre
           ...(boardType === 'gallery' ? getFirstImageSize(post.images) : { imageWidth: null, imageHeight: null }),
           youtubeId: boardType === 'youtube' ? post.youtube_id : null,
           aiUsage: post.ai_usage ?? null,
+          promotionBadge: getPostBadges(badgeMap, post.id).promotionBadge,
+          seriesBadge: getPostBadges(badgeMap, post.id).seriesBadge,
           creator: {
             activityName: decryptUserName(stigma?.user_name ?? '') ?? '작가',
             handleName: creator?.handle_name ?? '',

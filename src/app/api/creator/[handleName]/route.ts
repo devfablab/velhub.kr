@@ -5,6 +5,7 @@ import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
 import { getPostContentText } from '@/lib/reports/manage';
 import { getCreatorFollowCounts } from '@/lib/service/lounge/creatorFollowing';
+import { getPostBadgeMap, getPostBadges } from '@/lib/service/site/blog/postBadges.server';
 import { getAuthorState } from '@/lib/session/author';
 import { getCurrentStigma } from '@/lib/session/utils';
 import { normalizeText } from '@/lib/utils';
@@ -157,7 +158,7 @@ export async function GET(_: Request, context: { params: Promise<{ handleName: s
   if (postsResult.error) return NextResponse.json({ message: '글을 불러오지 못했습니다.' }, { status: 500 });
 
   const posts = postsResult.data ?? [];
-  const [sitesResult, boardsResult] = await Promise.all([
+  const [sitesResult, boardsResult, badgeMap] = await Promise.all([
     posts.length
       ? supabaseAdmin
           .from('rhizomes')
@@ -170,6 +171,7 @@ export async function GET(_: Request, context: { params: Promise<{ handleName: s
           .select('id, board_key, board_type')
           .in('id', [...new Set(posts.map((post) => post.board_id))])
       : { data: [], error: null },
+    getPostBadgeMap(posts),
   ]);
   if (sitesResult.error || boardsResult.error)
     return NextResponse.json({ message: '글 경로를 불러오지 못했습니다.' }, { status: 500 });
@@ -229,6 +231,8 @@ export async function GET(_: Request, context: { params: Promise<{ handleName: s
             : { imageWidth: null, imageHeight: null }),
           youtubeId: board.board_type === 'youtube' ? post.youtube_id : null,
           aiUsage: post.ai_usage ?? null,
+          promotionBadge: getPostBadges(badgeMap, post.id).promotionBadge,
+          seriesBadge: getPostBadges(badgeMap, post.id).seriesBadge,
           creator: {
             activityName: decryptUserName(stigmaResult.data?.user_name ?? '') ?? '작가',
             handleName: creator.handle_name,

@@ -9,7 +9,7 @@ import { formatTimeAgo } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
 import AppIconAvatar from '@/components/customUI/AppIconAvatar';
 import OptimizedImage from '@/components/OptimizedImage';
-import AiUsageChip from '@/components/service/blog/AiUsageChip';
+import PostBadgeChips, { hasPostBadgeChips } from '@/components/service/blog/PostBadgeChips';
 import type { ListProps, PostsResponse } from '../page';
 import styles from '@/app/page.module.sass';
 
@@ -324,11 +324,17 @@ export default function List({ orderType, postsApiPath, initialData, onPostsLoad
                     )}
                     {(post.board_type === 'basic' || post.board_type === 'blog') && (
                       <div className={styles.info}>
-                        {post.ai_usage === 'most' || post.ai_usage === 'partial' ? (
+                        {hasPostBadgeChips({
+                          aiUsage: post.ai_usage,
+                          promotionBadge: post.promotion_badge,
+                          seriesBadge: post.series_badge,
+                        }) ? (
                           <Box sx={{ mb: 0 }}>
-                            {post.ai_usage === 'most' || post.ai_usage === 'partial' ? (
-                              <AiUsageChip value={post.ai_usage} />
-                            ) : null}
+                            <PostBadgeChips
+                              aiUsage={post.ai_usage}
+                              promotionBadge={post.promotion_badge}
+                              seriesBadge={post.series_badge}
+                            />
                           </Box>
                         ) : null}
                         <strong>{post.subject}</strong>
@@ -427,11 +433,17 @@ export default function List({ orderType, postsApiPath, initialData, onPostsLoad
                       )}
                       {(post.board_type === 'basic' || post.board_type === 'blog') && (
                         <div className={styles.info}>
-                          {post.ai_usage === 'most' || post.ai_usage === 'partial' ? (
+                          {hasPostBadgeChips({
+                            aiUsage: post.ai_usage,
+                            promotionBadge: post.promotion_badge,
+                            seriesBadge: post.series_badge,
+                          }) ? (
                             <Box sx={{ mb: 0 }}>
-                              {post.ai_usage === 'most' || post.ai_usage === 'partial' ? (
-                                <AiUsageChip value={post.ai_usage} />
-                              ) : null}
+                              <PostBadgeChips
+                                aiUsage={post.ai_usage}
+                                promotionBadge={post.promotion_badge}
+                                seriesBadge={post.series_badge}
+                              />
                             </Box>
                           ) : null}
 

@@ -15,8 +15,8 @@ import Anchor from '@/components/Anchor';
 import ReportButton from '@/components/buttons/ReportButton';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import OptimizedImage from '@/components/OptimizedImage';
-import AiUsageChip from '@/components/service/blog/AiUsageChip';
 import BlogAdReportButton from '@/components/service/blog/BlogAdReportButton';
+import PostBadgeChips, { hasPostBadgeChips } from '@/components/service/blog/PostBadgeChips';
 import SiteProfile from '@/components/service/blog/SiteProfile';
 import ScreenState from '@/components/service/ScreenState';
 import Container from './menu';
@@ -64,6 +64,8 @@ export type BlogHomePost = {
   authorName: string;
   authorAvatarUrl: string | null;
   aiUsage?: string | null;
+  promotionBadge?: string | null;
+  seriesBadge?: string | null;
 };
 
 export type BlogHomeCommunityPost = {
@@ -274,7 +276,11 @@ function BlogPostCarousel({ posts, siteName }: { posts: BlogHomePost[]; siteName
               }}
             >
               <Box sx={{ mb: 0.5 }}>
-                <AiUsageChip value={post.aiUsage} />
+                <PostBadgeChips
+                  aiUsage={post.aiUsage}
+                  promotionBadge={post.promotionBadge}
+                  seriesBadge={post.seriesBadge}
+                />
               </Box>
               <strong>{post.subject}</strong>
               <p>{getContentDescription(post.contentHtml)}</p>
@@ -514,11 +520,17 @@ function BlogRecentPosts({ boardName, siteName }: { boardName: string; siteName:
                 </div>
                 <div className={styles.info}>
                   <div className={styles.subject}>
-                    {post.ai_usage === 'most' || post.ai_usage === 'partial' ? (
+                    {hasPostBadgeChips({
+                      aiUsage: post.ai_usage,
+                      promotionBadge: post.promotion_badge,
+                      seriesBadge: post.series_badge,
+                    }) ? (
                       <Box sx={{ mb: 0.5 }}>
-                        {post.ai_usage === 'most' || post.ai_usage === 'partial' ? (
-                          <AiUsageChip value={post.ai_usage} />
-                        ) : null}
+                        <PostBadgeChips
+                          aiUsage={post.ai_usage}
+                          promotionBadge={post.promotion_badge}
+                          seriesBadge={post.series_badge}
+                        />
                       </Box>
                     ) : null}
                     <strong>{post.series_label ? `[${post.series_label}] ${post.subject}` : post.subject}</strong>

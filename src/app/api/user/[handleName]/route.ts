@@ -5,6 +5,7 @@ import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
 import { getMembershipFeatures } from '@/lib/memberships/features';
 import { getPostContentText } from '@/lib/reports/manage';
+import { getPostBadgeMap, getPostBadges } from '@/lib/service/site/blog/postBadges.server';
 import { getAuthorState } from '@/lib/session/author';
 import { getCurrentStigma } from '@/lib/session/utils';
 import { normalizeText } from '@/lib/utils';
@@ -114,7 +115,7 @@ export async function GET(_: Request, context: { params: Promise<{ handleName: s
     const postsResult = await supabaseAdmin
       .from('posts')
       .select(
-        'id, site_id, board_id, slug, published_at, user_id, summary, content_html, content_markdown, content_simple, images, youtube_id, youtube_url, ai_usage',
+        'id, site_id, board_id, slug, published_at, user_id, summary, content_html, content_markdown, content_simple, images, youtube_id, youtube_url, ai_usage, series_id',
       )
       .in('user_id', creatorUserIds)
       .eq('published_status', 'published')
@@ -127,7 +128,7 @@ export async function GET(_: Request, context: { params: Promise<{ handleName: s
     }
 
     const timelinePosts = postsResult.data ?? [];
-    const [stigmasResult, sitesResult, boardsResult] = await Promise.all([
+    const [stigmasResult, sitesResult, boardsResult, timelineBadgeMap] = await Promise.all([
       supabaseAdmin.from('stigmas').select('id, user_name, avatar').in('id', creatorUserIds),
       timelinePosts.length
         ? supabaseAdmin
@@ -141,6 +142,7 @@ export async function GET(_: Request, context: { params: Promise<{ handleName: s
             .select('id, board_key, board_type')
             .in('id', [...new Set(timelinePosts.map((post) => post.board_id))])
         : { data: [], error: null },
+      getPostBadgeMap(timelinePosts),
     ]);
     if (stigmasResult.error || sitesResult.error || boardsResult.error) {
       return NextResponse.json({ message: '글 정보를 불러오지 못했습니다.' }, { status: 500 });
@@ -189,6 +191,8 @@ export async function GET(_: Request, context: { params: Promise<{ handleName: s
             ...(boardType === 'gallery' ? getFirstImageSize(post.images) : { imageWidth: null, imageHeight: null }),
             youtubeId: boardType === 'youtube' ? post.youtube_id : null,
             aiUsage: post.ai_usage ?? null,
+            promotionBadge: getPostBadges(timelineBadgeMap, post.id).promotionBadge,
+            seriesBadge: getPostBadges(timelineBadgeMap, post.id).seriesBadge,
             creator: {
               activityName: decryptUserName(stigma?.user_name ?? '') ?? '작가',
               handleName: postCreator.handle_name,
@@ -274,7 +278,7 @@ export async function GET(_: Request, context: { params: Promise<{ handleName: s
     const followingPostsResult = await supabaseAdmin
       .from('posts')
       .select(
-        'id, site_id, board_id, slug, published_at, user_id, summary, content_html, content_markdown, content_simple, images, youtube_id, ai_usage',
+        'id, site_id, board_id, slug, published_at, user_id, summary, content_html, content_markdown, content_simple, images, youtube_id, ai_usage, series_id',
       )
       .in('user_id', followedUserIds)
       .eq('published_status', 'published')
@@ -287,7 +291,7 @@ export async function GET(_: Request, context: { params: Promise<{ handleName: s
     }
 
     const followingPosts = followingPostsResult.data ?? [];
-    const [followingSitesResult, followingBoardsResult] = await Promise.all([
+    const [followingSitesResult, followingBoardsResult, followingBadgeMap] = await Promise.all([
       followingPosts.length
         ? supabaseAdmin
             .from('rhizomes')
@@ -300,6 +304,7 @@ export async function GET(_: Request, context: { params: Promise<{ handleName: s
             .select('id, board_key, board_type')
             .in('id', [...new Set(followingPosts.map((post) => post.board_id))])
         : { data: [], error: null },
+      getPostBadgeMap(followingPosts),
     ]);
     if (followingSitesResult.error || followingBoardsResult.error) {
       return NextResponse.json({ message: '팔로우한 작가의 글 정보를 불러오지 못했습니다.' }, { status: 500 });
@@ -346,6 +351,8 @@ export async function GET(_: Request, context: { params: Promise<{ handleName: s
             ...(boardType === 'gallery' ? getFirstImageSize(post.images) : { imageWidth: null, imageHeight: null }),
             youtubeId: boardType === 'youtube' ? post.youtube_id : null,
             aiUsage: post.ai_usage ?? null,
+            promotionBadge: getPostBadges(followingBadgeMap, post.id).promotionBadge,
+            seriesBadge: getPostBadges(followingBadgeMap, post.id).seriesBadge,
             creator: {
               activityName: decryptUserName(stigma?.user_name ?? '') ?? '작가',
               handleName: postCreator.handle_name,
@@ -383,7 +390,7 @@ export async function GET(_: Request, context: { params: Promise<{ handleName: s
     );
 
   const posts = postsResult.data ?? [];
-  const [sitesResult, boardsResult] = await Promise.all([
+  const [sitesResult, boardsResult, badgeMap] = await Promise.all([
     posts.length
       ? supabaseAdmin
           .from('rhizomes')
@@ -396,6 +403,7 @@ export async function GET(_: Request, context: { params: Promise<{ handleName: s
           .select('id, board_key')
           .in('id', [...new Set(posts.map((post) => post.board_id))])
       : { data: [], error: null },
+    getPostBadgeMap(posts),
   ]);
   if (sitesResult.error || boardsResult.error)
     return NextResponse.json({ message: '연재글 경로를 불러오지 못했습니다.' }, { status: 500 });
@@ -421,6 +429,8 @@ export async function GET(_: Request, context: { params: Promise<{ handleName: s
       siteLabel: siteMap.get(post.site_id)?.label ?? '사이트',
       url: `/${siteMap.get(post.site_id)?.key ?? ''}/${boardMap.get(post.board_id) ?? ''}/${post.slug ?? ''}`,
       aiUsage: post.ai_usage ?? null,
+      promotionBadge: getPostBadges(badgeMap, post.id).promotionBadge,
+      seriesBadge: getPostBadges(badgeMap, post.id).seriesBadge,
     })),
     followingPosts: [],
     followingLibraries,

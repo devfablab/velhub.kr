@@ -9,7 +9,7 @@ import { Box, Chip, Tooltip } from '@mui/material';
 import Slider from 'react-slick';
 import { formatDate, formatTimeAgo } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
-import AiUsageChip from '@/components/service/blog/AiUsageChip';
+import PostBadgeChips, { hasPostBadgeChips } from '@/components/service/blog/PostBadgeChips';
 import { SlickProps } from '../page';
 import styles from '@/app/page.module.sass';
 
@@ -250,11 +250,17 @@ export default function Slick({ sitesCreatedData, sitesHitsData, creatorLibrarie
                 }}
               >
                 {isHub ? null : <em>{post.site_type === 'blog' ? '블로그' : '커뮤니티'}</em>}
-                {post.ai_usage === 'most' || post.ai_usage === 'partial' ? (
+                {hasPostBadgeChips({
+                  aiUsage: post.ai_usage,
+                  promotionBadge: post.promotion_badge,
+                  seriesBadge: post.series_badge,
+                }) ? (
                   <Box sx={{ mb: 0 }}>
-                    {post.ai_usage === 'most' || post.ai_usage === 'partial' ? (
-                      <AiUsageChip value={post.ai_usage} />
-                    ) : null}
+                    <PostBadgeChips
+                      aiUsage={post.ai_usage}
+                      promotionBadge={post.promotion_badge}
+                      seriesBadge={post.series_badge}
+                    />
                   </Box>
                 ) : null}
                 {post.board_type === 'gallery' && (

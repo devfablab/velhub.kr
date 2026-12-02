@@ -13,7 +13,7 @@ import DonationButton, { type DonationStatusResponse } from '@/components/button
 import FabNew from '@/components/buttons/FabNew';
 import SubscriptionButton, { type SubscriptionStatusResponse } from '@/components/buttons/SubscriptionButton';
 import OptimizedImage from '@/components/OptimizedImage';
-import AiUsageChip from '@/components/service/blog/AiUsageChip';
+import PostBadgeChips, { hasPostBadgeChips } from '@/components/service/blog/PostBadgeChips';
 import SiteProfile from '@/components/service/blog/SiteProfile';
 import PostCountTableList from '@/components/service/community/PostCountTableList';
 import SiteInfo from '@/components/service/community/SiteInfo';
@@ -40,6 +40,8 @@ export type SeriesContentItem = {
   series_idx: number | null;
   is_pin: boolean;
   ai_usage?: string | null;
+  promotion_badge?: string | null;
+  series_badge?: string | null;
   is_closed: boolean;
   author_name: string;
   comment_count: number;
@@ -140,11 +142,17 @@ function SeriesPostList({
               </div>
               <div className={styles.info}>
                 <div className={styles.subject}>
-                  {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                  {hasPostBadgeChips({
+                    aiUsage: content.ai_usage,
+                    promotionBadge: content.promotion_badge,
+                    seriesBadge: content.series_badge,
+                  }) ? (
                     <Box sx={{ mb: 0.5 }}>
-                      {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
-                        <AiUsageChip value={content.ai_usage} />
-                      ) : null}
+                      <PostBadgeChips
+                        aiUsage={content.ai_usage}
+                        promotionBadge={content.promotion_badge}
+                        seriesBadge={content.series_badge}
+                      />
                     </Box>
                   ) : null}
                   <strong>{content.subject}</strong>
@@ -187,11 +195,17 @@ function SeriesPostList({
             </div>
             <div className={styles.info}>
               <div className={styles.subject}>
-                {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                {hasPostBadgeChips({
+                  aiUsage: content.ai_usage,
+                  promotionBadge: content.promotion_badge,
+                  seriesBadge: content.series_badge,
+                }) ? (
                   <Box sx={{ mb: 0.5 }}>
-                    {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
-                      <AiUsageChip value={content.ai_usage} />
-                    ) : null}
+                    <PostBadgeChips
+                      aiUsage={content.ai_usage}
+                      promotionBadge={content.promotion_badge}
+                      seriesBadge={content.series_badge}
+                    />
                   </Box>
                 ) : null}
                 <strong>{content.subject}</strong>
@@ -229,9 +243,11 @@ function SeriesPostList({
                       <PushPinRoundedIcon />
                     </i>
                   ) : null}
-                  {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
-                    <AiUsageChip value={content.ai_usage} />
-                  ) : null}
+                  <PostBadgeChips
+                    aiUsage={content.ai_usage}
+                    promotionBadge={content.promotion_badge}
+                    seriesBadge={content.series_badge}
+                  />
                   <span>{content.subject}</span>
                   {content.is_closed ? <em>삭제된 연재글</em> : null}
                   {content.comment_count > 0 ? (
@@ -285,9 +301,11 @@ function SeriesPostList({
                 ) : (
                   <i className="number">{content.series_idx}</i>
                 )}
-                {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
-                  <AiUsageChip value={content.ai_usage} />
-                ) : null}
+                <PostBadgeChips
+                  aiUsage={content.ai_usage}
+                  promotionBadge={content.promotion_badge}
+                  seriesBadge={content.series_badge}
+                />
                 <Anchor href={getContentHref(siteName, boardName, content.slug, seriesName)}>{content.subject}</Anchor>
                 {content.is_closed ? <em>삭제된 연재글</em> : null}
                 {content.comment_count > 0 ? (

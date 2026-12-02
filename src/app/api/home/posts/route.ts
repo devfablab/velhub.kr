@@ -7,11 +7,14 @@ import { getUsersWithMembershipFeature } from '@/lib/memberships/features';
 import { readPublicCache } from '@/lib/publicCache';
 import { fetchPagedRows, getDateBefore, PERIOD_DAYS } from '@/lib/service/lounge/loungeMoments';
 import { getCoAuthorNamesByPostIds } from '@/lib/service/site/blog/coPosts';
+import { getPostBadgeMap, getPostBadges } from '@/lib/service/site/blog/postBadges.server';
 import { getPublicSiteUrl } from '@/lib/siteUrl';
 import { normalizeText } from '@/lib/utils';
 
 type PostRow = {
   id: string;
+  site_id: string;
+  series_id: string | null;
   board_id: string;
   content_html: string | null;
   content_markdown: string | null;
@@ -54,7 +57,7 @@ type RhizomeInfo = {
 };
 
 const POST_SELECT =
-  'slug, subject, summary, content_html, content_markdown, content_simple, images, thumbnail_image, thumbnail_width, thumbnail_height, auto_og_image, youtube_id, youtube_url, youtube_created_at, published_at, post_count, like_count, board_id, user_id, ai_usage';
+  'slug, subject, summary, content_html, content_markdown, content_simple, images, thumbnail_image, thumbnail_width, thumbnail_height, auto_og_image, youtube_id, youtube_url, youtube_created_at, published_at, post_count, like_count, board_id, user_id, ai_usage, site_id, series_id';
 
 // .in() 조건이 URL에 들어가므로 id 목록을 나눠서 조회
 const ID_CHUNK_SIZE = 200;
@@ -452,7 +455,10 @@ async function loadHomePosts(request: NextRequest) {
       }
     }
 
-    const coAuthorNames = await getCoAuthorNamesByPostIds(visiblePosts.map((post) => post.id));
+    const [coAuthorNames, badgeMap] = await Promise.all([
+      getCoAuthorNamesByPostIds(visiblePosts.map((post) => post.id)),
+      getPostBadgeMap(visiblePosts),
+    ]);
     const posts = visiblePosts.map((post) => {
       const board = boardMap.get(post.board_id);
       const boardType = board?.board_type;
@@ -500,6 +506,8 @@ async function loadHomePosts(request: NextRequest) {
         published_at: post.published_at,
         post_count: post.post_count,
         ai_usage: rhizome?.site_type === 'blog' ? post.ai_usage : null,
+        promotion_badge: getPostBadges(badgeMap, post.id).promotionBadge,
+        series_badge: getPostBadges(badgeMap, post.id).seriesBadge,
       };
 
       if (boardType === 'gallery') {

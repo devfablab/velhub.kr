@@ -5,6 +5,7 @@ import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
 import { PAYMENT_STATUS, PAYMENT_TARGET_TYPE, PAYMENT_TYPE, SUBSCRIPTION_TYPE } from '@/lib/payments/types';
 import { getSeriesPageMetadata } from '@/lib/seoSite';
+import { getPostBadgeMap, getPostBadges } from '@/lib/service/site/blog/postBadges.server';
 import verifySession from '@/lib/session/verifySession';
 import { normalizeText } from '@/lib/utils';
 import type { DonationStatusResponse } from '@/components/buttons/DonationButton';
@@ -364,7 +365,8 @@ export default async function Page(context: RouteContext) {
   const from = (currentPage - 1) * pageSize;
   const pagePosts = visiblePosts.slice(from, from + pageSize);
   const pagePostIds = pagePosts.map((post) => post.id);
-  const [authorMap, commentsResult] = await Promise.all([
+  const [badgeMap, authorMap, commentsResult] = await Promise.all([
+    getPostBadgeMap(pagePosts),
     getAuthorNameMap(
       rhizome.data.id,
       pagePosts.map((post) => post.user_id),
@@ -403,6 +405,8 @@ export default async function Page(context: RouteContext) {
     series_idx: post.series_idx,
     is_pin: post.is_pin === true,
     ai_usage: post.ai_usage ?? null,
+    promotion_badge: getPostBadges(badgeMap, post.id).promotionBadge,
+    series_badge: getPostBadges(badgeMap, post.id).seriesBadge,
     is_closed: post.is_closed,
     author_name: authorMap.get(post.user_id) ?? '',
     comment_count: commentCountMap.get(post.id) ?? 0,
