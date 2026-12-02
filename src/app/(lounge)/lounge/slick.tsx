@@ -250,9 +250,11 @@ export default function Slick({ sitesCreatedData, sitesHitsData, creatorLibrarie
                 }}
               >
                 {isHub ? null : <em>{post.site_type === 'blog' ? '블로그' : '커뮤니티'}</em>}
-                {post.ai_usage === 'most' || 'partial' ? (
-                  <Box sx={{ mb: 1 }}>
-                    <AiUsageChip value={post.ai_usage} />
+                {post.ai_usage === 'most' || post.ai_usage === 'partial' ? (
+                  <Box sx={{ mb: 0 }}>
+                    {post.ai_usage === 'most' || post.ai_usage === 'partial' ? (
+                      <AiUsageChip value={post.ai_usage} />
+                    ) : null}
                   </Box>
                 ) : null}
                 {post.board_type === 'gallery' && (

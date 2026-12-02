@@ -127,7 +127,9 @@ export default async function Page(context: RouteContext) {
                     </div>
                     <div className={styles.info}>
                       <div className={styles.subject}>
-                        <AiUsageChip value={content.ai_usage} />
+                        {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                          <AiUsageChip value={content.ai_usage} />
+                        ) : null}
                         <strong>{content.subject}</strong>
                       </div>
                     </div>

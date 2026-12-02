@@ -514,9 +514,13 @@ function BlogRecentPosts({ boardName, siteName }: { boardName: string; siteName:
                 </div>
                 <div className={styles.info}>
                   <div className={styles.subject}>
-                    <Box sx={{ mb: 0.5 }}>
-                      <AiUsageChip value={post.ai_usage} />
-                    </Box>
+                    {post.ai_usage === 'most' || post.ai_usage === 'partial' ? (
+                      <Box sx={{ mb: 0.5 }}>
+                        {post.ai_usage === 'most' || post.ai_usage === 'partial' ? (
+                          <AiUsageChip value={post.ai_usage} />
+                        ) : null}
+                      </Box>
+                    ) : null}
                     <strong>{post.series_label ? `[${post.series_label}] ${post.subject}` : post.subject}</strong>
                     <span>{post.summary}</span>
                   </div>

@@ -1212,11 +1212,13 @@ export default function Opt({
                     ) : null}
                   </div>
                   <h3>
-                    {!isCommunity ? <AiUsageChip value={content.ai_usage} /> : null}
                     {content.is_pin ? (
                       <i className={styles['pin-icon']} aria-label="상단고정글">
                         <PushPinRoundedIcon />
                       </i>
+                    ) : null}
+                    {!isCommunity && (content.ai_usage === 'most' || content.ai_usage === 'partial') ? (
+                      <AiUsageChip value={content.ai_usage} />
                     ) : null}
                     {!isFeedBoard ? (
                       <strong>

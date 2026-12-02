@@ -6,7 +6,7 @@ import LibraryBooksOutlinedIcon from '@mui/icons-material/LibraryBooksOutlined';
 import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
 import PushPinRoundedIcon from '@mui/icons-material/PushPinRounded';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import { Chip, useMediaQuery, useTheme, Tooltip } from '@mui/material';
+import { Chip, useMediaQuery, useTheme, Tooltip, Box } from '@mui/material';
 import { formatTimeAgo } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
 import DonationButton, { type DonationStatusResponse } from '@/components/buttons/DonationButton';
@@ -140,7 +140,13 @@ function SeriesPostList({
               </div>
               <div className={styles.info}>
                 <div className={styles.subject}>
-                  <AiUsageChip value={content.ai_usage} />
+                  {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                    <Box sx={{ mb: 0.5 }}>
+                      {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                        <AiUsageChip value={content.ai_usage} />
+                      ) : null}
+                    </Box>
+                  ) : null}
                   <strong>{content.subject}</strong>
                   {content.is_closed ? <em>삭제된 연재글</em> : null}
                 </div>
@@ -181,7 +187,13 @@ function SeriesPostList({
             </div>
             <div className={styles.info}>
               <div className={styles.subject}>
-                <AiUsageChip value={content.ai_usage} />
+                {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                  <Box sx={{ mb: 0.5 }}>
+                    {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                      <AiUsageChip value={content.ai_usage} />
+                    ) : null}
+                  </Box>
+                ) : null}
                 <strong>{content.subject}</strong>
                 {content.is_closed ? <em>삭제된 연재글</em> : null}
                 <span>{content.summary}</span>
@@ -211,12 +223,14 @@ function SeriesPostList({
               href={getContentHref(siteName, boardName, content.slug, seriesName)}
             >
               <div className="subject">
-                <AiUsageChip value={content.ai_usage} />
                 <div className="board-subject">
                   {content.is_pin ? (
                     <i className="pin-icon" aria-label="상단고정글">
                       <PushPinRoundedIcon />
                     </i>
+                  ) : null}
+                  {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                    <AiUsageChip value={content.ai_usage} />
                   ) : null}
                   <span>{content.subject}</span>
                   {content.is_closed ? <em>삭제된 연재글</em> : null}
@@ -263,7 +277,6 @@ function SeriesPostList({
         {contents.map((content) => (
           <tr key={content.id} className={content.is_pin ? 'pinned' : undefined}>
             <td className="long-cell">
-              <AiUsageChip value={content.ai_usage} />
               <div className="board-subject">
                 {content.is_pin ? (
                   <i className="pin-icon" aria-label="상단고정글">
@@ -272,6 +285,9 @@ function SeriesPostList({
                 ) : (
                   <i className="number">{content.series_idx}</i>
                 )}
+                {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                  <AiUsageChip value={content.ai_usage} />
+                ) : null}
                 <Anchor href={getContentHref(siteName, boardName, content.slug, seriesName)}>{content.subject}</Anchor>
                 {content.is_closed ? <em>삭제된 연재글</em> : null}
                 {content.comment_count > 0 ? (

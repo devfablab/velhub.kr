@@ -324,9 +324,11 @@ export default function List({ orderType, postsApiPath, initialData, onPostsLoad
                     )}
                     {(post.board_type === 'basic' || post.board_type === 'blog') && (
                       <div className={styles.info}>
-                        {post.ai_usage === 'most' || 'partial' ? (
+                        {post.ai_usage === 'most' || post.ai_usage === 'partial' ? (
                           <Box sx={{ mb: 0 }}>
-                            <AiUsageChip value={post.ai_usage} />
+                            {post.ai_usage === 'most' || post.ai_usage === 'partial' ? (
+                              <AiUsageChip value={post.ai_usage} />
+                            ) : null}
                           </Box>
                         ) : null}
                         <strong>{post.subject}</strong>
@@ -425,11 +427,14 @@ export default function List({ orderType, postsApiPath, initialData, onPostsLoad
                       )}
                       {(post.board_type === 'basic' || post.board_type === 'blog') && (
                         <div className={styles.info}>
-                          {post.ai_usage === 'most' || 'partial' ? (
+                          {post.ai_usage === 'most' || post.ai_usage === 'partial' ? (
                             <Box sx={{ mb: 0 }}>
-                              <AiUsageChip value={post.ai_usage} />
+                              {post.ai_usage === 'most' || post.ai_usage === 'partial' ? (
+                                <AiUsageChip value={post.ai_usage} />
+                              ) : null}
                             </Box>
                           ) : null}
+
                           <strong>{post.subject}</strong>
                           <p>{getDescriptionFromHTML(post.content_html)}</p>
                         </div>

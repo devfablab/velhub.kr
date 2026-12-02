@@ -716,9 +716,13 @@ export default function Opt({
                     <li key={content.id}>
                       <Anchor href={getContentHref(content.slug)}>
                         <div className="subject">
-                          <Box sx={{ mb: 0.5 }}>
-                            <AiUsageChip value={content.ai_usage} />
-                          </Box>
+                          {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                            <Box sx={{ mb: 0.5 }}>
+                              {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                                <AiUsageChip value={content.ai_usage} />
+                              ) : null}
+                            </Box>
+                          ) : null}
                           <div className="board-subject">
                             {content.prefix_label ? (
                               <small className="prefix-name board-chip" aria-label="말머리">
@@ -782,9 +786,13 @@ export default function Opt({
                     {contents.map((content) => (
                       <tr key={content.id} className={content.is_pin ? 'pinned' : undefined}>
                         <td className="long-cell">
-                          <Box sx={{ mb: 0.5 }}>
-                            <AiUsageChip value={content.ai_usage} />
-                          </Box>
+                          {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                            <Box sx={{ mb: 0.5 }}>
+                              {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                                <AiUsageChip value={content.ai_usage} />
+                              ) : null}
+                            </Box>
+                          ) : null}
                           <div className="board-subject">
                             {isCommunity ? (
                               <>
@@ -876,9 +884,13 @@ export default function Opt({
                       </Anchor>
                       <div className={styles.info}>
                         <div className={styles.subject}>
-                          <Box sx={{ mb: 0.5 }}>
-                            <AiUsageChip value={content.ai_usage} />
-                          </Box>
+                          {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                            <Box sx={{ mb: 0.5 }}>
+                              {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                                <AiUsageChip value={content.ai_usage} />
+                              ) : null}
+                            </Box>
+                          ) : null}
                           <strong>
                             {content.is_closed ? '(삭제글) ' : null}
                             {content.prefix_label ? `[${content.prefix_label}] ` : null}
@@ -928,10 +940,13 @@ export default function Opt({
                     </div>
                     <div className={styles.info}>
                       <div className={styles.subject}>
-                        <Box sx={{ mb: 0.5 }}>
-                          <AiUsageChip value={content.ai_usage} />
-                        </Box>
-
+                        {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                          <Box sx={{ mb: 0.5 }}>
+                            {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                              <AiUsageChip value={content.ai_usage} />
+                            ) : null}
+                          </Box>
+                        ) : null}
                         <strong>
                           {content.is_closed ? '(삭제글) ' : null}
                           {content.prefix_label ? `[${content.prefix_label}] ` : null}
@@ -1003,9 +1018,13 @@ export default function Opt({
                     </div>
                     <div className={styles.info}>
                       <div className={styles.subject}>
-                        <Box sx={{ mb: 0.5 }}>
-                          <AiUsageChip value={content.ai_usage} />
-                        </Box>
+                        {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                          <Box sx={{ mb: 0.5 }}>
+                            {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                              <AiUsageChip value={content.ai_usage} />
+                            ) : null}
+                          </Box>
+                        ) : null}
                         <strong>
                           {content.is_closed ? '(삭제글) ' : null}
                           {content.series_label && !seriesNameParam ? `[${content.series_label}] ` : null}
@@ -1032,7 +1051,13 @@ export default function Opt({
                     <li key={content.id}>
                       <Anchor className={content.is_pin ? 'pinned' : undefined} href={getContentHref(content.slug)}>
                         <div className="subject">
-                          <AiUsageChip value={content.ai_usage} />
+                          {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                            <Box sx={{ mb: 0.5 }}>
+                              {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                                <AiUsageChip value={content.ai_usage} />
+                              ) : null}
+                            </Box>
+                          ) : null}
                           <div className="board-subject">
                             {content.is_pin ? (
                               <i className="pin-icon" aria-label="상단고정글">
@@ -1098,7 +1123,13 @@ export default function Opt({
                     {contents.map((content) => (
                       <tr key={content.id} className={content.is_pin ? 'pinned' : undefined}>
                         <td className="long-cell">
-                          <AiUsageChip value={content.ai_usage} />
+                          {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                            <Box sx={{ mb: 0.5 }}>
+                              {content.ai_usage === 'most' || content.ai_usage === 'partial' ? (
+                                <AiUsageChip value={content.ai_usage} />
+                              ) : null}
+                            </Box>
+                          ) : null}
                           <div className="board-subject">
                             {content.is_pin ? (
                               <i className="pin-icon" aria-label="상단고정글">
