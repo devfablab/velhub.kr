@@ -11,8 +11,8 @@ export default function ErrorScreen({
   errorCode,
   message,
 }: {
-  linkLabel: string;
-  backLink: string;
+  linkLabel?: string;
+  backLink?: string;
   errorCode: number;
   message?: string;
 }) {
@@ -25,7 +25,7 @@ export default function ErrorScreen({
       <div className="container">
         <div className="content">
           <div className={styles['page-error']}>
-            {errorCode === 404 ? (
+            {errorCode === 404 && backLink ? (
               <>
                 <div className={styles.header}>
                   <div className={styles.headline}>

@@ -7,6 +7,7 @@ import {
   type SecurityState,
   SETTINGS_CHECK_REQUIRED_CODE,
 } from '@/lib/auth/securityCheck.server';
+import { getClientLocation } from '@/lib/clientRequest';
 import { updateSession } from '@/lib/session/server';
 import { getNeedsSocialSignUp, getSiteMemberState, getStigmaByUserId } from '@/lib/session/siteMember.server';
 import { getSiteRoutingInfo } from '@/lib/site/siteState.server';
@@ -71,6 +72,8 @@ const SETTINGS_API_PATHS = [
   '/api/auth/security-pin',
   '/api/notifications/email/password-reset',
 ];
+
+const BLOCKED_COUNTRIES = new Set(['SO', 'AF', 'YE', 'LY', 'SD', 'HT', 'ML', 'IQ', 'IR', 'UA', 'VE', 'KP']);
 
 const SECURITY_CHECK_EXEMPT_API_PATHS = ['/api/auth/security-check', '/api/auth/health'];
 
@@ -211,7 +214,8 @@ function isReservedRootPath(pathname: string) {
     firstSegment === 'velhub_membership.pdf' ||
     firstSegment === 'favicon' ||
     firstSegment === 'memberships' ||
-    firstSegment === 'creator'
+    firstSegment === 'creator' ||
+    firstSegment === 'forbidden'
   );
 }
 
@@ -689,6 +693,26 @@ export async function proxy(request: NextRequest) {
     pathname === '/velhub_membership.pdf'
   ) {
     return NextResponse.next();
+  }
+
+  const country = getClientLocation(request.headers).country;
+
+  if (country && BLOCKED_COUNTRIES.has(country)) {
+    if (pathname.startsWith('/api')) {
+      return NextResponse.json(
+        { error: '접근 권한이 없습니다' },
+        { status: 403, headers: { 'Cache-Control': 'no-store, max-age=0' } },
+      );
+    }
+
+    const forbiddenUrl = request.nextUrl.clone();
+    forbiddenUrl.pathname = '/forbidden';
+    forbiddenUrl.search = '';
+
+    return NextResponse.rewrite(forbiddenUrl, {
+      status: 403,
+      headers: { 'Cache-Control': 'no-store, max-age=0' },
+    });
   }
 
   const isReadRequest = ['GET', 'HEAD', 'OPTIONS'].includes(request.method);
