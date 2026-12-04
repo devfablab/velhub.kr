@@ -34,6 +34,7 @@ import { getR2PublicUrl } from '@/lib/clients/r2Public';
 import { validateSeriesSubscriptionPrice } from '@/lib/payments/subscriptionPrice';
 import { runInputAdornmentAction } from '@/lib/runInputAdornmentAction';
 import { formatDateTimeDetail, normalizeText } from '@/lib/utils';
+import { IOSSwitch } from '@/components/customUI/CustomizedSwitches';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import OptimizedImage from '@/components/OptimizedImage';
@@ -50,6 +51,7 @@ type BoardRow = {
   board_label: string;
   board_type: string;
   post_type?: 'none' | 'prefix' | 'series';
+  is_series_required?: boolean | null;
   site_id: string;
   created_at?: string;
 };
@@ -247,6 +249,8 @@ export default function Opt({ initialData, initialError }: OptProps) {
   const seriesKeyHelperMessage = seriesLabelHelperMessage ? '' : dialogHelperMessage;
   const [snackbarMessage, setSnackbarMessage] = useState('');
   const [snackbarKind, setSnackbarKind] = useState<'info' | 'error'>('info');
+  const [isSeriesRequired, setIsSeriesRequired] = useState(initialData?.board?.is_series_required === true);
+  const [isSeriesRequiredSaving, setIsSeriesRequiredSaving] = useState(false);
   const [isKeyChecked, setIsKeyChecked] = useState(false);
   const [isLabelChecked, setIsLabelChecked] = useState(false);
   const [checkedSeriesKey, setCheckedSeriesKey] = useState('');
@@ -873,6 +877,44 @@ export default function Opt({ initialData, initialError }: OptProps) {
     }
   }
 
+  async function handleSeriesRequiredChange(event: ChangeEvent<HTMLInputElement>) {
+    if (!board || isSeriesRequiredSaving) {
+      return;
+    }
+
+    const nextValue = event.target.checked;
+
+    try {
+      setIsSeriesRequiredSaving(true);
+      setIsSeriesRequired(nextValue);
+
+      const response = await fetch(`/api/boards/${board.board_key}/series/required`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ siteName, isRequired: nextValue }),
+      });
+      const result = (await response.json()) as { error?: string };
+
+      if (!response.ok) {
+        throw new Error(result.error ?? '설정을 저장하지 못했습니다.');
+      }
+
+      setSnackbarKind('info');
+      setSnackbarMessage(
+        nextValue ? '글 작성시 연재 선택이 필수가 되었습니다.' : '글 작성시 연재 선택이 선택 사항이 되었습니다.',
+      );
+    } catch (unknownError) {
+      setIsSeriesRequired(!nextValue);
+      setSnackbarKind('error');
+      setSnackbarMessage(
+        unknownError instanceof Error && unknownError.message ? unknownError.message : '설정을 저장하지 못했습니다.',
+      );
+    } finally {
+      setIsSeriesRequiredSaving(false);
+    }
+  }
+
   async function handleDelete() {
     if (!board || !selectedSeries || isSubmitting) {
       return;
@@ -923,7 +965,22 @@ export default function Opt({ initialData, initialError }: OptProps) {
               연재 관리
             </Typography>
           ) : null}
-          <Stack direction="row" justifyContent="flex-end" sx={{ p: 2, pb: 0 }}>
+          <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ p: 2, pb: 0 }}>
+            {seriesList.length > 0 ? (
+              <FormControlLabel
+                control={
+                  <IOSSwitch
+                    sx={{ m: 1 }}
+                    checked={isSeriesRequired}
+                    disabled={isSeriesRequiredSaving}
+                    onChange={(event) => void handleSeriesRequiredChange(event)}
+                  />
+                }
+                label="글 작성시 연재 선택 필수"
+              />
+            ) : (
+              <span />
+            )}
             <button type="button" className="button small action" onClick={handleOpenNewDialog}>
               연재 추가
             </button>

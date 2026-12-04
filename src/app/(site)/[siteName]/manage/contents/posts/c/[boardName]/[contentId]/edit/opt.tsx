@@ -103,6 +103,7 @@ export type ContentResponse = {
 };
 
 export type SeriesListResponse = {
+  board?: { is_series_required?: boolean | null };
   series?: Array<{
     id: string;
     series_key: string;
@@ -331,6 +332,7 @@ export default function Opt({
   >(initialSeriesList);
   const [prefixList] = useState<Array<{ id: string; prefix_label: string }>>(initialPrefixList);
   const [selectedSeriesKey, setSelectedSeriesKey] = useState(initialContent?.series?.series_key ?? '');
+  const isSeriesRequired = initialSeries?.board?.is_series_required === true;
   const initialSeriesKey = initialContent?.series?.series_key ?? '';
   const initialSeriesIsSubscription = initialContent?.series?.is_subscription === true;
   const [selectedPrefixId, setSelectedPrefixId] = useState(initialContent?.content?.prefix_id ?? '');
@@ -750,6 +752,11 @@ export default function Opt({
       return;
     }
 
+    if (isSeriesRequired && postType === 'series' && !isYoutubeBoard && seriesList.length > 0 && !selectedSeriesKey) {
+      setFormErrorDialog({ title: '글 수정', messages: ['연재를 선택해주세요.'] });
+      return;
+    }
+
     if (action !== 'draft' && isGalleryBoard && images.length < 2) {
       setFormErrorDialog({ title: '글 수정', messages: ['갤러리 이미지를 두 개 이상 등록해주세요.'] });
       return;
@@ -984,6 +991,7 @@ export default function Opt({
                     </Typography>
                     <Select
                       labelId="community-post-prefix-select-label"
+                      displayEmpty
                       value={selectedPrefixId}
                       onChange={handlePrefixChange}
                     >
@@ -1007,6 +1015,7 @@ export default function Opt({
                       </Typography>
                       <Select
                         labelId="community-post-series-select-label"
+                        displayEmpty
                         value={selectedSeriesKey}
                         onChange={handleSeriesChange}
                       >

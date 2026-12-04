@@ -698,7 +698,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     const board = await supabaseAdmin
       .from('boards')
-      .select('id, board_key, board_type, site_id, post_type')
+      .select('id, board_key, board_type, site_id, post_type, is_series_required')
       .eq('site_id', rhizomeData.id)
       .eq('board_key', normalizedBoardName)
       .maybeSingle();
@@ -1016,6 +1016,27 @@ export async function PATCH(request: Request, context: RouteContext) {
       }
     } else {
       seriesId = null;
+    }
+
+    if (
+      !seriesId &&
+      board.data.is_series_required === true &&
+      (board.data.post_type === 'series' || board.data.post_type === 'both') &&
+      board.data.board_type !== 'youtube'
+    ) {
+      const boardSeriesCount = await supabaseAdmin
+        .from('board_series')
+        .select('id', { count: 'exact', head: true })
+        .eq('site_id', rhizomeData.id)
+        .eq('board_id', board.data.id);
+
+      if (boardSeriesCount.error) {
+        return Response.json({ error: '연재 목록을 확인하지 못했습니다.' }, { status: 500 });
+      }
+
+      if (boardSeriesCount.count) {
+        return Response.json({ error: '연재를 선택해주세요.' }, { status: 400 });
+      }
     }
 
     let resolvedPrefixId: string | null = currentPost.data.prefix_id ?? null;

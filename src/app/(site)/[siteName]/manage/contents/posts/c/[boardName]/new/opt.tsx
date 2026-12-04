@@ -76,6 +76,7 @@ export type BoardInfoResponse = {
 };
 
 export type SeriesListResponse = {
+  board?: { is_series_required?: boolean | null };
   series?: SeriesRow[];
   error?: string;
 };
@@ -258,6 +259,7 @@ export default function Opt({
   const [postType] = useState<'none' | 'prefix' | 'series'>(initialBoard?.board?.post_type ?? 'none');
   const [markdownStatus] = useState<string | null>(initialBoard?.board?.markdown_status ?? 'markdown_default');
   const [seriesList] = useState<SeriesRow[]>(initialSeries?.series ?? []);
+  const isSeriesRequired = initialSeries?.board?.is_series_required === true;
   const [prefixList] = useState<PrefixRow[]>(initialPrefix?.prefixes ?? []);
   const [selectedSeriesKey, setSelectedSeriesKey] = useState('');
   const [selectedPrefixId, setSelectedPrefixId] = useState('');
@@ -586,6 +588,11 @@ export default function Opt({
       return;
     }
 
+    if (isSeriesRequired && postType === 'series' && !isYoutubeBoard && seriesList.length > 0 && !selectedSeriesKey) {
+      setFormErrorDialog({ title: '글 작성', messages: ['연재를 선택해주세요.'] });
+      return;
+    }
+
     if (action === 'publish' && isGalleryBoard && images.length < 2) {
       setFormErrorDialog({ title: '글 작성', messages: ['갤러리 이미지를 두 개 이상 등록해주세요.'] });
       return;
@@ -790,6 +797,7 @@ export default function Opt({
                     </Typography>
                     <Select
                       labelId="community-post-prefix-select-label"
+                      displayEmpty
                       value={selectedPrefixId}
                       onChange={handlePrefixChange}
                     >
@@ -808,9 +816,12 @@ export default function Opt({
                 {postType === 'series' ? (
                   <>
                     <FormControl fullWidth size="small">
-                      <Typography variant="subtitle2">연재</Typography>
+                      <Typography variant="subtitle2" sx={{ pb: 1 }}>
+                        연재
+                      </Typography>
                       <Select
                         labelId="community-post-series-select-label"
+                        displayEmpty
                         value={selectedSeriesKey}
                         onChange={handleSeriesChange}
                       >

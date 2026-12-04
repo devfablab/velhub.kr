@@ -34,7 +34,7 @@ export async function GET(request: Request, context: RouteContext) {
 
     const boardResult = await supabaseAdmin
       .from('boards')
-      .select('id, board_key, board_label, board_type, post_type, site_id, created_at')
+      .select('id, board_key, board_label, board_type, post_type, is_series_required, site_id, created_at')
       .eq('site_id', rhizome.data.id)
       .eq('board_key', normalizedBoardName)
       .maybeSingle();
@@ -66,7 +66,7 @@ export async function GET(request: Request, context: RouteContext) {
           post_per_page: 10,
           post_type: 'none',
         })
-        .select('id, board_key, board_label, board_type, post_type, site_id, created_at')
+        .select('id, board_key, board_label, board_type, post_type, is_series_required, site_id, created_at')
         .maybeSingle();
 
       if (createBoardResult.error || !createBoardResult.data) {

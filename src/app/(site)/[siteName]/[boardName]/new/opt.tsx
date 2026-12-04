@@ -138,6 +138,7 @@ type SeriesRow = {
 };
 
 export type SeriesListResponse = {
+  board?: { is_series_required?: boolean | null };
   series?: SeriesRow[];
   error?: string;
 };
@@ -626,6 +627,7 @@ export default function Opt({
   );
   const [prefixList, setPrefixList] = useState<PrefixRow[]>(initialPrefixes?.prefixes ?? []);
   const [seriesList, setSeriesList] = useState<SeriesRow[]>(initialSeries?.series ?? []);
+  const [isSeriesRequired, setIsSeriesRequired] = useState(initialSeries?.board?.is_series_required === true);
   const [selectedPrefixId, setSelectedPrefixId] = useState('');
   const [selectedSeriesKey, setSelectedSeriesKey] = useState(initialSeriesName);
   const [subject, setSubject] = useState('');
@@ -844,6 +846,7 @@ export default function Opt({
       setPostType('none');
       setPrefixList([]);
       setSeriesList([]);
+      setIsSeriesRequired(false);
       setSelectedPrefixId('');
       setSelectedSeriesKey('');
       setIsPin(false);
@@ -899,6 +902,7 @@ export default function Opt({
       setIsPin(false);
       setPrefixList([]);
       setSeriesList([]);
+      setIsSeriesRequired(false);
 
       if (nextPostType === 'prefix') {
         const prefixResponse = await fetch(`/api/boards/${nextBoardKey}/prefix?siteName=${siteName}`, {
@@ -928,6 +932,7 @@ export default function Opt({
         }
 
         setSeriesList(Array.isArray(seriesResult.series) ? seriesResult.series : []);
+        setIsSeriesRequired(seriesResult.board?.is_series_required === true);
       }
     } catch (unknownError) {
       if (unknownError instanceof Error) {
@@ -1809,6 +1814,17 @@ export default function Opt({
 
     if (action === 'publish' && isGalleryBoard && !normalizeText(contentMarkdown)) {
       setErrorMessage('내용을 입력해주세요.');
+      return;
+    }
+
+    if (
+      isSeriesRequired &&
+      (postType === 'series' || String(postType) === 'both') &&
+      !isYoutubeBoard &&
+      seriesList.length > 0 &&
+      !selectedSeriesKey
+    ) {
+      setErrorMessage('연재를 선택해주세요.');
       return;
     }
 

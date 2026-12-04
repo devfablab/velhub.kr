@@ -38,6 +38,7 @@
 - [x] 작가 소개 계층 정리: 영역 제목과 구분선, 경력 > 프로젝트 > 학력 > 수상 순서, 항목 글자 3단계(이름, 보조 정보, 날짜) 통일, 날짜 2026.12.02 형식
 - [x] 블로그 영상 타임스탬프: 본문과 댓글의 시간 누르면 영상 이동, 댓글 타임스탬프 추가 버튼 (볼 수 있는 독자만)
 - [x] 블로그 글쓰기, 글 수정: 영상 업로드 칸에 재생 플레이어와 타임스탬프 추가 버튼, 본문 편집기 커서 위치에만 시간 넣기 (미리보기 제외)
+- [x] 커뮤니티 연재 관리에 '글 작성시 연재 선택 필수' 스위치 (boards.is_series_required, linked DB 적용, 연재 1개 이상일 때만 표시), 켜지면 글쓰기, 글 수정 저장 시 연재 미선택 차단 (화면과 서버)
 - [x] 타입 검사
 
 ## 12. 변경한 파일
@@ -80,3 +81,7 @@
 | src/components/comments/*, [contentId]/opt.tsx, board/content/opt.tsx | 댓글 타임스탬프 props 이름을 Video로 통일, 블로그 영상 연결 | 완료 |
 | src/components/editor/ToastEditor.tsx, ToastEditorClient.tsx | insertText, onFocus | 완료 |
 | BlogVideoUploader.tsx, manage/contents/posts/new, [contentId]/edit opt.tsx | 영상 미리 재생, 타임스탬프 추가 | 완료 |
+| supabase/migrations/20261205100000_boards_is_series_required.sql | boards.is_series_required | 완료 |
+| src/app/api/boards/[boardName]/series/route.ts, series/required/route.ts(새 파일), new/route.ts, [contentId]/edit/route.ts | 설정 조회, 저장, 연재 미선택 차단 | 완료 |
+| manage/contents/posts/c/[boardName]/series/opt.tsx, [boardName]/new, [contentId]/edit, board/new, board/content/edit opt.tsx | 스위치, 저장 전 연재 선택 확인 | 완료 |
+| manage/contents/posts/c/[boardName]/new, [contentId]/edit (page.tsx, opt.tsx) | 연재형 게시판 글쓰기 진입 시 말머리 에러 수정(게시판 종류에 맞는 에러만 표시), 연재 선택 필수 확인 | 완료 |

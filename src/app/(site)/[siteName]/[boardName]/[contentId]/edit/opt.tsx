@@ -173,6 +173,7 @@ type SeriesRow = {
 };
 
 export type SeriesListResponse = {
+  board?: { is_series_required?: boolean | null };
   series?: SeriesRow[];
   error?: string;
 };
@@ -732,6 +733,7 @@ export default function Opt({
   }
   const [prefixList] = useState<PrefixRow[]>(initialPrefixList);
   const [seriesList] = useState<SeriesRow[]>(initialSeriesList);
+  const isSeriesRequired = initialSeries?.board?.is_series_required === true;
   const [selectedPrefixId, setSelectedPrefixId] = useState(
     initialPrefixList.some((prefix) => prefix.id === initialPrefixId) ? initialPrefixId : '',
   );
@@ -1890,6 +1892,17 @@ export default function Opt({
 
     if (action !== 'draft' && isGalleryBoard && !normalizeText(contentMarkdown)) {
       setErrorMessage('내용을 입력해주세요.');
+      return;
+    }
+
+    if (
+      isSeriesRequired &&
+      (postType === 'series' || String(postType) === 'both') &&
+      !isYoutubeBoard &&
+      seriesList.length > 0 &&
+      !selectedSeriesKey
+    ) {
+      setErrorMessage('연재를 선택해주세요.');
       return;
     }
 

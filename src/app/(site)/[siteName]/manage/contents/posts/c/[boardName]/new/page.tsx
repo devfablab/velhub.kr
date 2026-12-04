@@ -21,12 +21,15 @@ export default async function Page({ params }: Props) {
       '말머리를 불러오지 못했습니다.',
     ),
   ]);
+  const postType = boardData?.data?.board?.post_type;
+  const seriesError = postType === 'series' ? seriesData?.error : undefined;
+  const prefixError = postType === 'prefix' ? prefixData?.error : undefined;
   return (
     <Opt
       initialBoard={boardData?.data}
       initialSeries={seriesData?.data}
       initialPrefix={prefixData?.data}
-      initialError={boardData?.error || seriesData?.error || prefixData?.error}
+      initialError={boardData?.error || seriesError || prefixError || ''}
     />
   );
 }
