@@ -34,6 +34,8 @@
 - [x] 영상 안내 포스팅 (luvelhub 972678566329), 처음 오셨나요와 블로그 소개의 블로그를 내 방식대로에 구독자 전용 영상 카드
 - [x] 목록의 AI 표시 옆에 광고(프로모션, 스폰서, 광고 포함), 연재(일반 연재물, 구독 연재물) 표시
 - [x] 특정 국가 접속 차단 (소말리아, 아프가니스탄, 예멘, 리비아, 수단, 아이티, 말리, 이라크, 이란, 우크라이나, 베네수엘라, 북한): 화면은 /forbidden, API는 403
+- [x] 팀원 기본 정보에 비즈니스 이메일 (member_general.business_email, 암호화 안 함, linked DB 적용), 작가 소개에 글자로 표시
+- [x] 작가 소개 계층 정리: 영역 제목과 구분선, 경력 > 프로젝트 > 학력 > 수상 순서, 항목 글자 3단계(이름, 보조 정보, 날짜) 통일, 날짜 2026.12.02 형식
 - [x] 타입 검사
 
 ## 12. 변경한 파일
@@ -69,3 +71,6 @@
 - 시작 전 확인할 것: 이 문서를 읽고 `git status`와 `git diff`로 실제 변경을 확인한 뒤, 문서와 코드가 일치하는지 요약해서 보여줄 것
 - 임시 코드 / 디버깅용 코드 위치: (작업 끝나기 전에 제거해야 할 것)
 | src/proxy.ts | 차단 국가 접속을 /forbidden 화면(403)으로, API는 403 응답, forbidden 경로 예약 | 완료 |
+| supabase/migrations/20261204100000_member_general_business_email.sql | member_general.business_email | 완료 |
+| src/app/api/team-blog/route.ts, new/general, edit/general | 비즈니스 이메일 조회, 저장, 형식 검사 | 완료 |
+| src/app/(site)/[siteName]/info-blog/opt.tsx, page.tsx, src/app/blogInfo.module.sass | 기본정보 입력란, 작가 소개 표시, 작가 소개 영역 구분과 글자 계층 정리 | 완료 |

@@ -336,7 +336,7 @@ export default function EmailSignUp({
               );
             }}
             error={Boolean(fieldErrors.email)}
-            helperText={fieldErrors.email}
+            helperText={fieldErrors.email || '비즈니스 메일 주소는 지양해 주세요.'}
             fullWidth
             size="small"
           />

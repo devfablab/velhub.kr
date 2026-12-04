@@ -1292,7 +1292,7 @@ html[data-site-type='blog']
       border-color: ds.$hex-accent!important
       box-shadow: 0 0 0 ds.rem(3) rgba(ds.$rgb-accent, .5)!important
 
-.MuiInputBase-sizeSmall
+.MuiInputBase-sizeSmall:not(.MuiInputBase-multiline)
   height: ds.rem(40)!important
 
 .MuiCheckbox-root.MuiButtonBase-root.MuiCheckbox-indeterminate
@@ -1615,8 +1615,9 @@ html[data-site-type='blog']
         &:disabled
           opacity: .5
 
-        &:hover, &:focus-visible
-          box-shadow: 0 0 0 ds.rem(3) rgba(ds.$rgb-accent, .5)
+        &:not(:disabled)
+          &:hover, &:focus-visible
+            box-shadow: 0 0 0 ds.rem(3) rgba(ds.$rgb-accent, .5)
 
   &.vh-alert-dialog
     .MuiDialog-paper

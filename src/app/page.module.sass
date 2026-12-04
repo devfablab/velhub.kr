@@ -285,6 +285,14 @@
       :global(.slick-list)
         mask-image: linear-gradient(to right, #000 calc(100% - ds.rem(80)), transparent)
 
+    .post-badge-chips
+      :global(.chip.default)
+        background-color: rgba(ds.$rgb-tertiary, .5)
+        color: ds.$hex-light
+
+      :global(.chip.success)
+        color: ds.$hex-light
+
     .slick-arrow
       position: absolute
       top: 0
@@ -512,7 +520,7 @@
               border: 1px solid ds.$hex-accent
               color: rgba(ds.$rgb-light, .9)
 
-            strong, p, div
+            strong, p, > div
               z-index: 1
               position: relative
               transition: all .4s cubic-bezier(.4,0,.2,1)

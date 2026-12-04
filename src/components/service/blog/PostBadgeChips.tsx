@@ -36,7 +36,7 @@ export default function PostBadgeChips({ aiUsage, promotionBadge, seriesBadge }:
         <Chip
           size="small"
           label={POST_SERIES_BADGE_LABELS[series]}
-          className="chip another normal"
+          className="chip another default"
           sx={{ position: 'relative', top: 2 }}
         />
       ) : null}
@@ -44,7 +44,7 @@ export default function PostBadgeChips({ aiUsage, promotionBadge, seriesBadge }:
         <Chip
           size="small"
           label={POST_PROMOTION_BADGE_LABELS[promotion]}
-          className="chip another normal"
+          className="chip another default"
           sx={{ position: 'relative', top: 2 }}
         />
       ) : null}

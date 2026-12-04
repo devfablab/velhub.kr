@@ -1,3 +1,4 @@
+import { EMAIL_PATTERN } from '@/lib/auth/emailSignUp';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import verifySession from '@/lib/session/verifySession';
 import { normalizeText } from '@/lib/utils';
@@ -11,6 +12,7 @@ type RequestBody = {
   descriptionEn?: string | null;
   startWorkDate?: string | null;
   job?: string | null;
+  businessEmail?: string | null;
 };
 
 function normalizeDateValue(value: unknown) {
@@ -43,9 +45,14 @@ export async function POST(request: Request) {
     const descriptionEn = normalizeText(requestBody.descriptionEn);
     const startWorkDate = normalizeDateValue(requestBody.startWorkDate);
     const job = normalizeText(requestBody.job);
+    const businessEmail = normalizeText(requestBody.businessEmail).toLowerCase();
 
     if (!nameKo && !nameEn) {
       return Response.json({ error: '국문명 또는 영문명 중 하나는 입력해주세요.' }, { status: 400 });
+    }
+
+    if (businessEmail && !EMAIL_PATTERN.test(businessEmail)) {
+      return Response.json({ error: '비즈니스 이메일 형식을 확인해주세요.' }, { status: 400 });
     }
 
     const supabaseAdmin = getSupabaseAdmin();
@@ -95,11 +102,12 @@ export async function POST(request: Request) {
         description_en: descriptionEn || null,
         start_work_date: startWorkDate,
         job: job || null,
+        business_email: businessEmail || null,
       })
       .eq('id', memberGeneralId)
       .eq('site_id', rhizome.data.id)
       .select(
-        'id, created_at, name_ko, name_en, description_ko, description_en, start_work_date, job, member_id, site_id',
+        'id, created_at, name_ko, name_en, description_ko, description_en, start_work_date, job, business_email, member_id, site_id',
       )
       .maybeSingle();
 

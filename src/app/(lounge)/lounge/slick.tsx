@@ -255,7 +255,7 @@ export default function Slick({ sitesCreatedData, sitesHitsData, creatorLibrarie
                   promotionBadge: post.promotion_badge,
                   seriesBadge: post.series_badge,
                 }) ? (
-                  <Box sx={{ mb: 0 }}>
+                  <Box sx={{ mb: 0 }} className={styles['post-badge-chips']}>
                     <PostBadgeChips
                       aiUsage={post.ai_usage}
                       promotionBadge={post.promotion_badge}

@@ -6,6 +6,7 @@ import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } 
 import { CSS } from '@dnd-kit/utilities';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
+import InfoOutlineRoundedIcon from '@mui/icons-material/InfoOutlineRounded';
 import StarBorderRoundedIcon from '@mui/icons-material/StarBorderRounded';
 import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import {
@@ -26,6 +27,7 @@ import {
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { ko } from 'date-fns/locale';
+import { EMAIL_PATTERN } from '@/lib/auth/emailSignUp';
 import { getDisplayNameErrorMessage, limitDisplayNameInput, normalizeDisplayName } from '@/lib/users/displayName';
 import { formatDate } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
@@ -45,6 +47,7 @@ type SiteInfo = {
   visibility_type: string;
   theme_type: string;
   is_shutdown: boolean;
+  blog_type: string | null;
 };
 
 type MemberGeneral = {
@@ -56,6 +59,7 @@ type MemberGeneral = {
   description_en: string | null;
   start_work_date: string | null;
   job: string | null;
+  business_email: string | null;
   member_id: string;
   site_id: string;
   nickname: string;
@@ -175,6 +179,7 @@ type GeneralFormValue = {
   descriptionEn: string;
   startWorkDate: string;
   job: string;
+  businessEmail: string;
 };
 
 type ItemFormValue = {
@@ -222,6 +227,7 @@ function createEmptyGeneralFormValue(): GeneralFormValue {
     descriptionEn: '',
     startWorkDate: '',
     job: '',
+    businessEmail: '',
   };
 }
 
@@ -483,6 +489,7 @@ export default function Opt({
         descriptionEn: currentMyMemberGeneral.description_en ?? '',
         startWorkDate: toInputDateValue(currentMyMemberGeneral.start_work_date),
         job: currentMyMemberGeneral.job ?? '',
+        businessEmail: currentMyMemberGeneral.business_email ?? '',
       });
     } else {
       setGeneralFormValue(createEmptyGeneralFormValue());
@@ -655,6 +662,13 @@ export default function Opt({
       return;
     }
 
+    if (generalFormValue.businessEmail.trim() && !EMAIL_PATTERN.test(generalFormValue.businessEmail.trim())) {
+      const message = '비즈니스 이메일 형식을 확인해주세요.';
+      setErrorMessage(message);
+      showFormError('기본정보 확인', [message]);
+      return;
+    }
+
     setIsSubmitting(true);
     setErrorMessage('');
 
@@ -676,6 +690,7 @@ export default function Opt({
             descriptionEn: generalFormValue.descriptionEn,
             startWorkDate: generalFormValue.startWorkDate,
             job: generalFormValue.job,
+            businessEmail: generalFormValue.businessEmail,
           }),
         },
       );
@@ -1013,49 +1028,40 @@ export default function Opt({
     void saveOrder(itemType, nextMyItems);
   }
 
-  function renderEducationRange(startDate: string | null, endDate: string | null) {
-    if (startDate && endDate) {
-      return `${formatDate(startDate)} - ${formatDate(endDate)} 졸업`;
+  function formatShortDate(value: string | null) {
+    if (!value) {
+      return '';
     }
 
-    if (startDate) {
-      return `${formatDate(startDate)} 입학`;
+    const matched = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+
+    if (matched) {
+      return `${matched[1]}.${matched[2]}.${matched[3]}`;
     }
 
-    if (endDate) {
-      return `${formatDate(endDate)} 졸업`;
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return '';
     }
 
-    return '';
+    return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
   }
 
-  function renderProjectRange(startDate: string | null, endDate: string | null) {
-    if (startDate && endDate) {
-      return `${formatDate(startDate)} - ${formatDate(endDate)}`;
+  function renderDateRange(startDate: string | null, endDate: string | null, startLabel: string, endLabel: string) {
+    const start = formatShortDate(startDate);
+    const end = formatShortDate(endDate);
+
+    if (start && end) {
+      return `${start} - ${end}`;
     }
 
-    if (startDate) {
-      return `${formatDate(startDate)} 시작`;
+    if (start) {
+      return `${start} ${startLabel}`;
     }
 
-    if (endDate) {
-      return `${formatDate(endDate)} 종료`;
-    }
-
-    return '';
-  }
-
-  function renderCareerRange(startDate: string | null, endDate: string | null) {
-    if (startDate && endDate) {
-      return `${formatDate(startDate)} - ${formatDate(endDate)}`;
-    }
-
-    if (startDate) {
-      return `${formatDate(startDate)} 입사`;
-    }
-
-    if (endDate) {
-      return `${formatDate(endDate)} 퇴사`;
+    if (end) {
+      return `${end} ${endLabel}`;
     }
 
     return '';
@@ -1063,79 +1069,92 @@ export default function Opt({
 
   function renderItem(item: TeamBlogItem) {
     if (isEducation(item)) {
+      const range = renderDateRange(item.start_date, item.end_date, '입학', '졸업');
+
       return (
-        <p>
-          {item.school}
-          {item.major ? <span>{item.major}</span> : null}
-          {renderEducationRange(item.start_date, item.end_date) ? (
-            <time>{renderEducationRange(item.start_date, item.end_date)}</time>
+        <>
+          <p className={styles['entry-title']}>{item.school}</p>
+          {item.major ? <p className={styles['entry-meta']}>{item.major}</p> : null}
+          {range ? (
+            <p className={styles['entry-date']}>{item.start_date && item.end_date ? `${range} 졸업` : range}</p>
           ) : null}
-        </p>
+        </>
       );
     }
 
     if (isAward(item)) {
       return (
-        <p>
-          {item.subject}
-          <span>
-            {item.institution}
-            {item.date_time ? <time>{formatDate(item.date_time)}</time> : null}
-          </span>
-        </p>
+        <>
+          <p className={styles['entry-title']}>{item.subject}</p>
+          {item.institution ? <p className={styles['entry-meta']}>{item.institution}</p> : null}
+          {item.date_time ? <p className={styles['entry-date']}>{formatShortDate(item.date_time)}</p> : null}
+        </>
       );
     }
 
     if (isProject(item)) {
+      const range = renderDateRange(item.work_start_date, item.work_end_date, '시작', '종료');
+
       return (
         <>
-          <p className={styles.subject}>{item.subject}</p>
+          <p className={styles['entry-title']}>{item.subject}</p>
           {item.client || item.agency ? (
-            <p className={styles.org}>
+            <p className={styles['entry-meta']}>
               {item.client ? <span>{item.client}</span> : null}
               {item.client && item.agency ? ' / ' : null}
               {item.agency ? <span>{item.agency}</span> : null}
             </p>
           ) : null}
           {item.site_name && item.site_url ? (
-            <Anchor href={item.site_url}>{item.site_name}</Anchor>
+            <Anchor href={item.site_url} className={styles['entry-link']}>
+              {item.site_name}
+            </Anchor>
           ) : item.site_name ? (
-            <p className={styles.name}>{item.site_name}</p>
+            <p className={styles['entry-meta']}>{item.site_name}</p>
           ) : item.site_url ? (
-            <Anchor href={item.site_url}>{item.site_url}</Anchor>
+            <Anchor href={item.site_url} className={styles['entry-link']}>
+              {item.site_url}
+            </Anchor>
           ) : null}
-          {item.description ? <p className={styles.description}>{item.description}</p> : null}
-          {renderProjectRange(item.work_start_date, item.work_end_date) ? (
-            <p className={styles.time}>{renderProjectRange(item.work_start_date, item.work_end_date)}</p>
-          ) : null}
+          {item.description ? <p className={styles['entry-description']}>{item.description}</p> : null}
+          {range ? <p className={styles['entry-date']}>{range}</p> : null}
         </>
       );
     }
 
+    const range = renderDateRange(item.work_start_date, item.work_end_date, '입사', '퇴사');
+
     return (
       <>
-        <p className={styles.organization}>{item.organization}</p>
-        <p className={styles.posrole}>
-          <span>{item.team_position}</span> / <span>{item.role_job}</span>
-        </p>
-        {renderCareerRange(item.work_start_date, item.work_end_date) ? (
-          <p className={styles.time}>{renderCareerRange(item.work_start_date, item.work_end_date)}</p>
+        <p className={styles['entry-title']}>{item.organization}</p>
+        {item.team_position || item.role_job ? (
+          <p className={styles['entry-meta']}>
+            {item.team_position ? <span>{item.team_position}</span> : null}
+            {item.team_position && item.role_job ? ' / ' : null}
+            {item.role_job ? <span>{item.role_job}</span> : null}
+          </p>
         ) : null}
+        {range ? <p className={styles['entry-date']}>{range}</p> : null}
       </>
     );
   }
 
-  function renderItemList(title: string, item: string, items: TeamBlogItem[]) {
+  function renderItemList(title: string, items: TeamBlogItem[]) {
     if (items.length === 0) {
       return null;
     }
 
     return (
-      <div aria-label={title} className={styles[`${item}-items`]}>
-        {items.map((item) => (
-          <div key={item.id}>{renderItem(item)}</div>
-        ))}
-      </div>
+      <section className={styles['member-section']}>
+        <h3 className={styles['member-section-title']}>{title}</h3>
+        <div className={styles['member-section-items']}>
+          {items.map((item) => (
+            <div key={item.id} className={styles.entry}>
+              {renderItem(item)}
+            </div>
+          ))}
+        </div>
+      </section>
     );
   }
 
@@ -1399,14 +1418,20 @@ export default function Opt({
 
   function renderManageDialogItem(itemType: ItemType, item: TeamBlogItem) {
     return (
-      <div className={`${styles['dnd-items']} ${styles[`${itemType}-items`]}`}>
-        <div className={styles['dnd-item']}>{renderItem(item)}</div>
-        <button type="button" className="button small action" onClick={() => handleOpenItemFormDialog(itemType, item)}>
-          수정
-        </button>
-        <button type="button" className="button small danger" onClick={() => setDeletingItem(item)}>
-          삭제
-        </button>
+      <div className={styles['dnd-items']}>
+        <div className={`${styles['dnd-item']} ${styles.entry}`}>{renderItem(item)}</div>
+        <div className={styles['dnd-item-actions']}>
+          <button
+            type="button"
+            className="button small action"
+            onClick={() => handleOpenItemFormDialog(itemType, item)}
+          >
+            수정
+          </button>
+          <button type="button" className="button small danger" onClick={() => setDeletingItem(item)}>
+            삭제
+          </button>
+        </div>
       </div>
     );
   }
@@ -1440,14 +1465,13 @@ export default function Opt({
 
     return (
       <p className={styles.name}>
-        {primaryName} (
+        {primaryName}
         {subNames.map((subName, index) => (
           <span key={subName}>
             ({index > 0 ? ' ' : null}
             {subName})
           </span>
         ))}
-        )
       </p>
     );
   }
@@ -1499,7 +1523,7 @@ export default function Opt({
           {siteInfo.summary ? <p className={styles['info-summary']}>{siteInfo.summary}</p> : null}
 
           {members.length > 0 ? (
-            <div className={styles['members']}>
+            <div className={`${styles.members} ${siteInfo.blog_type !== 'team' ? styles.member : ''}`}>
               <strong>작가 소개</strong>
 
               <div className={styles['member-items']}>
@@ -1519,6 +1543,7 @@ export default function Opt({
                         {member.start_work_date ? (
                           <p className={styles.date}>{formatDate(member.start_work_date)}부터 생산활동 시작 💃</p>
                         ) : null}
+                        {member.business_email ? <p className={styles.email}>{member.business_email}</p> : null}
                         {member.description_ko || member.description_en ? (
                           <div className={styles.descriptions}>
                             {member.description_ko ? (
@@ -1530,10 +1555,10 @@ export default function Opt({
                           </div>
                         ) : null}
                       </div>
-                      {renderItemList('학력', 'educations', memberEducationsByMember)}
-                      {renderItemList('수상', 'awards', memberAwardsByMember)}
-                      {renderItemList('프로젝트', 'projects', memberProjectsByMember)}
-                      {renderItemList('경력', 'careers', memberCareersByMember)}
+                      {renderItemList('경력', memberCareersByMember)}
+                      {renderItemList('프로젝트', memberProjectsByMember)}
+                      {renderItemList('학력', memberEducationsByMember)}
+                      {renderItemList('수상', memberAwardsByMember)}
                     </div>
                   );
                 })}
@@ -1610,6 +1635,10 @@ export default function Opt({
             >
               <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={ko}>
                 <Stack direction="column" gap={1}>
+                  <p className="alert info">
+                    <InfoOutlineRoundedIcon />
+                    <span>이름은 필수입니다</span>
+                  </p>
                   <Stack>
                     <Typography variant="subtitle2">국문명</Typography>
                     <TextField
@@ -1680,6 +1709,18 @@ export default function Opt({
                       fullWidth
                       size="small"
                       slotProps={{ htmlInput: { 'aria-label': '직업' } }}
+                    />
+                  </Stack>
+
+                  <Stack>
+                    <Typography variant="subtitle2">비즈니스 이메일</Typography>
+                    <TextField
+                      type="email"
+                      value={generalFormValue.businessEmail}
+                      onChange={(event) => handleChangeGeneralTextField('businessEmail', event)}
+                      fullWidth
+                      size="small"
+                      slotProps={{ htmlInput: { 'aria-label': '비즈니스 이메일', autoComplete: 'email' } }}
                     />
                   </Stack>
 
@@ -1722,6 +1763,10 @@ export default function Opt({
             >
               <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={ko}>
                 <Stack direction="column" gap={1}>
+                  <p className="alert info">
+                    <InfoOutlineRoundedIcon />
+                    <span>이름은 필수입니다</span>
+                  </p>
                   <Stack>
                     <Typography variant="subtitle2">국문명</Typography>
                     <TextField
@@ -1792,6 +1837,18 @@ export default function Opt({
                       fullWidth
                       size="small"
                       slotProps={{ htmlInput: { 'aria-label': '직업' } }}
+                    />
+                  </Stack>
+
+                  <Stack>
+                    <Typography variant="subtitle2">비즈니스 이메일</Typography>
+                    <TextField
+                      type="email"
+                      value={generalFormValue.businessEmail}
+                      onChange={(event) => handleChangeGeneralTextField('businessEmail', event)}
+                      fullWidth
+                      size="small"
+                      slotProps={{ htmlInput: { 'aria-label': '비즈니스 이메일', autoComplete: 'email' } }}
                     />
                   </Stack>
 
@@ -2011,7 +2068,7 @@ export default function Opt({
                         items={itemManageItems.map((item) => item.id)}
                         strategy={verticalListSortingStrategy}
                       >
-                        <Stack direction="column" gap={1} sx={{ p: 1 }}>
+                        <Stack direction="column" gap={1} sx={{ p: 1, pl: 0, pr: 0 }}>
                           {itemManageItems.map((item) => (
                             <SortableItem key={item.id} id={item.id}>
                               {renderManageDialogItem(itemManageDialogType, item)}

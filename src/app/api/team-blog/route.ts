@@ -13,6 +13,7 @@ type MemberGeneralRow = {
   description_en: string | null;
   start_work_date: string | null;
   job: string | null;
+  business_email: string | null;
   member_id: string;
   site_id: string;
 };
@@ -94,40 +95,42 @@ export async function GET(request: Request) {
       }
     }
 
-    const [sites, memberGeneral, memberEducations, memberAwards, memberProjects, memberCareers] = await Promise.all([
-      supabaseAdmin.from('sites').select('updated_at, updated_by, log').eq('site_id', rhizome.data.id).maybeSingle(),
-      supabaseAdmin
-        .from('member_general')
-        .select(
-          'id, created_at, name_ko, name_en, description_ko, description_en, start_work_date, job, member_id, site_id',
-        )
-        .eq('site_id', rhizome.data.id)
-        .order('created_at', { ascending: true }),
-      supabaseAdmin
-        .from('member_educations')
-        .select('id, created_at, school, major, start_date, end_date, member_id, site_id, sort_order')
-        .eq('site_id', rhizome.data.id)
-        .order('sort_order', { ascending: true }),
-      supabaseAdmin
-        .from('member_awards')
-        .select('id, created_at, subject, institution, date_time, member_id, site_id, sort_order')
-        .eq('site_id', rhizome.data.id)
-        .order('sort_order', { ascending: false }),
-      supabaseAdmin
-        .from('member_projects')
-        .select(
-          'id, created_at, work_start_date, work_end_date, subject, description, client, agency, site_name, site_url, member_id, site_id, sort_order',
-        )
-        .eq('site_id', rhizome.data.id)
-        .order('sort_order', { ascending: false }),
-      supabaseAdmin
-        .from('member_careers')
-        .select(
-          'id, created_at, organization, team_position, role_job, work_start_date, work_end_date, member_id, site_id, sort_order',
-        )
-        .eq('site_id', rhizome.data.id)
-        .order('sort_order', { ascending: false }),
-    ]);
+    const [sites, blog, memberGeneral, memberEducations, memberAwards, memberProjects, memberCareers] =
+      await Promise.all([
+        supabaseAdmin.from('sites').select('updated_at, updated_by, log').eq('site_id', rhizome.data.id).maybeSingle(),
+        supabaseAdmin.from('blogs').select('blog_type').eq('site_id', rhizome.data.id).maybeSingle(),
+        supabaseAdmin
+          .from('member_general')
+          .select(
+            'id, created_at, name_ko, name_en, description_ko, description_en, start_work_date, job, business_email, member_id, site_id',
+          )
+          .eq('site_id', rhizome.data.id)
+          .order('created_at', { ascending: true }),
+        supabaseAdmin
+          .from('member_educations')
+          .select('id, created_at, school, major, start_date, end_date, member_id, site_id, sort_order')
+          .eq('site_id', rhizome.data.id)
+          .order('sort_order', { ascending: true }),
+        supabaseAdmin
+          .from('member_awards')
+          .select('id, created_at, subject, institution, date_time, member_id, site_id, sort_order')
+          .eq('site_id', rhizome.data.id)
+          .order('sort_order', { ascending: false }),
+        supabaseAdmin
+          .from('member_projects')
+          .select(
+            'id, created_at, work_start_date, work_end_date, subject, description, client, agency, site_name, site_url, member_id, site_id, sort_order',
+          )
+          .eq('site_id', rhizome.data.id)
+          .order('sort_order', { ascending: false }),
+        supabaseAdmin
+          .from('member_careers')
+          .select(
+            'id, created_at, organization, team_position, role_job, work_start_date, work_end_date, member_id, site_id, sort_order',
+          )
+          .eq('site_id', rhizome.data.id)
+          .order('sort_order', { ascending: false }),
+      ]);
 
     if (sites.error || !sites.data) {
       return Response.json({ error: 'sites 정보를 불러오지 못했습니다.' }, { status: 500 });
@@ -193,7 +196,7 @@ export async function GET(request: Request) {
     }
 
     return Response.json({
-      siteInfo: rhizome.data,
+      siteInfo: { ...rhizome.data, blog_type: blog.data?.blog_type ?? null },
       profilePictureUrl,
       profileLogoUrl,
       memberGeneral: attachMemberInfo(

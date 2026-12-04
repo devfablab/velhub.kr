@@ -23,6 +23,7 @@ type SiteInfo = {
   visibility_type: string;
   theme_type: string;
   is_shutdown: boolean;
+  blog_type: string | null;
 };
 
 type MemberGeneral = {
@@ -34,6 +35,7 @@ type MemberGeneral = {
   description_en: string | null;
   start_work_date: string | null;
   job: string | null;
+  business_email: string | null;
   member_id: string;
   site_id: string;
   nickname: string;

@@ -75,7 +75,11 @@
     padding-top: ds.rem(12)
     width: 100%
 
-    strong
+    &.member
+      .member-items
+        grid-template-columns: repeat(1, 1fr)!important
+
+    > strong
       @include ds.fw(neo, 600)
       font-size: ds.rem(16)
       letter-spacing: -.05em
@@ -93,7 +97,7 @@
     .member-item
       display: flex
       flex-direction: column
-      gap: ds.rem(12)
+      gap: ds.rem(16)
       color: ds.$hex-secondary
 
       @include ds.mq(minMedium)
@@ -119,9 +123,13 @@
           @include ds.fw(pre, 400)
           opacity: .7
 
-      .job, .date, .description
+      .job, .description
         opacity: .7
         font-size: ds.rem(14)
+
+      .date, .email
+        opacity: .55
+        font-size: ds.rem(13)
 
       .descriptions
         display: flex
@@ -131,6 +139,30 @@
 
         .description
           white-space: pre-wrap
+
+      .member-section
+        display: flex
+        flex-direction: column
+        gap: ds.rem(10)
+        padding-top: ds.rem(16)
+        border-top: 1px solid rgba(ds.$rgb-tertiary, .2)
+
+        html[data-theme="yellow-dark"] &
+          border-top: 1px solid rgba(ds.$rgb-tertiary, .5)
+
+      .member-section-title
+        @include ds.fw(pre, 500)
+        font-size: ds.rem(12)
+        opacity: .6
+        color: ds.$hex-primary
+
+        html[data-theme="yellow-dark"] &
+          color: ds.$hex-bright
+
+      .member-section-items
+        display: flex
+        flex-direction: column
+        gap: ds.rem(12)
 
   .buttons
     display: flex
@@ -145,92 +177,42 @@
     button
       padding: 0 ds.rem(23)
 
-.educations-items
+.entry
   display: flex
   flex-direction: column
+  gap: ds.rem(2)
   color: ds.$hex-secondary
+  letter-spacing: -.025em
 
   html[data-theme="yellow-dark"] &
     color: ds.$hex-light
 
-  p
-    display: flex
-    gap: ds.rem(7)
-    @include ds.fw(neo, 600)
-    font-size: ds.rem(12)
+  .entry-title
+    @include ds.fw(pre, 500)
+    font-size: ds.rem(15)
+    color: ds.$hex-primary
 
-    span, time
-      @include ds.fw(pre, 400)
-      opacity: .7
+    html[data-theme="yellow-dark"] &
+      color: ds.$hex-bright
 
-.awards-items
-  display: flex
-  flex-direction: column
-  color: ds.$hex-secondary
-
-  html[data-theme="yellow-dark"] &
-    color: ds.$hex-light
-
-  p
-    display: flex
-    gap: ds.rem(7)
-    @include ds.fw(neo, 600)
-    font-size: ds.rem(12)
-
-    span, em
-      @include ds.fw(pre, 400)
-      opacity: .7
-
-    span
-      display: flex
-      gap: ds.rem(5)
-
-.careers-items
-  display: flex
-  flex-direction: column
-  gap: ds.rem(7)
-  color: ds.$hex-secondary
-
-  html[data-theme="yellow-dark"] &
-    color: ds.$hex-light
-
-  p
-    display: flex
-    gap: ds.rem(7)
-    font-size: ds.rem(12)
-
-  .organization
-    @include ds.fw(neo, 600)
-
-  .posrole, .time
+  .entry-meta, .entry-description
     @include ds.fw(pre, 400)
+    font-size: ds.rem(14)
     opacity: .7
 
-.projects-items
-  display: flex
-  flex-direction: column
-  gap: ds.rem(7)
-  color: ds.$hex-secondary
+  .entry-description
+    white-space: pre-wrap
 
-  html[data-theme="yellow-dark"] &
-    color: ds.$hex-light
-
-  p
-    display: flex
-    gap: ds.rem(7)
-    font-size: ds.rem(12)
-
-  .subject
-    @include ds.fw(neo, 600)
-
-  a
+  .entry-link
+    width: fit-content
     color: ds.$hex-action
-    font-size: ds.rem(12)
+    font-size: ds.rem(14)
     text-decoration: underline
 
-  .org, .name, .description, .time, a
+  .entry-date
     @include ds.fw(pre, 400)
-    opacity: .7
+    font-size: ds.rem(13)
+    opacity: .55
 
 .dnd
   display: flex
@@ -245,12 +227,18 @@
     .dnd-item
       display: flex
       flex-direction: column
+      @include ds.col
 
-    button
-      padding: 0 ds.rem(7)
-      height: ds.rem(20)
-      font-size: ds.rem(12)
-      @include ds.fw(pre, 600)
+    .dnd-item-actions
+      display: flex
+      gap: ds.rem(7)
+      justify-content: flex-end
+
+      .button
+        padding: 0 ds.rem(7)
+        height: ds.rem(20)
+        font-size: ds.rem(12)
+        @include ds.fw(pre, 600)
 
 .favorite-button
   gap: ds.rem(4)
