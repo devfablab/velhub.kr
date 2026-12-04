@@ -25,6 +25,7 @@ export type SeriesItem = {
   imageHeight: number | null;
   last_published_at: string | null;
   is_completed: boolean;
+  is_subscription: boolean;
 };
 
 type Props = {
@@ -77,8 +78,11 @@ export default function Opt({ siteName, isCommunity, rows }: Props) {
                   </div>
                   <div className={styles.info}>
                     {isCommunity ? (
-                      <Stack direction="column" alignItems="flex-start" sx={{ mb: 1 }}>
+                      <Stack direction="row" gap={1} alignItems="center" sx={{ mb: 1 }}>
                         <Chip label={item.board_label} size="small" className="chip success" />
+                        {item.is_subscription ? (
+                          <Chip label="구독 전용" size="small" className="chip another warning" />
+                        ) : null}
                       </Stack>
                     ) : null}
                     <strong>{item.series_label}</strong>

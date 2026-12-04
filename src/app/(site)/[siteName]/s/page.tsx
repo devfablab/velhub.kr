@@ -27,6 +27,7 @@ type SeriesRow = {
   site_id: string;
   last_published_at: string | null;
   is_completed: boolean;
+  is_subscription: boolean | null;
   user_id: string | null;
   boards: {
     board_key: string;
@@ -96,6 +97,7 @@ export default async function Page(context: RouteContext) {
         site_id,
         last_published_at,
         is_completed,
+        is_subscription,
         user_id,
         boards (
           board_key,
@@ -131,6 +133,7 @@ export default async function Page(context: RouteContext) {
       imageHeight: image.height,
       last_published_at: item.last_published_at,
       is_completed: item.is_completed,
+      is_subscription: item.is_subscription === true,
     };
   });
 
