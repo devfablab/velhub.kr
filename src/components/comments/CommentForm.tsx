@@ -37,7 +37,7 @@ type Props = {
   pollChoiceLabel?: string;
   isSubmitting?: boolean;
   externalErrorMessage?: string;
-  getYoutubeCurrentTime?: () => number | null;
+  getVideoCurrentTime?: () => number | null;
   renderDonationAction?: (formId: string) => ReactNode;
   canUploadImage?: boolean;
   defaultImageUrl?: string;
@@ -56,7 +56,7 @@ export default function CommentForm({
   avatarAlt,
   isSubmitting = false,
   externalErrorMessage = '',
-  getYoutubeCurrentTime,
+  getVideoCurrentTime,
   renderDonationAction,
   canUploadImage = false,
   defaultImageUrl = '',
@@ -129,7 +129,7 @@ export default function CommentForm({
   }
 
   function handleTimestampAdd() {
-    const currentTime = getYoutubeCurrentTime?.();
+    const currentTime = getVideoCurrentTime?.();
     const textarea = textareaReference.current;
 
     if (currentTime === null || currentTime === undefined || !textarea) {
@@ -229,7 +229,7 @@ export default function CommentForm({
               </button>
             ) : null}
 
-            {getYoutubeCurrentTime ? (
+            {getVideoCurrentTime ? (
               <button
                 type="button"
                 disabled={isSubmitting}

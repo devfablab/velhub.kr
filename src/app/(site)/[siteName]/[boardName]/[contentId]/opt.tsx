@@ -58,7 +58,7 @@ import MenuItem from '@/components/SelectMenuItem';
 import Select from '@/components/SelectWithCheck';
 import AiUsageChip from '@/components/service/blog/AiUsageChip';
 import BlogAdReportButton from '@/components/service/blog/BlogAdReportButton';
-import BlogVideoPlayer from '@/components/service/blog/BlogVideoPlayer';
+import BlogVideoPlayer, { type BlogVideoPlayerHandle } from '@/components/service/blog/BlogVideoPlayer';
 import BoardPostCountTableList from '@/components/service/community/BoardPostCountTableList';
 import type { BoardPostCountResponse } from '@/components/service/community/BoardPostCountTableList';
 import BoardRecentTableList, { type BoardRecentResponse } from '@/components/service/community/BoardRecentTableList';
@@ -521,6 +521,11 @@ export default function Opt({
   const [isTogglingSave, setIsTogglingSave] = useState(false);
   const [postActionErrorMessage, setPostActionErrorMessage] = useState('');
   const youtubePlayerReference = useRef<YoutubePlayerHandle | null>(null);
+  const blogVideoPlayerReference = useRef<BlogVideoPlayerHandle | null>(null);
+
+  function handleBlogVideoTimestampClick(seconds: number) {
+    blogVideoPlayerReference.current?.seekTo(seconds);
+  }
   const isNotMobile = useMediaQuery(theme.breakpoints.up('lg'));
   const isMobile = !isNotMobile;
 
@@ -822,6 +827,7 @@ export default function Opt({
   const isBlogBoard = board.board_type === 'blog';
   const isGalleryBoard = board.board_type === 'gallery';
   const isYoutubeBoard = board.board_type === 'youtube';
+  const canUseBlogVideoTimestamp = isBlogBoard && content.blog_video?.can_view === true;
   const isFeedBoard = board.board_type === 'feed';
   const isPage = board.board_type === 'page';
   const hashtags = normalizeHashtags(content.hashtags);
@@ -1511,6 +1517,7 @@ export default function Opt({
                 {isBlogBoard && content.blog_video ? (
                   <div className="paper paper-p0">
                     <BlogVideoPlayer
+                      ref={blogVideoPlayerReference}
                       siteName={siteName}
                       boardName={boardName}
                       contentId={content.slug}
@@ -1538,6 +1545,7 @@ export default function Opt({
                         markdownStatus={board.markdown_status}
                         themeMode={theme.palette.mode === 'dark' ? 'dark' : 'light'}
                         className="viewer"
+                        onTimestampClick={canUseBlogVideoTimestamp ? handleBlogVideoTimestampClick : undefined}
                       />
                       {paidContentMoreButton}
                     </>
@@ -1871,15 +1879,19 @@ export default function Opt({
               giscusSettings={content.giscus_settings}
               themeMode={theme.palette.mode === 'dark' ? 'dark' : 'light'}
               title={content.subject}
-              getYoutubeCurrentTime={
+              getVideoCurrentTime={
                 isYoutubeBoard && content.youtube_id
                   ? () => youtubePlayerReference.current?.getCurrentTime() ?? null
-                  : undefined
+                  : canUseBlogVideoTimestamp
+                    ? () => blogVideoPlayerReference.current?.getCurrentTime() ?? null
+                    : undefined
               }
-              onYoutubeTimestampClick={
+              onVideoTimestampClick={
                 isYoutubeBoard && content.youtube_id
                   ? (seconds) => youtubePlayerReference.current?.seekTo(seconds)
-                  : undefined
+                  : canUseBlogVideoTimestamp
+                    ? handleBlogVideoTimestampClick
+                    : undefined
               }
               initialData={initialComments}
               isPostDonationAvailable={content.is_post_donation_available === true}

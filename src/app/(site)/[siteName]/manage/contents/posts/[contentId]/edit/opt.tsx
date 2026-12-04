@@ -356,6 +356,11 @@ export default function Opt({
 
   const fileInputReference = useRef<HTMLInputElement | null>(null);
   const editorBlobImagesReference = useRef<EditorBlobImage[]>([]);
+  const [contentInsert, setContentInsert] = useState<{ value: string; version: number } | null>(null);
+
+  function handleVideoTimestampAdd(timestamp: string) {
+    setContentInsert({ value: `${timestamp} `, version: Date.now() });
+  }
   const formReference = useRef<HTMLFormElement | null>(null);
   const spellCheckReference = useRef<SpellCheckDialogHandle | null>(null);
   const isSpellCheckConfirmedReference = useRef(false);
@@ -1071,6 +1076,8 @@ export default function Opt({
                   value={video}
                   onChange={setVideo}
                   onUploadStateChange={setHasIncompleteVideoUpload}
+                  savedVideoSource={boardName ? { boardName, contentId } : null}
+                  onTimestampAdd={handleVideoTimestampAdd}
                 />
               ) : null}
 
@@ -1092,6 +1099,7 @@ export default function Opt({
                   onMarkdownChange={setContentMarkdown}
                   onUploadImage={handleUploadEditorImage}
                   replacementMarkdown={contentReplacement}
+                  insertText={contentInsert}
                 />
                 {fieldErrors.content ? (
                   <p className="alert error" role="alert">

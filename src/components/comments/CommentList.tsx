@@ -25,8 +25,8 @@ type Props = {
   includeSiteNameInApiPath?: boolean;
   reportTargetType?: ReportTargetType;
   isCommentLikeEnabled?: boolean;
-  getYoutubeCurrentTime?: () => number | null;
-  onYoutubeTimestampClick?: (seconds: number) => void;
+  getVideoCurrentTime?: () => number | null;
+  onVideoTimestampClick?: (seconds: number) => void;
   initialData?: CommentsResponse | null;
   isPostDonationAvailable?: boolean;
   guidelineDialogData?: SiteGuidelineDialogData | null;
@@ -200,8 +200,8 @@ export default function CommentList({
   includeSiteNameInApiPath = true,
   reportTargetType = 'comment',
   isCommentLikeEnabled = true,
-  getYoutubeCurrentTime,
-  onYoutubeTimestampClick,
+  getVideoCurrentTime,
+  onVideoTimestampClick,
   initialData,
   isPostDonationAvailable = false,
   guidelineDialogData,
@@ -598,7 +598,7 @@ export default function CommentList({
           pollChoiceLabel={myPollChoice?.label}
           isSubmitting={isSubmitting}
           externalErrorMessage={errorMessage}
-          getYoutubeCurrentTime={getYoutubeCurrentTime}
+          getVideoCurrentTime={getVideoCurrentTime}
           renderDonationAction={
             isPostDonationAvailable
               ? (commentFormId) => (
@@ -682,8 +682,8 @@ export default function CommentList({
               myPollChoiceLabel={myPollChoice?.label ?? ''}
               activeReplyTargetId={activeReplyTargetId}
               isSubmitting={isSubmitting}
-              getYoutubeCurrentTime={getYoutubeCurrentTime}
-              onYoutubeTimestampClick={onYoutubeTimestampClick}
+              getVideoCurrentTime={getVideoCurrentTime}
+              onVideoTimestampClick={onVideoTimestampClick}
               onReplyClick={(targetComment) => setActiveReplyTargetId(targetComment.id)}
               onCancelReply={() => setActiveReplyTargetId('')}
               canUploadImage={canUploadImage}

@@ -33,8 +33,8 @@ type Props = {
   themeMode?: 'light' | 'dark' | null;
   title?: string | null;
   slug?: string | null;
-  getYoutubeCurrentTime?: () => number | null;
-  onYoutubeTimestampClick?: (seconds: number) => void;
+  getVideoCurrentTime?: () => number | null;
+  onVideoTimestampClick?: (seconds: number) => void;
   initialData?: CommentsResponse | null;
   isPostDonationAvailable?: boolean;
   canViewSubscriptionComments?: boolean;
@@ -53,8 +53,8 @@ export default function Comment({
   themeMode,
   title,
   slug,
-  getYoutubeCurrentTime,
-  onYoutubeTimestampClick,
+  getVideoCurrentTime,
+  onVideoTimestampClick,
   initialData,
   isPostDonationAvailable = false,
   canViewSubscriptionComments = true,
@@ -81,8 +81,8 @@ export default function Comment({
           contentId={contentId}
           contentSlug={slug ?? contentId}
           isCommentEnabled={isCommentEnabled}
-          getYoutubeCurrentTime={getYoutubeCurrentTime}
-          onYoutubeTimestampClick={onYoutubeTimestampClick}
+          getVideoCurrentTime={getVideoCurrentTime}
+          onVideoTimestampClick={onVideoTimestampClick}
           initialData={initialData}
           isPostDonationAvailable={isPostDonationAvailable}
           guidelineDialogData={guidelineDialogData}
@@ -146,8 +146,8 @@ export default function Comment({
       contentId={contentId}
       contentSlug={slug ?? contentId}
       isCommentEnabled={isCommentEnabled}
-      getYoutubeCurrentTime={getYoutubeCurrentTime}
-      onYoutubeTimestampClick={onYoutubeTimestampClick}
+      getVideoCurrentTime={getVideoCurrentTime}
+      onVideoTimestampClick={onVideoTimestampClick}
       initialData={initialData}
       isPostDonationAvailable={isPostDonationAvailable}
       guidelineDialogData={guidelineDialogData}

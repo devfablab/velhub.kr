@@ -1,6 +1,6 @@
 'use client';
 
-import { type ChangeEvent, useEffect, useRef, useState } from 'react';
+import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
 import { Box, Button, Stack, styled, Typography } from '@mui/material';
 import AwsS3 from '@uppy/aws-s3';
@@ -26,6 +26,8 @@ type Props = {
   value: BlogVideoFormValue | null;
   onChange: (value: BlogVideoFormValue | null) => void;
   onUploadStateChange: (hasIncompleteUpload: boolean) => void;
+  savedVideoSource?: { boardName: string; contentId: string } | null;
+  onTimestampAdd?: (timestamp: string) => void;
 };
 
 type UploadResponseBody = {
@@ -62,13 +64,34 @@ function formatFileSize(value: number) {
   return `${(value / (1024 * 1024)).toFixed(value >= 10 * 1024 * 1024 ? 0 : 1)}MB`;
 }
 
+function formatTimestamp(seconds: number) {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const remainingSeconds = seconds % 60;
+  const formattedMinutes = String(minutes).padStart(2, '0');
+  const formattedSeconds = String(remainingSeconds).padStart(2, '0');
+
+  return hours > 0 ? `${hours}:${formattedMinutes}:${formattedSeconds}` : `${formattedMinutes}:${formattedSeconds}`;
+}
+
 function getUploadStoragePath(file: BlogVideoUppyFile) {
   const key = file.response?.body?.key;
 
   return typeof key === 'string' ? key : '';
 }
 
-export default function BlogVideoUploader({ siteName, disabled = false, value, onChange, onUploadStateChange }: Props) {
+export default function BlogVideoUploader({
+  siteName,
+  disabled = false,
+  value,
+  onChange,
+  onUploadStateChange,
+  savedVideoSource = null,
+  onTimestampAdd,
+}: Props) {
+  const previewVideoReference = useRef<HTMLVideoElement | null>(null);
+  const [savedPreview, setSavedPreview] = useState({ source: '', url: '' });
+  const [initialStoragePath] = useState(value?.storagePath ?? '');
   const [uppyFile, setUppyFile] = useState<BlogVideoUppyFile | null>(null);
   const [isActivelyUploading, setIsActivelyUploading] = useState(false);
   const [isCheckingCodec, setIsCheckingCodec] = useState(false);
@@ -353,6 +376,67 @@ export default function BlogVideoUploader({ siteName, disabled = false, value, o
   const fileSize = uppyFile?.size ?? value?.fileSize ?? 0;
   const hasVideo = Boolean(uppyFile || value);
 
+  const previewBlob = uppyFile?.data instanceof Blob ? uppyFile.data : null;
+
+  const localPreviewUrl = useMemo(() => (previewBlob ? URL.createObjectURL(previewBlob) : ''), [previewBlob]);
+
+  useEffect(() => {
+    return () => {
+      if (localPreviewUrl) {
+        URL.revokeObjectURL(localPreviewUrl);
+      }
+    };
+  }, [localPreviewUrl]);
+
+  const savedBoardName = savedVideoSource?.boardName ?? '';
+  const savedContentId = savedVideoSource?.contentId ?? '';
+  const isSavedVideo = Boolean(!uppyFile && value?.storagePath && value.storagePath === initialStoragePath);
+  const savedPreviewSource =
+    isSavedVideo && savedBoardName && savedContentId ? `${savedBoardName}/${savedContentId}` : '';
+
+  useEffect(() => {
+    if (!savedPreviewSource) {
+      return;
+    }
+
+    let isCancelled = false;
+
+    async function loadSavedPreviewUrl() {
+      try {
+        const response = await fetch(
+          `/api/boards/${encodeURIComponent(savedBoardName)}/${encodeURIComponent(savedContentId)}/video?siteName=${encodeURIComponent(siteName)}`,
+          { credentials: 'include', cache: 'no-store' },
+        );
+        const result = (await response.json()) as { url?: string };
+
+        if (!isCancelled && response.ok && result.url) {
+          setSavedPreview({ source: savedPreviewSource, url: result.url });
+        }
+      } catch {
+        return;
+      }
+    }
+
+    void loadSavedPreviewUrl();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [savedPreviewSource, savedBoardName, savedContentId, siteName]);
+
+  const previewUrl =
+    localPreviewUrl || (savedPreviewSource && savedPreview.source === savedPreviewSource ? savedPreview.url : '');
+
+  function handleTimestampAdd() {
+    const currentTime = previewVideoReference.current?.currentTime;
+
+    if (typeof currentTime !== 'number' || !Number.isFinite(currentTime)) {
+      return;
+    }
+
+    onTimestampAdd?.(formatTimestamp(Math.floor(currentTime)));
+  }
+
   return (
     <section className={styles['attachment-uploader']}>
       <Typography variant="subtitle2">영상 업로드</Typography>
@@ -440,6 +524,28 @@ export default function BlogVideoUploader({ siteName, disabled = false, value, o
             </div>
           </li>
         </ul>
+      ) : null}
+
+      {previewUrl ? (
+        <Stack direction="column" gap={1}>
+          <Box
+            component="video"
+            ref={previewVideoReference}
+            src={previewUrl}
+            controls
+            preload="metadata"
+            playsInline
+            controlsList="nodownload noremoteplayback"
+            sx={{ width: '100%', display: 'block', aspectRatio: '16 / 9', backgroundColor: '#000' }}
+          />
+          {onTimestampAdd ? (
+            <Stack direction="row" gap={1}>
+              <button type="button" className="button small action" disabled={disabled} onClick={handleTimestampAdd}>
+                타임스탬프 추가
+              </button>
+            </Stack>
+          ) : null}
+        </Stack>
       ) : null}
 
       {value ? (

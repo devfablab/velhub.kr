@@ -36,6 +36,8 @@
 - [x] 특정 국가 접속 차단 (소말리아, 아프가니스탄, 예멘, 리비아, 수단, 아이티, 말리, 이라크, 이란, 우크라이나, 베네수엘라, 북한): 화면은 /forbidden, API는 403
 - [x] 팀원 기본 정보에 비즈니스 이메일 (member_general.business_email, 암호화 안 함, linked DB 적용), 작가 소개에 글자로 표시
 - [x] 작가 소개 계층 정리: 영역 제목과 구분선, 경력 > 프로젝트 > 학력 > 수상 순서, 항목 글자 3단계(이름, 보조 정보, 날짜) 통일, 날짜 2026.12.02 형식
+- [x] 블로그 영상 타임스탬프: 본문과 댓글의 시간 누르면 영상 이동, 댓글 타임스탬프 추가 버튼 (볼 수 있는 독자만)
+- [x] 블로그 글쓰기, 글 수정: 영상 업로드 칸에 재생 플레이어와 타임스탬프 추가 버튼, 본문 편집기 커서 위치에만 시간 넣기 (미리보기 제외)
 - [x] 타입 검사
 
 ## 12. 변경한 파일
@@ -74,3 +76,7 @@
 | supabase/migrations/20261204100000_member_general_business_email.sql | member_general.business_email | 완료 |
 | src/app/api/team-blog/route.ts, new/general, edit/general | 비즈니스 이메일 조회, 저장, 형식 검사 | 완료 |
 | src/app/(site)/[siteName]/info-blog/opt.tsx, page.tsx, src/app/blogInfo.module.sass | 기본정보 입력란, 작가 소개 표시, 작가 소개 영역 구분과 글자 계층 정리 | 완료 |
+| src/components/service/blog/BlogVideoPlayer.tsx, src/components/service/EmbeddedContentHtml.tsx | 영상 이동, 현재 시간 / 본문 시간 표기 누르기 (pre, code, 링크 안은 제외) | 완료 |
+| src/components/comments/*, [contentId]/opt.tsx, board/content/opt.tsx | 댓글 타임스탬프 props 이름을 Video로 통일, 블로그 영상 연결 | 완료 |
+| src/components/editor/ToastEditor.tsx, ToastEditorClient.tsx | insertText, onFocus | 완료 |
+| BlogVideoUploader.tsx, manage/contents/posts/new, [contentId]/edit opt.tsx | 영상 미리 재생, 타임스탬프 추가 | 완료 |

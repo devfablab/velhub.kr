@@ -125,8 +125,8 @@ type Props = {
   avatarAlt: string;
   myPollChoiceLabel: string;
   canUploadImage?: boolean;
-  getYoutubeCurrentTime?: () => number | null;
-  onYoutubeTimestampClick?: (seconds: number) => void;
+  getVideoCurrentTime?: () => number | null;
+  onVideoTimestampClick?: (seconds: number) => void;
   onReplyClick: (comment: CommentData) => void;
   onCancelReply: () => void;
   onCreateReply: (parentId: string, content: string, image: CommentImageChange) => Promise<string | void>;
@@ -186,8 +186,8 @@ export default function CommentItem({
   avatarAlt,
   myPollChoiceLabel,
   canUploadImage = false,
-  getYoutubeCurrentTime,
-  onYoutubeTimestampClick,
+  getVideoCurrentTime,
+  onVideoTimestampClick,
   onReplyClick,
   onCancelReply,
   onCreateReply,
@@ -462,7 +462,7 @@ export default function CommentItem({
             avatarUrl={avatarUrl}
             avatarAlt={avatarAlt}
             pollChoiceLabel={comment.poll_choice?.label}
-            getYoutubeCurrentTime={getYoutubeCurrentTime}
+            getVideoCurrentTime={getVideoCurrentTime}
           />
         ) : (
           <div className={styles['comment-content']}>
@@ -493,10 +493,10 @@ export default function CommentItem({
                 sx={{ mb: 1 }}
               />
             ) : null}
-            {onYoutubeTimestampClick ? (
+            {onVideoTimestampClick ? (
               comment.content ? (
                 <p>
-                  <YoutubeTimestampText value={comment.content} onTimestampClick={onYoutubeTimestampClick} />
+                  <YoutubeTimestampText value={comment.content} onTimestampClick={onVideoTimestampClick} />
                 </p>
               ) : null
             ) : comment.content ? (
@@ -580,7 +580,7 @@ export default function CommentItem({
             avatarUrl={avatarUrl}
             avatarAlt={avatarAlt}
             pollChoiceLabel={myPollChoiceLabel}
-            getYoutubeCurrentTime={getYoutubeCurrentTime}
+            getVideoCurrentTime={getVideoCurrentTime}
           />
         ) : null}
 
@@ -617,8 +617,8 @@ export default function CommentItem({
                 avatarAlt={avatarAlt}
                 myPollChoiceLabel={myPollChoiceLabel}
                 canUploadImage={canUploadImage}
-                getYoutubeCurrentTime={getYoutubeCurrentTime}
-                onYoutubeTimestampClick={onYoutubeTimestampClick}
+                getVideoCurrentTime={getVideoCurrentTime}
+                onVideoTimestampClick={onVideoTimestampClick}
               />
             ))}
           </div>

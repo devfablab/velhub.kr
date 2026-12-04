@@ -1515,12 +1515,12 @@ export default function Opt({
               contentId={content.id}
               slug={content.slug}
               isCommentEnabled={content.is_comment !== false}
-              getYoutubeCurrentTime={
+              getVideoCurrentTime={
                 isYoutubeBoard && content.youtube_id
                   ? () => youtubePlayerReference.current?.getCurrentTime() ?? null
                   : undefined
               }
-              onYoutubeTimestampClick={
+              onVideoTimestampClick={
                 isYoutubeBoard && content.youtube_id
                   ? (seconds) => youtubePlayerReference.current?.seekTo(seconds)
                   : undefined

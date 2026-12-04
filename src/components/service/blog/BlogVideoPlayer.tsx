@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import { Tooltip } from '@mui/material';
 import { I18nProvider } from '@videojs/react/i18n';
@@ -16,7 +16,15 @@ type Props = {
   canPlay: boolean;
 };
 
-export default function BlogVideoPlayer({ siteName, boardName, contentId, thumbnailImageUrl, canPlay }: Props) {
+export type BlogVideoPlayerHandle = {
+  getCurrentTime: () => number | null;
+  seekTo: (seconds: number) => boolean;
+};
+
+const BlogVideoPlayer = forwardRef<BlogVideoPlayerHandle, Props>(function BlogVideoPlayer(
+  { siteName, boardName, contentId, thumbnailImageUrl, canPlay },
+  reference,
+) {
   const videoReference = useRef<HTMLVideoElement | null>(null);
   const [videoUrl, setVideoUrl] = useState('');
   const [isCoverVisible, setIsCoverVisible] = useState(true);
@@ -57,6 +65,27 @@ export default function BlogVideoPlayer({ siteName, boardName, contentId, thumbn
       isCancelled = true;
     };
   }, [boardName, canPlay, contentId, siteName]);
+
+  function getCurrentTime() {
+    const currentTime = videoReference.current?.currentTime;
+
+    return typeof currentTime === 'number' && Number.isFinite(currentTime) ? Math.floor(currentTime) : null;
+  }
+
+  function seekTo(seconds: number) {
+    const video = videoReference.current;
+
+    if (!canPlay || !video || !Number.isFinite(seconds) || seconds < 0) {
+      return false;
+    }
+
+    setIsCoverVisible(false);
+    video.currentTime = Math.floor(seconds);
+    void video.play().catch(() => undefined);
+    return true;
+  }
+
+  useImperativeHandle(reference, () => ({ getCurrentTime, seekTo }));
 
   function handleCoverClick() {
     if (!canPlay || !videoUrl) {
@@ -107,4 +136,6 @@ export default function BlogVideoPlayer({ siteName, boardName, contentId, thumbn
       ) : null}
     </div>
   );
-}
+});
+
+export default BlogVideoPlayer;

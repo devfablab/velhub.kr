@@ -18,6 +18,7 @@ type Props = {
   onUploadImage?: (file: Blob | File) => Promise<string>;
   onReady?: () => void;
   replacementMarkdown?: { value: string; version: number } | null;
+  insertText?: { value: string; version: number } | null;
 };
 
 export default function ToastEditor({
@@ -32,6 +33,7 @@ export default function ToastEditor({
   onUploadImage,
   onReady,
   replacementMarkdown = null,
+  insertText = null,
 }: Props) {
   const normalizedMarkdownStatus = markdownStatus ?? '';
   const effectiveInitialEditType =
@@ -60,6 +62,7 @@ export default function ToastEditor({
       onUploadImage={onUploadImage}
       onReady={onReady}
       replacementMarkdown={replacementMarkdown}
+      insertText={insertText}
     />
   );
 }

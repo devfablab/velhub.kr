@@ -39,6 +39,7 @@ type Props = {
   onUploadImage?: (file: Blob | File) => Promise<string>;
   onReady?: () => void;
   replacementMarkdown?: { value: string; version: number } | null;
+  insertText?: { value: string; version: number } | null;
 };
 
 export default function ToastEditorClient({
@@ -53,6 +54,7 @@ export default function ToastEditorClient({
   onUploadImage,
   onReady,
   replacementMarkdown = null,
+  insertText = null,
 }: Props) {
   const editorReference = useRef<Editor | null>(null);
   const [imageErrorMessage, setImageErrorMessage] = useState('');
@@ -125,6 +127,24 @@ export default function ToastEditorClient({
 
     instance.setMarkdown(replacementValue, false);
   }, [replacementVersion, replacementValue]);
+
+  const insertVersion = insertText?.version ?? null;
+  const insertValue = insertText?.value ?? null;
+
+  useEffect(() => {
+    if (insertVersion === null || !insertValue) {
+      return;
+    }
+
+    const instance = editorReference.current?.getInstance();
+
+    if (!instance) {
+      return;
+    }
+
+    instance.focus();
+    instance.insertText(insertValue);
+  }, [insertVersion, insertValue]);
 
   return (
     <>

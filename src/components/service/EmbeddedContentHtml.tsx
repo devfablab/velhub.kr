@@ -11,6 +11,7 @@ import { Tweet } from 'react-twitter-widgets';
 import { markdownAlignPlugin } from '@/lib/editor/createMarkdownAlignToolbarItem';
 import Anchor from '@/components/Anchor';
 import YoutubeEmbed from '@/components/service/YoutubeEmbed';
+import YoutubeTimestampText from '@/components/service/YoutubeTimestampText';
 import '@toast-ui/editor-plugin-code-syntax-highlight/dist/toastui-editor-plugin-code-syntax-highlight.css';
 import '@toast-ui/editor/dist/toastui-editor-viewer.css';
 import 'prismjs/themes/prism-okaidia.css';
@@ -22,6 +23,7 @@ type Props = {
   markdownStatus?: string | null;
   themeMode?: 'light' | 'dark';
   className?: string;
+  onTimestampClick?: (seconds: number) => void;
 };
 
 type EmbedData =
@@ -294,8 +296,14 @@ function getElementProps(element: HTMLElement) {
   return props;
 }
 
-function renderNode(node: ChildNode, key: string): ReactNode {
+type TimestampHandler = ((seconds: number) => void) | undefined;
+
+function renderNode(node: ChildNode, key: string, onTimestampClick?: TimestampHandler): ReactNode {
   if (node.nodeType === Node.TEXT_NODE) {
+    if (onTimestampClick && node.textContent) {
+      return <YoutubeTimestampText key={key} value={node.textContent} onTimestampClick={onTimestampClick} />;
+    }
+
     return node.textContent;
   }
 
@@ -305,13 +313,14 @@ function renderNode(node: ChildNode, key: string): ReactNode {
 
   const element = node as HTMLElement;
   const tagName = element.tagName.toLowerCase();
+  const childTimestampHandler = tagName === 'pre' || tagName === 'code' ? undefined : onTimestampClick;
 
   if (tagName === 'a') {
     const href = element.getAttribute('href') ?? '';
 
     if (!href) {
       return Array.from(element.childNodes).map((childNode, childIndex) =>
-        renderNode(childNode, `${key}-${childIndex}`),
+        renderNode(childNode, `${key}-${childIndex}`, childTimestampHandler),
       );
     }
 
@@ -323,7 +332,9 @@ function renderNode(node: ChildNode, key: string): ReactNode {
   }
 
   if (!ALLOWED_TAGS.has(tagName)) {
-    return Array.from(element.childNodes).map((childNode, childIndex) => renderNode(childNode, `${key}-${childIndex}`));
+    return Array.from(element.childNodes).map((childNode, childIndex) =>
+      renderNode(childNode, `${key}-${childIndex}`, childTimestampHandler),
+    );
   }
 
   if (tagName === 'br' || tagName === 'hr') {
@@ -347,7 +358,9 @@ function renderNode(node: ChildNode, key: string): ReactNode {
       key,
       ...getElementProps(element),
     },
-    Array.from(element.childNodes).map((childNode, childIndex) => renderNode(childNode, `${key}-${childIndex}`)),
+    Array.from(element.childNodes).map((childNode, childIndex) =>
+      renderNode(childNode, `${key}-${childIndex}`, childTimestampHandler),
+    ),
   );
 }
 
@@ -406,7 +419,15 @@ function createRenderItems(html: string) {
   return renderItems;
 }
 
-function EmbeddedRenderedHtml({ html, className }: { html: string; className?: string }) {
+function EmbeddedRenderedHtml({
+  html,
+  className,
+  onTimestampClick,
+}: {
+  html: string;
+  className?: string;
+  onTimestampClick?: (seconds: number) => void;
+}) {
   const theme = useTheme();
   const renderItems = useMemo(() => createRenderItems(html), [html]);
 
@@ -416,7 +437,7 @@ function EmbeddedRenderedHtml({ html, className }: { html: string; className?: s
         if (item.type === 'nodes') {
           return (
             <div key={`html-${index}`} className={className}>
-              {item.nodes.map((node, nodeIndex) => renderNode(node, `${index}-${nodeIndex}`))}
+              {item.nodes.map((node, nodeIndex) => renderNode(node, `${index}-${nodeIndex}`, onTimestampClick))}
             </div>
           );
         }
@@ -458,6 +479,7 @@ export default function EmbeddedContentHtml({
   markdownStatus = null,
   themeMode = 'light',
   className,
+  onTimestampClick,
 }: Props) {
   const viewerWrapperReference = useRef<HTMLDivElement | null>(null);
   const [renderedHtml, setRenderedHtml] = useState('');
@@ -509,12 +531,16 @@ export default function EmbeddedContentHtml({
       </div>
 
       {themeMode === 'light' ? (
-        <>{renderedHtml ? <EmbeddedRenderedHtml html={renderedHtml} className={className} /> : null}</>
+        <>
+          {renderedHtml ? (
+            <EmbeddedRenderedHtml html={renderedHtml} className={className} onTimestampClick={onTimestampClick} />
+          ) : null}
+        </>
       ) : (
         <>
           {renderedHtml ? (
             <div className="dark-viewer">
-              <EmbeddedRenderedHtml html={renderedHtml} className={className} />
+              <EmbeddedRenderedHtml html={renderedHtml} className={className} onTimestampClick={onTimestampClick} />
             </div>
           ) : null}
         </>
