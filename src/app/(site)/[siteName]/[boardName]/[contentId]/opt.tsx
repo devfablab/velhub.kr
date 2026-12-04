@@ -51,6 +51,7 @@ import type { SubscriptionStatusResponse } from '@/components/buttons/Subscripti
 import Comment from '@/components/comments/Comment';
 import type { CommentsResponse } from '@/components/comments/CommentList';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
+import ErrorScreen from '@/components/ErrorScreen';
 import OptimizedImage, { getCollageSizes } from '@/components/OptimizedImage';
 import PopupMessage from '@/components/PopupMessage';
 import MenuItem from '@/components/SelectMenuItem';
@@ -69,7 +70,6 @@ import EmbeddedContentHtml from '@/components/service/EmbeddedContentHtml';
 import LinkPreview from '@/components/service/LinkPreview';
 import YoutubeEmbed, { type YoutubePlayerHandle } from '@/components/service/YoutubeEmbed';
 import YoutubeTimestampText from '@/components/service/YoutubeTimestampText';
-import { ServiceErrorIcon } from '@/components/Svgs';
 import Container from '../../menu';
 import { useSiteHeader } from '../../SiteHeaderContext';
 import styles from '@/app/board.module.sass';
@@ -447,7 +447,6 @@ export default function Opt({
   const contentId = normalizeText(params.contentId);
   const categoryName = normalizeText(searchParams.get('categoryName')).toLowerCase();
   const seriesName = normalizeText(searchParams.get('seriesName')).toLowerCase();
-
   const [board] = useState<BoardInfo | null>(initialData?.board ?? null);
   const content = initialData?.content ?? null;
   const promotion = content?.promotion ?? { sponsorship: null, ads: [] };
@@ -474,7 +473,6 @@ export default function Opt({
   const [isDeletingPost, setIsDeletingPost] = useState(false);
   const [deleteErrorMessage, setDeleteErrorMessage] = useState('');
   const errorMessage = initialError;
-
   const [galleryViewerOpen, setGalleryViewerOpen] = useState(false);
   const [galleryViewerIndex, setGalleryViewerIndex] = useState(0);
 
@@ -523,7 +521,6 @@ export default function Opt({
   const [isTogglingSave, setIsTogglingSave] = useState(false);
   const [postActionErrorMessage, setPostActionErrorMessage] = useState('');
   const youtubePlayerReference = useRef<YoutubePlayerHandle | null>(null);
-
   const isNotMobile = useMediaQuery(theme.breakpoints.up('lg'));
   const isMobile = !isNotMobile;
 
@@ -809,16 +806,12 @@ export default function Opt({
 
   if (errorMessage || !board || !content) {
     return (
-      <main>
-        <div className="container">
-          <div className={`${styles.content} content`}>
-            <div className="paper page-error">
-              <ServiceErrorIcon />
-              <p>{getNotFoundPageMessage(errorMessage)}</p>
-            </div>
-          </div>
-        </div>
-      </main>
+      <ErrorScreen
+        message={getNotFoundPageMessage(errorMessage)}
+        linkLabel="홈으로 돌아가기"
+        backLink={`/${siteName}`}
+        errorCode={404}
+      />
     );
   }
 

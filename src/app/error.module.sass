@@ -1,0 +1,61 @@
+.page-error
+  display: flex
+  flex-direction: column
+  gap: ds.rem(65)
+
+  .header
+    display: flex
+    flex-direction: column
+
+    @include ds.mq(minLarge)
+      gap: ds.rem(13)
+
+    .headline
+      display: flex
+      flex-direction: column
+      gap: ds.rem(13)
+      color: ds.$hex-primary
+
+      html[data-theme="yellow-dark"] &
+        color: ds.$hex-bright
+
+      @include ds.mq(minLarge)
+        align-items: flex-end
+        flex-direction: row
+        gap: ds.rem(18)
+
+    h1
+      @include ds.fw(neo, 200)
+      font-size: ds.rem(24)
+      line-height: 1
+
+      @include ds.mq(minLarge)
+        font-size: ds.rem(52)
+
+    time
+      font-family: 'SF Mono', 'Monaco', 'DejaVu Sans Mono', 'Ubuntu Mono', 'Roboto Mono', 'Cascadia Code', 'Consolas', 'Lucida Console', 'Courier', 'D2Coding', monospace
+      font-size: ds.rem(14)
+
+    p
+      @include ds.fw(neo, 300)
+      font-size: ds.rem(22)
+      color: ds.$hex-secondary
+      opacity: .5
+
+  .body
+    color: ds.$hex-secondary
+
+    html[data-theme="yellow-dark"] &
+      color: ds.$hex-light
+
+    div:global(.MuiBox-root)
+      padding-top: ds.rem(7)
+
+  .footer
+    p
+      font-size: ds.rem(12)
+      color: ds.$hex-secondary
+      opacity: .5
+
+      html[data-theme="yellow-dark"] &
+        color: ds.$hex-light

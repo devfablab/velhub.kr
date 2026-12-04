@@ -46,6 +46,7 @@ import type { SubscriptionStatusResponse } from '@/components/buttons/Subscripti
 import Comment from '@/components/comments/Comment';
 import type { CommentsResponse } from '@/components/comments/CommentList';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
+import ErrorScreen from '@/components/ErrorScreen';
 import OptimizedImage, { getCollageSizes } from '@/components/OptimizedImage';
 import PopupMessage from '@/components/PopupMessage';
 import CommunityMemberMenu from '@/components/service/community/CommunityMemberMenu';
@@ -58,7 +59,6 @@ import EmbeddedContentHtml from '@/components/service/EmbeddedContentHtml';
 import LinkPreview from '@/components/service/LinkPreview';
 import YoutubeEmbed, { type YoutubePlayerHandle } from '@/components/service/YoutubeEmbed';
 import YoutubeTimestampText from '@/components/service/YoutubeTimestampText';
-import { ServiceErrorIcon } from '@/components/Svgs';
 import Container from '../../menu';
 import styles from '@/app/board.module.sass';
 
@@ -639,20 +639,12 @@ export default function Opt({
 
   if (errorMessage || !board || !content) {
     return (
-      <Container pageBack={`/${siteName}/board`} pageTitle="글 보기" pageFin>
-        <div className="container">
-          <div className={`${styles.content} content`}>
-            <h2>
-              <ListAltOutlinedIcon />
-              <span>글 보기</span>
-            </h2>
-            <div className="paper page-error">
-              <ServiceErrorIcon />
-              <p>{getNotFoundPageMessage(errorMessage)}</p>
-            </div>
-          </div>
-        </div>
-      </Container>
+      <ErrorScreen
+        message={getNotFoundPageMessage(errorMessage)}
+        linkLabel="홈으로 돌아가기"
+        backLink={`/${siteName}`}
+        errorCode={404}
+      />
     );
   }
 

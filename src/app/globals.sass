@@ -152,6 +152,11 @@ html
 html
   font-size: 16px
 
+  &[data-error="true"]
+    #__app
+      > a, > hr, > header, > footer
+        display: none
+
 body
   margin: 0
   font-size: 16px
