@@ -1546,6 +1546,7 @@ export default function Opt({
                         themeMode={theme.palette.mode === 'dark' ? 'dark' : 'light'}
                         className="viewer"
                         onTimestampClick={canUseBlogVideoTimestamp ? handleBlogVideoTimestampClick : undefined}
+                        footnoteEnabled={isBlogBoard}
                       />
                       {paidContentMoreButton}
                     </>

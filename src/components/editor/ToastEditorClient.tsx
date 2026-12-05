@@ -20,6 +20,7 @@ import { fontSizePlugin } from '@/lib/editor/createFontSizeToolbarItem';
 import { markdownAlignPlugin } from '@/lib/editor/createMarkdownAlignToolbarItem';
 import { textAlignPlugin } from '@/lib/editor/createTextAlignToolbarItem';
 import { textColorPlugin } from '@/lib/editor/createTextColorToolbarItem';
+import { createFootnoteList, markFootnotes, numberFootnotes } from '@/lib/editor/footnote';
 import '@toast-ui/editor-plugin-code-syntax-highlight/dist/toastui-editor-plugin-code-syntax-highlight.css';
 import '@toast-ui/editor/dist/theme/toastui-editor-dark.css';
 import '@toast-ui/editor/dist/toastui-editor.css';
@@ -42,6 +43,7 @@ type Props = {
   replacementMarkdown?: { value: string; version: number } | null;
   insertText?: { value: string; version: number } | null;
   fontFamilyEnabled?: boolean;
+  footnoteEnabled?: boolean;
 };
 
 export default function ToastEditorClient({
@@ -58,6 +60,7 @@ export default function ToastEditorClient({
   replacementMarkdown = null,
   insertText = null,
   fontFamilyEnabled = false,
+  footnoteEnabled = false,
 }: Props) {
   const editorReference = useRef<Editor | null>(null);
   const [imageErrorMessage, setImageErrorMessage] = useState('');
@@ -153,6 +156,23 @@ export default function ToastEditorClient({
     instance.insertText(insertValue);
   }, [insertVersion, insertValue]);
 
+  function handleAfterPreviewRender(preview: { previewContent?: HTMLElement }) {
+    const previewContent = preview.previewContent;
+    const previewElement = previewContent?.parentElement;
+
+    if (!previewContent || !previewElement) {
+      return;
+    }
+
+    previewElement.querySelector(':scope > section.footnotes')?.remove();
+
+    const notes = numberFootnotes(previewContent);
+
+    if (notes.length > 0) {
+      previewElement.appendChild(createFootnoteList(document, notes));
+    }
+  }
+
   return (
     <>
       <Editor
@@ -195,6 +215,8 @@ export default function ToastEditorClient({
             : undefined
         }
         onChange={syncEditorValue}
+        onBeforePreviewRender={footnoteEnabled ? markFootnotes : undefined}
+        onAfterPreviewRender={footnoteEnabled ? handleAfterPreviewRender : undefined}
       />
       {isMobile ? (
         <Drawer

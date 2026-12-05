@@ -2288,6 +2288,7 @@ export default function Opt({
                         <fieldset>
                           <div className={`${styles.editor} service-editor`}>
                             <ToastEditor
+                              footnoteEnabled={!isCommunity}
                               key={`paid-preview-${selectedSeriesKey}`}
                               initialValue={paidPreviewHtml}
                               initialMarkdown={paidPreviewMarkdown}
@@ -2319,6 +2320,7 @@ export default function Opt({
                       className={`${styles.editor} ${isBasicBoard ? styles['editor-basic'] : styles['editor-gallery']} service-editor`}
                     >
                       <ToastEditor
+                        footnoteEnabled={!isCommunity}
                         initialValue={contentHtml}
                         initialMarkdown={contentMarkdown}
                         initialEditType="wysiwyg"

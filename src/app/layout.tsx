@@ -182,7 +182,23 @@ const NanumHimnaeraneun = localFont({
   variable: '--nanum-himnaeraneun',
 });
 
-const editorFontVariables = [NanumGothic.variable, NanumMyeongjo.variable, NanumBarunGothic.variable, NanumBarunpen.variable, NanumSquare.variable, NanumSquareRound.variable, MaruBuri.variable, NanumPen.variable, NanumAnigoGoding.variable, NanumDaluiGwedo.variable, NanumDdobakDdobak.variable, NanumSeaChe.variable, NanumYeolahopBanjjak.variable, NanumJunghaksaeng.variable, NanumHimnaeraneun.variable].join(' ');
+const editorFontVariables = [
+  NanumGothic.variable,
+  NanumMyeongjo.variable,
+  NanumBarunGothic.variable,
+  NanumBarunpen.variable,
+  NanumSquare.variable,
+  NanumSquareRound.variable,
+  MaruBuri.variable,
+  NanumPen.variable,
+  NanumAnigoGoding.variable,
+  NanumDaluiGwedo.variable,
+  NanumDdobakDdobak.variable,
+  NanumSeaChe.variable,
+  NanumYeolahopBanjjak.variable,
+  NanumJunghaksaeng.variable,
+  NanumHimnaeraneun.variable,
+].join(' ');
 
 export const metadata: Metadata = {
   applicationName: '데브허브',

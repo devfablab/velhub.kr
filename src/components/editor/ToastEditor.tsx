@@ -20,6 +20,7 @@ type Props = {
   replacementMarkdown?: { value: string; version: number } | null;
   insertText?: { value: string; version: number } | null;
   fontFamilyEnabled?: boolean;
+  footnoteEnabled?: boolean;
 };
 
 export default function ToastEditor({
@@ -36,6 +37,7 @@ export default function ToastEditor({
   replacementMarkdown = null,
   insertText = null,
   fontFamilyEnabled = false,
+  footnoteEnabled = false,
 }: Props) {
   const normalizedMarkdownStatus = markdownStatus ?? '';
   const effectiveInitialEditType =
@@ -66,6 +68,7 @@ export default function ToastEditor({
       replacementMarkdown={replacementMarkdown}
       insertText={insertText}
       fontFamilyEnabled={fontFamilyEnabled}
+      footnoteEnabled={footnoteEnabled}
     />
   );
 }

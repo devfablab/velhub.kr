@@ -396,7 +396,9 @@ export default function CoPostEditor({ siteName, coPost }: { siteName: string; c
 
               <Stack gap={1}>
                 <Typography variant="subtitle2">내용 *</Typography>
+                <Typography variant="body2">각주를 지원합니다. 예) [*1 각주설명]</Typography>
                 <ToastEditor
+                  footnoteEnabled
                   initialValue={coPost.working.contentHtml}
                   initialMarkdown={coPost.working.contentMarkdown}
                   initialEditType="wysiwyg"

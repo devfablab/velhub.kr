@@ -2,13 +2,14 @@
 'use client';
 
 import { createElement, type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { useTheme } from '@mui/material';
+import { Tooltip, useTheme } from '@mui/material';
 import codeSyntaxHighlight from '@toast-ui/editor-plugin-code-syntax-highlight/dist/toastui-editor-plugin-code-syntax-highlight-all.js';
 import { Viewer } from '@toast-ui/react-editor';
 import Vimeo from '@u-wave/react-vimeo';
 import { FacebookEmbed, InstagramEmbed } from 'react-social-media-embed';
 import { Tweet } from 'react-twitter-widgets';
 import { markdownAlignPlugin } from '@/lib/editor/createMarkdownAlignToolbarItem';
+import { applyFootnotes } from '@/lib/editor/footnote';
 import Anchor from '@/components/Anchor';
 import YoutubeEmbed from '@/components/service/YoutubeEmbed';
 import YoutubeTimestampText from '@/components/service/YoutubeTimestampText';
@@ -24,6 +25,7 @@ type Props = {
   themeMode?: 'light' | 'dark';
   className?: string;
   onTimestampClick?: (seconds: number) => void;
+  footnoteEnabled?: boolean;
 };
 
 type EmbedData =
@@ -78,6 +80,8 @@ const ALLOWED_TAGS = new Set([
   'ol',
   'li',
   'span',
+  'sup',
+  'section',
   'small',
   'table',
   'thead',
@@ -263,6 +267,7 @@ function getElementProps(element: HTMLElement) {
   const props: Record<string, unknown> = {};
 
   const className = element.getAttribute('class');
+  const id = element.getAttribute('id');
   const style = parseStyle(element.getAttribute('style'));
   const src = element.getAttribute('src');
   const alt = element.getAttribute('alt');
@@ -271,6 +276,10 @@ function getElementProps(element: HTMLElement) {
 
   if (className) {
     props.className = className;
+  }
+
+  if (id?.startsWith('footnote-')) {
+    props.id = id;
   }
 
   if (style) {
@@ -314,6 +323,22 @@ function renderNode(node: ChildNode, key: string, onTimestampClick?: TimestampHa
   const element = node as HTMLElement;
   const tagName = element.tagName.toLowerCase();
   const childTimestampHandler = tagName === 'pre' || tagName === 'code' ? undefined : onTimestampClick;
+
+  if (tagName === 'sup' && element.classList.contains('footnote-ref')) {
+    const link = element.querySelector('a');
+
+    if (element.classList.contains('footnote-missing')) {
+      return link?.textContent ?? '';
+    }
+
+    return (
+      <Tooltip key={key} title={element.querySelector('.footnote-content')?.textContent ?? ''} arrow>
+        <sup className="footnote-ref" id={element.id || undefined}>
+          <a href={link?.getAttribute('href') ?? '#footnotes'}>{link?.textContent}</a>
+        </sup>
+      </Tooltip>
+    );
+  }
 
   if (tagName === 'a') {
     const href = element.getAttribute('href') ?? '';
@@ -480,6 +505,7 @@ export default function EmbeddedContentHtml({
   themeMode = 'light',
   className,
   onTimestampClick,
+  footnoteEnabled = false,
 }: Props) {
   const viewerWrapperReference = useRef<HTMLDivElement | null>(null);
   const [renderedHtml, setRenderedHtml] = useState('');
@@ -512,13 +538,17 @@ export default function EmbeddedContentHtml({
       const viewerContent =
         markdownStatus === 'markdown_off' ? viewerContents?.querySelector(':scope > div') : viewerContents;
 
-      setRenderedHtml(viewerContent?.innerHTML ?? '');
+      const viewerHtml = viewerContent?.innerHTML ?? '';
+
+      setRenderedHtml(
+        footnoteEnabled && markdownStatus !== 'markdown_off' && viewerHtml ? applyFootnotes(viewerHtml) : viewerHtml,
+      );
     });
 
     return () => {
       window.cancelAnimationFrame(animationFrameId);
     };
-  }, [viewerKey, markdownStatus]);
+  }, [viewerKey, markdownStatus, footnoteEnabled]);
 
   if (!viewerValue.trim()) {
     return null;

@@ -1052,8 +1052,10 @@ export default function Opt({
                   <Stack gap={0.5}>
                     <Typography variant="subtitle2">미리보기</Typography>
                     <Typography variant="body2">연재 구독하지 않은 독자에게 보여줄 내용을 작성해주세요.</Typography>
+                    <Typography variant="body2">각주를 지원합니다. 예) [*1 각주설명]</Typography>
                   </Stack>
                   <ToastEditor
+                    footnoteEnabled
                     key={`paid-preview-${selectedSeriesKey}`}
                     initialValue={paidPreviewHtml}
                     initialMarkdown={paidPreviewMarkdown}
@@ -1087,8 +1089,10 @@ export default function Opt({
                   {canRegisterPaidPreview ? (
                     <Typography variant="body2">연재를 구독한 독자에게 보여줄 본문 내용을 작성해주세요.</Typography>
                   ) : null}
+                  <Typography variant="body2">각주를 지원합니다. 예) [*1 각주설명]</Typography>
                 </Stack>
                 <ToastEditor
+                  footnoteEnabled
                   initialValue={contentHtml}
                   initialMarkdown={contentMarkdown}
                   initialEditType="wysiwyg"
