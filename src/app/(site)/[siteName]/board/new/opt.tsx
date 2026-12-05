@@ -2234,6 +2234,7 @@ export default function Opt({
                       <fieldset>
                         <div className={`${styles.editor} service-editor`}>
                           <ToastEditor
+                            mapEnabled
                             key={`paid-preview-${selectedSeriesKey}`}
                             initialValue={paidPreviewHtml}
                             initialMarkdown={paidPreviewMarkdown}
@@ -2265,6 +2266,7 @@ export default function Opt({
                     className={`${styles.editor} ${isBasicBoard ? styles['editor-basic'] : styles['editor-gallery']} service-editor`}
                   >
                     <ToastEditor
+                      mapEnabled
                       initialValue={contentHtml}
                       initialMarkdown={contentMarkdown}
                       initialEditType="wysiwyg"

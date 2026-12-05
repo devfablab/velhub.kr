@@ -938,6 +938,9 @@ main
 
 .toastui-editor-dark
   .toastui-editor-toolbar-icons
+    &.kakaoMap
+      background: no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 2c-4.2 0-8 3.22-8 8.2 0 3.18 2.45 6.92 7.34 11.23.38.33.95.33 1.33 0C17.55 17.12 20 13.38 20 10.2 20 5.22 16.2 2 12 2m0 10c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2' fill='%23EEEEEE'%3E%3C/path%3E%3C/svg%3E") 3px 3px
+
     &.fontSize
       background: no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9 5.5c0 .83.67 1.5 1.5 1.5H14v10.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V7h3.5c.83 0 1.5-.67 1.5-1.5S21.33 4 20.5 4h-10C9.67 4 9 4.67 9 5.5M4.5 12H6v5.5c0 .83.67 1.5 1.5 1.5S9 18.33 9 17.5V12h1.5c.83 0 1.5-.67 1.5-1.5S11.33 9 10.5 9h-6C3.67 9 3 9.67 3 10.5S3.67 12 4.5 12' fill='%23EEEEEE'%3E%3C/path%3E%3C/svg%3E") 3px 3px
 
@@ -946,6 +949,41 @@ main
 
     &.textColor
       background: no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20H4c-1.1 0-2 .9-2 2s.9 2 2 2h16c1.1 0 2-.9 2-2s-.9-2-2-2M7.11 17c.48 0 .91-.3 1.06-.75l1.01-2.83h5.65l.99 2.82c.16.46.59.76 1.07.76.79 0 1.33-.79 1.05-1.52L13.69 4.17C13.43 3.47 12.75 3 12 3s-1.43.47-1.69 1.17L6.06 15.48c-.28.73.27 1.52 1.05 1.52m4.83-11.4h.12l2.03 5.79H9.91z' fill='%23EEEEEE'%3E%3C/path%3E%3C/svg%3E") 3px 3px
+
+.kakao-map
+  display: flex
+  flex-direction: column
+  gap: ds.rem(7)
+  margin: ds.rem(16) 0
+
+  .kakao-map-canvas
+    width: 100%
+    height: ds.rem(320)
+    border-radius: ds.rem(12)
+    overflow: hidden
+
+  .kakao-map-error
+    display: flex
+    align-items: center
+    justify-content: center
+    height: ds.rem(120)
+    border-radius: ds.rem(12)
+    background-color: rgba(ds.$rgb-tertiary, .1)
+    font-size: ds.rem(14)
+
+  figcaption
+    display: flex
+    flex-wrap: wrap
+    gap: ds.rem(4) ds.rem(10)
+    align-items: center
+    font-size: ds.rem(14)
+
+    span
+      @include ds.fw(pre, 500)
+
+    a
+      color: ds.$hex-action
+      font-size: ds.rem(13)
 
 sup.footnote-ref
   font-size: .75em
@@ -1062,6 +1100,9 @@ section.footnotes
           visibility: visible
 
 .toastui-editor-toolbar-icons
+  &.kakaoMap
+    background: no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 2c-4.2 0-8 3.22-8 8.2 0 3.18 2.45 6.92 7.34 11.23.38.33.95.33 1.33 0C17.55 17.12 20 13.38 20 10.2 20 5.22 16.2 2 12 2m0 10c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2' fill='%23555555'%3E%3C/path%3E%3C/svg%3E") 3px 3px
+
   &.fontSize
     background: no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9 5.5c0 .83.67 1.5 1.5 1.5H14v10.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V7h3.5c.83 0 1.5-.67 1.5-1.5S21.33 4 20.5 4h-10C9.67 4 9 4.67 9 5.5M4.5 12H6v5.5c0 .83.67 1.5 1.5 1.5S9 18.33 9 17.5V12h1.5c.83 0 1.5-.67 1.5-1.5S11.33 9 10.5 9h-6C3.67 9 3 9.67 3 10.5S3.67 12 4.5 12' fill='%23555555'%3E%3C/path%3E%3C/svg%3E") 3px 3px
 

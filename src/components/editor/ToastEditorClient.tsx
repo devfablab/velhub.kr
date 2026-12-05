@@ -17,10 +17,13 @@ import '@toast-ui/editor/dist/i18n/ko-kr';
 import { Editor } from '@toast-ui/react-editor';
 import { fontFamilyPlugin } from '@/lib/editor/createFontFamilyToolbarItem';
 import { fontSizePlugin } from '@/lib/editor/createFontSizeToolbarItem';
+import { createKakaoMapPlugin } from '@/lib/editor/createKakaoMapToolbarItem';
 import { markdownAlignPlugin } from '@/lib/editor/createMarkdownAlignToolbarItem';
 import { textAlignPlugin } from '@/lib/editor/createTextAlignToolbarItem';
 import { textColorPlugin } from '@/lib/editor/createTextColorToolbarItem';
 import { createFootnoteList, markFootnotes, numberFootnotes } from '@/lib/editor/footnote';
+import { createMapLine, type MapEmbedValue } from '@/lib/editor/kakaoMap';
+import KakaoMapDialog from '@/components/editor/KakaoMapDialog';
 import '@toast-ui/editor-plugin-code-syntax-highlight/dist/toastui-editor-plugin-code-syntax-highlight.css';
 import '@toast-ui/editor/dist/theme/toastui-editor-dark.css';
 import '@toast-ui/editor/dist/toastui-editor.css';
@@ -44,6 +47,7 @@ type Props = {
   insertText?: { value: string; version: number } | null;
   fontFamilyEnabled?: boolean;
   footnoteEnabled?: boolean;
+  mapEnabled?: boolean;
 };
 
 export default function ToastEditorClient({
@@ -61,9 +65,11 @@ export default function ToastEditorClient({
   insertText = null,
   fontFamilyEnabled = false,
   footnoteEnabled = false,
+  mapEnabled = false,
 }: Props) {
   const editorReference = useRef<Editor | null>(null);
   const [imageErrorMessage, setImageErrorMessage] = useState('');
+  const [isMapDialogOpen, setIsMapDialogOpen] = useState(false);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('lg'));
 
@@ -96,6 +102,10 @@ export default function ToastEditorClient({
       nextPlugins.push(fontFamilyPlugin);
     }
 
+    if (mapEnabled) {
+      nextPlugins.push(createKakaoMapPlugin(() => setIsMapDialogOpen(true)));
+    }
+
     if (markdownStatus === 'markdown_off') {
       nextPlugins.push(textAlignPlugin);
     }
@@ -105,7 +115,7 @@ export default function ToastEditorClient({
     }
 
     return nextPlugins;
-  }, [markdownStatus, fontFamilyEnabled]);
+  }, [markdownStatus, fontFamilyEnabled, mapEnabled]);
 
   const editorInitialValue = useMemo(() => {
     if (initialEditType === 'markdown') {
@@ -155,6 +165,19 @@ export default function ToastEditorClient({
     instance.focus();
     instance.insertText(insertValue);
   }, [insertVersion, insertValue]);
+
+  function handleMapSelect(value: MapEmbedValue) {
+    const instance = editorReference.current?.getInstance();
+
+    if (!instance) {
+      return;
+    }
+
+    const line = createMapLine(value);
+
+    instance.focus();
+    instance.insertText(instance.isMarkdownMode() ? `\n\n${line}\n\n` : `\n${line}\n`);
+  }
 
   function handleAfterPreviewRender(preview: { previewContent?: HTMLElement }) {
     const previewContent = preview.previewContent;
@@ -218,6 +241,9 @@ export default function ToastEditorClient({
         onBeforePreviewRender={footnoteEnabled ? markFootnotes : undefined}
         onAfterPreviewRender={footnoteEnabled ? handleAfterPreviewRender : undefined}
       />
+      {mapEnabled ? (
+        <KakaoMapDialog open={isMapDialogOpen} onClose={() => setIsMapDialogOpen(false)} onSelect={handleMapSelect} />
+      ) : null}
       {isMobile ? (
         <Drawer
           anchor="bottom"

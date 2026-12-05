@@ -979,6 +979,7 @@ export default function Opt({
                       내용 *
                     </Typography>
                     <ToastEditor
+                      mapEnabled
                       initialValue={contentHtml}
                       initialMarkdown={contentMarkdown}
                       initialEditType="wysiwyg"

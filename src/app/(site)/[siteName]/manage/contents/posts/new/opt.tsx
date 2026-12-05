@@ -1024,6 +1024,7 @@ export default function Opt({
                     <Typography variant="body2">각주를 지원합니다. 예) [*1 각주설명]</Typography>
                   </Stack>
                   <ToastEditor
+                    mapEnabled
                     footnoteEnabled
                     key={`paid-preview-${selectedSeriesKey}`}
                     initialValue={paidPreviewHtml}
@@ -1058,6 +1059,7 @@ export default function Opt({
                 ) : null}
                 <Typography variant="body2">각주를 지원합니다. 예) [*1 각주설명]</Typography>
                 <ToastEditor
+                  mapEnabled
                   footnoteEnabled
                   initialValue={contentHtml}
                   initialMarkdown={contentMarkdown}

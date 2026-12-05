@@ -10,7 +10,9 @@ import { FacebookEmbed, InstagramEmbed } from 'react-social-media-embed';
 import { Tweet } from 'react-twitter-widgets';
 import { markdownAlignPlugin } from '@/lib/editor/createMarkdownAlignToolbarItem';
 import { applyFootnotes } from '@/lib/editor/footnote';
+import { type MapEmbedValue, parseMapLine } from '@/lib/editor/kakaoMap';
 import Anchor from '@/components/Anchor';
+import KakaoMapEmbed from '@/components/service/KakaoMapEmbed';
 import YoutubeEmbed from '@/components/service/YoutubeEmbed';
 import YoutubeTimestampText from '@/components/service/YoutubeTimestampText';
 import '@toast-ui/editor-plugin-code-syntax-highlight/dist/toastui-editor-plugin-code-syntax-highlight.css';
@@ -51,6 +53,10 @@ type EmbedData =
   | {
       type: 'facebook';
       url: string;
+    }
+  | {
+      type: 'kakaoMap';
+      map: MapEmbedValue;
     };
 
 type RenderItem =
@@ -417,6 +423,19 @@ function createRenderItems(html: string) {
       const element = node as HTMLElement;
 
       if (element.tagName.toLowerCase() === 'p' && !element.querySelector('a')) {
+        const mapValue = parseMapLine(element.textContent ?? '');
+
+        if (mapValue) {
+          flushNodeBuffer();
+
+          renderItems.push({
+            type: 'embed',
+            embed: { type: 'kakaoMap', map: mapValue },
+          });
+
+          return;
+        }
+
         const urlText = normalizeUrlText(element.textContent ?? '');
 
         if (isUrlText(urlText)) {
@@ -465,6 +484,10 @@ function EmbeddedRenderedHtml({
               {item.nodes.map((node, nodeIndex) => renderNode(node, `${index}-${nodeIndex}`, onTimestampClick))}
             </div>
           );
+        }
+
+        if (item.embed.type === 'kakaoMap') {
+          return <KakaoMapEmbed key={`embed-${index}`} {...item.embed.map} />;
         }
 
         if (item.embed.type === 'youtube') {
