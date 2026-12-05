@@ -119,6 +119,29 @@ function normalizeUrlText(value: string) {
   return value.trim().replace(/&amp;/g, '&');
 }
 
+const INLINE_URL_PATTERN = /https?:\/\/[^\s<>"']+/gi;
+const TRAILING_URL_PUNCTUATION = /[.,!?;:)\]}]+$/;
+
+function getSoleLinkUrl(element: HTMLElement) {
+  const children = Array.from(element.childNodes).filter(
+    (child) => child.nodeType !== Node.TEXT_NODE || (child.textContent ?? '').trim() !== '',
+  );
+
+  if (children.length !== 1 || children[0].nodeType !== Node.ELEMENT_NODE) {
+    return null;
+  }
+
+  const link = children[0] as HTMLElement;
+
+  if (link.tagName.toLowerCase() !== 'a') {
+    return null;
+  }
+
+  const href = normalizeUrlText(link.getAttribute('href') ?? '');
+
+  return href && href === normalizeUrlText(link.textContent ?? '') ? href : null;
+}
+
 function isUrlText(value: string) {
   return /^https?:\/\/[^\s<>"']+$/i.test(value);
 }
@@ -313,13 +336,57 @@ function getElementProps(element: HTMLElement) {
 
 type TimestampHandler = ((seconds: number) => void) | undefined;
 
-function renderNode(node: ChildNode, key: string, onTimestampClick?: TimestampHandler): ReactNode {
-  if (node.nodeType === Node.TEXT_NODE) {
-    if (onTimestampClick && node.textContent) {
-      return <YoutubeTimestampText key={key} value={node.textContent} onTimestampClick={onTimestampClick} />;
+function renderPlainText(value: string, key: string, onTimestampClick?: TimestampHandler): ReactNode {
+  if (onTimestampClick && value) {
+    return <YoutubeTimestampText key={key} value={value} onTimestampClick={onTimestampClick} />;
+  }
+
+  return value;
+}
+
+function renderTextWithLinks(value: string, key: string, onTimestampClick?: TimestampHandler): ReactNode {
+  const parts: ReactNode[] = [];
+  let lastIndex = 0;
+
+  for (const match of value.matchAll(INLINE_URL_PATTERN)) {
+    const url = match[0].replace(TRAILING_URL_PUNCTUATION, '');
+    const start = match.index ?? 0;
+
+    if (!url) {
+      continue;
     }
 
-    return node.textContent;
+    if (start > lastIndex) {
+      parts.push(renderPlainText(value.slice(lastIndex, start), `${key}-text-${start}`, onTimestampClick));
+    }
+
+    parts.push(
+      <Anchor key={`${key}-url-${start}`} href={url}>
+        {url}
+      </Anchor>,
+    );
+
+    lastIndex = start + url.length;
+  }
+
+  if (parts.length === 0) {
+    return renderPlainText(value, key, onTimestampClick);
+  }
+
+  if (lastIndex < value.length) {
+    parts.push(renderPlainText(value.slice(lastIndex), `${key}-text-${lastIndex}`, onTimestampClick));
+  }
+
+  return parts;
+}
+
+function renderNode(node: ChildNode, key: string, onTimestampClick?: TimestampHandler, isLinkable = true): ReactNode {
+  if (node.nodeType === Node.TEXT_NODE) {
+    const value = node.textContent ?? '';
+
+    return isLinkable
+      ? renderTextWithLinks(value, key, onTimestampClick)
+      : renderPlainText(value, key, onTimestampClick);
   }
 
   if (node.nodeType !== Node.ELEMENT_NODE) {
@@ -329,6 +396,7 @@ function renderNode(node: ChildNode, key: string, onTimestampClick?: TimestampHa
   const element = node as HTMLElement;
   const tagName = element.tagName.toLowerCase();
   const childTimestampHandler = tagName === 'pre' || tagName === 'code' ? undefined : onTimestampClick;
+  const isChildLinkable = isLinkable && tagName !== 'pre' && tagName !== 'code';
 
   if (tagName === 'sup' && element.classList.contains('footnote-ref')) {
     const link = element.querySelector('a');
@@ -351,20 +419,22 @@ function renderNode(node: ChildNode, key: string, onTimestampClick?: TimestampHa
 
     if (!href) {
       return Array.from(element.childNodes).map((childNode, childIndex) =>
-        renderNode(childNode, `${key}-${childIndex}`, childTimestampHandler),
+        renderNode(childNode, `${key}-${childIndex}`, childTimestampHandler, isChildLinkable),
       );
     }
 
     return (
       <Anchor key={key} href={href}>
-        {Array.from(element.childNodes).map((childNode, childIndex) => renderNode(childNode, `${key}-${childIndex}`))}
+        {Array.from(element.childNodes).map((childNode, childIndex) =>
+          renderNode(childNode, `${key}-${childIndex}`, undefined, false),
+        )}
       </Anchor>
     );
   }
 
   if (!ALLOWED_TAGS.has(tagName)) {
     return Array.from(element.childNodes).map((childNode, childIndex) =>
-      renderNode(childNode, `${key}-${childIndex}`, childTimestampHandler),
+      renderNode(childNode, `${key}-${childIndex}`, childTimestampHandler, isChildLinkable),
     );
   }
 
@@ -390,7 +460,7 @@ function renderNode(node: ChildNode, key: string, onTimestampClick?: TimestampHa
       ...getElementProps(element),
     },
     Array.from(element.childNodes).map((childNode, childIndex) =>
-      renderNode(childNode, `${key}-${childIndex}`, childTimestampHandler),
+      renderNode(childNode, `${key}-${childIndex}`, childTimestampHandler, isChildLinkable),
     ),
   );
 }
@@ -451,6 +521,22 @@ function createRenderItems(html: string) {
 
             return;
           }
+        }
+      }
+
+      if (element.tagName.toLowerCase() === 'p') {
+        const linkUrl = getSoleLinkUrl(element);
+        const embedData = linkUrl && isUrlText(linkUrl) ? getEmbedData(linkUrl) : null;
+
+        if (embedData) {
+          flushNodeBuffer();
+
+          renderItems.push({
+            type: 'embed',
+            embed: embedData,
+          });
+
+          return;
         }
       }
     }
