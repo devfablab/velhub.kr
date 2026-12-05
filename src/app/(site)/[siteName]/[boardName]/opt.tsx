@@ -789,24 +789,10 @@ export default function Opt({
                       <th>{isCommunity ? '작성일' : '게시일'}</th>
                     </tr>
                   </thead>
-
                   <tbody>
                     {contents.map((content) => (
                       <tr key={content.id} className={content.is_pin ? 'pinned' : undefined}>
                         <td className="long-cell">
-                          {hasPostBadgeChips({
-                            aiUsage: content.ai_usage,
-                            promotionBadge: content.promotion_badge,
-                            seriesBadge: content.series_badge,
-                          }) ? (
-                            <Box sx={{ mb: 0.5 }}>
-                              <PostBadgeChips
-                                aiUsage={content.ai_usage}
-                                promotionBadge={content.promotion_badge}
-                                seriesBadge={content.series_badge}
-                              />
-                            </Box>
-                          ) : null}
                           <div className="board-subject">
                             {isCommunity ? (
                               <>
@@ -834,6 +820,17 @@ export default function Opt({
                                   {content.series_label}
                                 </button>
                               </Tooltip>
+                            ) : null}
+                            {hasPostBadgeChips({
+                              aiUsage: content.ai_usage,
+                              promotionBadge: content.promotion_badge,
+                              seriesBadge: content.series_badge,
+                            }) ? (
+                              <PostBadgeChips
+                                aiUsage={content.ai_usage}
+                                promotionBadge={content.promotion_badge}
+                                seriesBadge={content.series_badge}
+                              />
                             ) : null}
                             {content.is_poll ? (
                               <i className="poll-icon" aria-label="투표글">
@@ -1161,19 +1158,6 @@ export default function Opt({
                     {contents.map((content) => (
                       <tr key={content.id} className={content.is_pin ? 'pinned' : undefined}>
                         <td className="long-cell">
-                          {hasPostBadgeChips({
-                            aiUsage: content.ai_usage,
-                            promotionBadge: content.promotion_badge,
-                            seriesBadge: content.series_badge,
-                          }) ? (
-                            <Box sx={{ mb: 0.5 }}>
-                              <PostBadgeChips
-                                aiUsage={content.ai_usage}
-                                promotionBadge={content.promotion_badge}
-                                seriesBadge={content.series_badge}
-                              />
-                            </Box>
-                          ) : null}
                           <div className="board-subject">
                             {content.is_pin ? (
                               <i className="pin-icon" aria-label="상단고정글">
@@ -1197,6 +1181,17 @@ export default function Opt({
                                   {content.series_label}
                                 </button>
                               </Tooltip>
+                            ) : null}
+                            {hasPostBadgeChips({
+                              aiUsage: content.ai_usage,
+                              promotionBadge: content.promotion_badge,
+                              seriesBadge: content.series_badge,
+                            }) ? (
+                              <PostBadgeChips
+                                aiUsage={content.ai_usage}
+                                promotionBadge={content.promotion_badge}
+                                seriesBadge={content.series_badge}
+                              />
                             ) : null}
                             {content.is_poll ? (
                               <i className="poll-icon" aria-label="투표글">
