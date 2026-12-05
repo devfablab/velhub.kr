@@ -19,6 +19,7 @@ type Props = {
   onReady?: () => void;
   replacementMarkdown?: { value: string; version: number } | null;
   insertText?: { value: string; version: number } | null;
+  fontFamilyEnabled?: boolean;
 };
 
 export default function ToastEditor({
@@ -34,6 +35,7 @@ export default function ToastEditor({
   onReady,
   replacementMarkdown = null,
   insertText = null,
+  fontFamilyEnabled = false,
 }: Props) {
   const normalizedMarkdownStatus = markdownStatus ?? '';
   const effectiveInitialEditType =
@@ -63,6 +65,7 @@ export default function ToastEditor({
       onReady={onReady}
       replacementMarkdown={replacementMarkdown}
       insertText={insertText}
+      fontFamilyEnabled={fontFamilyEnabled}
     />
   );
 }

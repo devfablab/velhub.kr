@@ -2287,6 +2287,7 @@ export default function Opt({
                               initialMarkdown={paidPreviewMarkdown}
                               initialEditType="wysiwyg"
                               themeMode={theme.palette.mode === 'dark' ? 'dark' : 'light'}
+                              fontFamilyEnabled={isCommunity}
                               markdownStatus={markdownStatus}
                               hideModeSwitch
                               onHtmlChange={(value) => {
@@ -2327,6 +2328,7 @@ export default function Opt({
                           initialMarkdown={contentMarkdown}
                           initialEditType="wysiwyg"
                           themeMode={theme.palette.mode === 'dark' ? 'dark' : 'light'}
+                          fontFamilyEnabled={isCommunity}
                           markdownStatus={markdownStatus}
                           hideModeSwitch
                           onHtmlChange={(value) => {

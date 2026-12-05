@@ -48,6 +48,142 @@ const Neo = localFont({
   variable: '--neo',
 });
 
+const NanumGothic = localFont({
+  src: [
+    { path: './fonts/NanumGothicRegular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/NanumGothicBold.woff2', weight: '700', style: 'normal' },
+  ],
+  display: 'swap',
+  preload: false,
+  variable: '--nanum-gothic',
+});
+
+const NanumMyeongjo = localFont({
+  src: [
+    { path: './fonts/NanumMyeongjoRegular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/NanumMyeongjoBold.woff2', weight: '700', style: 'normal' },
+  ],
+  display: 'swap',
+  preload: false,
+  variable: '--nanum-myeongjo',
+});
+
+const NanumBarunGothic = localFont({
+  src: [
+    { path: './fonts/NanumBarunGothicRegular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/NanumBarunGothicBold.woff2', weight: '700', style: 'normal' },
+  ],
+  display: 'swap',
+  preload: false,
+  variable: '--nanum-barun-gothic',
+});
+
+const NanumBarunpen = localFont({
+  src: [
+    { path: './fonts/NanumBarunpenRegular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/NanumBarunpenBold.woff2', weight: '700', style: 'normal' },
+  ],
+  display: 'swap',
+  preload: false,
+  variable: '--nanum-barunpen',
+});
+
+const NanumSquare = localFont({
+  src: [
+    { path: './fonts/NanumSquareRegular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/NanumSquareBold.woff2', weight: '700', style: 'normal' },
+  ],
+  display: 'swap',
+  preload: false,
+  variable: '--nanum-square',
+});
+
+const NanumSquareRound = localFont({
+  src: [
+    { path: './fonts/NanumSquareRoundRegular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/NanumSquareRoundBold.woff2', weight: '700', style: 'normal' },
+  ],
+  display: 'swap',
+  preload: false,
+  variable: '--nanum-square-round',
+});
+
+const MaruBuri = localFont({
+  src: [
+    { path: './fonts/MaruBuriRegular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/MaruBuriBold.woff2', weight: '700', style: 'normal' },
+  ],
+  display: 'swap',
+  preload: false,
+  variable: '--maru-buri',
+});
+
+const NanumPen = localFont({
+  src: './fonts/NanumPen.woff2',
+  style: 'normal',
+  display: 'swap',
+  preload: false,
+  variable: '--nanum-pen',
+});
+
+const NanumAnigoGoding = localFont({
+  src: './fonts/NanumAnigoGoding.woff2',
+  style: 'normal',
+  display: 'swap',
+  preload: false,
+  variable: '--nanum-anigo-goding',
+});
+
+const NanumDaluiGwedo = localFont({
+  src: './fonts/NanumDaluiGwedo.woff2',
+  style: 'normal',
+  display: 'swap',
+  preload: false,
+  variable: '--nanum-dalui-gwedo',
+});
+
+const NanumDdobakDdobak = localFont({
+  src: './fonts/NanumDdobakDdobak.woff2',
+  style: 'normal',
+  display: 'swap',
+  preload: false,
+  variable: '--nanum-ddobak-ddobak',
+});
+
+const NanumSeaChe = localFont({
+  src: './fonts/NanumSeaChe.woff2',
+  style: 'normal',
+  display: 'swap',
+  preload: false,
+  variable: '--nanum-sea-che',
+});
+
+const NanumYeolahopBanjjak = localFont({
+  src: './fonts/NanumYeolahopBanjjak.woff2',
+  style: 'normal',
+  display: 'swap',
+  preload: false,
+  variable: '--nanum-yeolahop-banjjak',
+});
+
+const NanumJunghaksaeng = localFont({
+  src: './fonts/NanumJunghaksaeng.woff2',
+  style: 'normal',
+  display: 'swap',
+  preload: false,
+  variable: '--nanum-junghaksaeng',
+});
+
+const NanumHimnaeraneun = localFont({
+  src: './fonts/NanumHimnaeraneun.woff2',
+  style: 'normal',
+  display: 'swap',
+  preload: false,
+  variable: '--nanum-himnaeraneun',
+});
+
+const editorFontVariables = [NanumGothic.variable, NanumMyeongjo.variable, NanumBarunGothic.variable, NanumBarunpen.variable, NanumSquare.variable, NanumSquareRound.variable, MaruBuri.variable, NanumPen.variable, NanumAnigoGoding.variable, NanumDaluiGwedo.variable, NanumDdobakDdobak.variable, NanumSeaChe.variable, NanumYeolahopBanjjak.variable, NanumJunghaksaeng.variable, NanumHimnaeraneun.variable].join(' ');
+
 export const metadata: Metadata = {
   applicationName: '데브허브',
   appleWebApp: {
@@ -118,7 +254,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   }
 
   return (
-    <html lang="ko-KR" className={`${Pre.variable} ${Neo.variable} ${Sans.variable} ${Serif.variable} ${Ham.variable}`}>
+    <html
+      lang="ko-KR"
+      className={`${Pre.variable} ${Neo.variable} ${Sans.variable} ${Serif.variable} ${Ham.variable} ${editorFontVariables}`}
+    >
       <body>
         <div id="__app">
           <ChannelWorksMemberProvider member={channelWorksMember}>

@@ -7,6 +7,7 @@ declare module '@toast-ui/editor' {
       TextSelection: {
         create: (doc: unknown, from: number, to?: number) => unknown;
       };
+      Plugin: new (spec: Record<string, unknown>) => unknown;
     };
   };
 
@@ -19,6 +20,7 @@ declare module '@toast-ui/editor' {
       item: unknown;
     }>;
     toHTMLRenderers?: Record<string, unknown>;
+    wysiwygPlugins?: Array<() => unknown>;
   };
 
   export type HTMLMdNode = {

@@ -1187,6 +1187,7 @@ export default function Opt({
                       initialMarkdown={contentMarkdown}
                       initialEditType="wysiwyg"
                       themeMode={theme.palette.mode === 'dark' ? 'dark' : 'light'}
+                      fontFamilyEnabled
                       markdownStatus={markdownStatus}
                       hideModeSwitch
                       onHtmlChange={setContentHtml}

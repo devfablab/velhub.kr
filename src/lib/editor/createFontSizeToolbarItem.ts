@@ -89,6 +89,7 @@ function isSpanAttrs(value: unknown): value is SpanAttrs {
     target.htmlAttrs === null || (typeof target.htmlAttrs === 'object' && !Array.isArray(target.htmlAttrs));
 
   const isValidClassNames =
+    target.classNames === undefined ||
     target.classNames === null ||
     (Array.isArray(target.classNames) && target.classNames.every((className) => typeof className === 'string'));
 

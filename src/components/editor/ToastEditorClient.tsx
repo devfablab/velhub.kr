@@ -15,6 +15,7 @@ import {
 import codeSyntaxHighlight from '@toast-ui/editor-plugin-code-syntax-highlight/dist/toastui-editor-plugin-code-syntax-highlight-all.js';
 import '@toast-ui/editor/dist/i18n/ko-kr';
 import { Editor } from '@toast-ui/react-editor';
+import { fontFamilyPlugin } from '@/lib/editor/createFontFamilyToolbarItem';
 import { fontSizePlugin } from '@/lib/editor/createFontSizeToolbarItem';
 import { markdownAlignPlugin } from '@/lib/editor/createMarkdownAlignToolbarItem';
 import { textAlignPlugin } from '@/lib/editor/createTextAlignToolbarItem';
@@ -40,6 +41,7 @@ type Props = {
   onReady?: () => void;
   replacementMarkdown?: { value: string; version: number } | null;
   insertText?: { value: string; version: number } | null;
+  fontFamilyEnabled?: boolean;
 };
 
 export default function ToastEditorClient({
@@ -55,6 +57,7 @@ export default function ToastEditorClient({
   onReady,
   replacementMarkdown = null,
   insertText = null,
+  fontFamilyEnabled = false,
 }: Props) {
   const editorReference = useRef<Editor | null>(null);
   const [imageErrorMessage, setImageErrorMessage] = useState('');
@@ -86,6 +89,10 @@ export default function ToastEditorClient({
   const plugins = useMemo(() => {
     const nextPlugins = [fontSizePlugin, textColorPlugin, codeSyntaxHighlight];
 
+    if (fontFamilyEnabled) {
+      nextPlugins.push(fontFamilyPlugin);
+    }
+
     if (markdownStatus === 'markdown_off') {
       nextPlugins.push(textAlignPlugin);
     }
@@ -95,7 +102,7 @@ export default function ToastEditorClient({
     }
 
     return nextPlugins;
-  }, [markdownStatus]);
+  }, [markdownStatus, fontFamilyEnabled]);
 
   const editorInitialValue = useMemo(() => {
     if (initialEditType === 'markdown') {

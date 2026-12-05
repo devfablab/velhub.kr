@@ -916,12 +916,12 @@ main
     color: ds.$hex-light
 
 .toastui-editor-dark
-  .toastui-editor-popup-add-fontSize, .toastui-editor-popup-add-textAlign, .toastui-editor-popup-add-textColor
+  .toastui-editor-popup-add-fontSize, .toastui-editor-popup-add-textAlign, .toastui-editor-popup-add-textColor, .toastui-editor-popup-add-fontFamily
     ul
       li:hover
         background-color: #36383f
 
-.toastui-editor-popup-add-fontSize, .toastui-editor-popup-add-textAlign, .toastui-editor-popup-add-textColor
+.toastui-editor-popup-add-fontSize, .toastui-editor-popup-add-textAlign, .toastui-editor-popup-add-textColor, .toastui-editor-popup-add-fontFamily
   .toastui-editor-popup-body
     padding: 0
 
@@ -946,6 +946,69 @@ main
 
     &.textColor
       background: no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20H4c-1.1 0-2 .9-2 2s.9 2 2 2h16c1.1 0 2-.9 2-2s-.9-2-2-2M7.11 17c.48 0 .91-.3 1.06-.75l1.01-2.83h5.65l.99 2.82c.16.46.59.76 1.07.76.79 0 1.33-.79 1.05-1.52L13.69 4.17C13.43 3.47 12.75 3 12 3s-1.43.47-1.69 1.17L6.06 15.48c-.28.73.27 1.52 1.05 1.52m4.83-11.4h.12l2.03 5.79H9.91z' fill='%23EEEEEE'%3E%3C/path%3E%3C/svg%3E") 3px 3px
+
+.toastui-editor-font-family-button
+  display: inline-flex
+  align-items: center
+  justify-content: space-between
+  gap: 4px
+  box-sizing: border-box
+  min-width: 120px
+  height: 32px
+  padding: 0 6px 0 8px
+  border: 1px solid transparent
+  border-radius: 3px
+  background-color: transparent
+  color: #333
+  line-height: 1
+  font-size: 14px
+  white-space: nowrap
+  cursor: pointer
+
+  svg
+    flex-shrink: 0
+    width: 18px
+    height: 18px
+    transition: transform .15s
+
+  &:hover, &.open
+    background-color: #fff
+    border-color: #e4e7ee
+
+  &.open svg
+    transform: rotate(180deg)
+
+  .toastui-editor-dark &
+    color: #eee
+
+    &:hover, &.open
+      background-color: #36383f
+      border-color: #36383f
+
+.toastui-editor-popup-add-fontFamily
+  ul
+    max-height: ds.rem(320)
+    overflow-y: auto
+
+    li
+      display: flex
+      align-items: center
+      justify-content: space-between
+      gap: 16px
+      min-width: 180px
+      padding: 6px 12px
+
+      svg
+        flex-shrink: 0
+        width: 18px
+        height: 18px
+        visibility: hidden
+
+      &.active
+        color: ds.$hex-action
+
+        svg
+          visibility: visible
 
 .toastui-editor-toolbar-icons
   &.fontSize
@@ -987,6 +1050,11 @@ body
 
     strong
       @include ds.fw(pre, 700)
+
+    [style*="font-family"] strong
+      font-family: inherit
+      font-weight: bold
+      font-variation-settings: normal
 
   .viewer, .toastui-editor-contents
     h1, h2, h3, h4, h5, h6
