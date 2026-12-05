@@ -13,6 +13,7 @@ import { applyFootnotes } from '@/lib/editor/footnote';
 import { type MapEmbedValue, parseMapLine } from '@/lib/editor/kakaoMap';
 import Anchor from '@/components/Anchor';
 import KakaoMapEmbed from '@/components/service/KakaoMapEmbed';
+import LinkPreviewEmbed from '@/components/service/LinkPreviewEmbed';
 import YoutubeEmbed from '@/components/service/YoutubeEmbed';
 import YoutubeTimestampText from '@/components/service/YoutubeTimestampText';
 import '@toast-ui/editor-plugin-code-syntax-highlight/dist/toastui-editor-plugin-code-syntax-highlight.css';
@@ -57,6 +58,10 @@ type EmbedData =
   | {
       type: 'kakaoMap';
       map: MapEmbedValue;
+    }
+  | {
+      type: 'linkPreview';
+      url: string;
     };
 
 type RenderItem =
@@ -509,7 +514,7 @@ function createRenderItems(html: string) {
         const urlText = normalizeUrlText(element.textContent ?? '');
 
         if (isUrlText(urlText)) {
-          const embedData = getEmbedData(urlText);
+          const embedData = getEmbedData(urlText) ?? { type: 'linkPreview', url: urlText };
 
           if (embedData) {
             flushNodeBuffer();
@@ -526,7 +531,10 @@ function createRenderItems(html: string) {
 
       if (element.tagName.toLowerCase() === 'p') {
         const linkUrl = getSoleLinkUrl(element);
-        const embedData = linkUrl && isUrlText(linkUrl) ? getEmbedData(linkUrl) : null;
+        const embedData =
+          linkUrl && isUrlText(linkUrl)
+            ? (getEmbedData(linkUrl) ?? ({ type: 'linkPreview', url: linkUrl } as const))
+            : null;
 
         if (embedData) {
           flushNodeBuffer();
@@ -570,6 +578,10 @@ function EmbeddedRenderedHtml({
               {item.nodes.map((node, nodeIndex) => renderNode(node, `${index}-${nodeIndex}`, onTimestampClick))}
             </div>
           );
+        }
+
+        if (item.embed.type === 'linkPreview') {
+          return <LinkPreviewEmbed key={`embed-${index}`} url={item.embed.url} />;
         }
 
         if (item.embed.type === 'kakaoMap') {
