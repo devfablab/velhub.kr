@@ -93,3 +93,4 @@
 | src/app/api/boards/[boardName]/series/route.ts, series/required/route.ts(새 파일), new/route.ts, [contentId]/edit/route.ts | 설정 조회, 저장, 연재 미선택 차단 | 완료 |
 | manage/contents/posts/c/[boardName]/series/opt.tsx, [boardName]/new, [contentId]/edit, board/new, board/content/edit opt.tsx | 스위치, 저장 전 연재 선택 확인 | 완료 |
 | manage/contents/posts/c/[boardName]/new, [contentId]/edit (page.tsx, opt.tsx) | 연재형 게시판 글쓰기 진입 시 말머리 에러 수정(게시판 종류에 맞는 에러만 표시), 연재 선택 필수 확인 | 완료 |
+| src/lib/service/commentMarkdown.ts(새 파일), src/components/comments/CommentText.tsx(새 파일), CommentItem.tsx, src/app/comments.module.sass | 댓글 굵게, 기울임, 취소선, 인라인 코드와 주소 파비콘 링크(주소 뒤 한글은 분리) | 완료 |

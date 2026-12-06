@@ -28,9 +28,9 @@ import {
 import type { ReportTargetType } from '@/lib/reports/guidelines';
 import { formatDateTimeDetail } from '@/lib/utils';
 import CommentForm, { type CommentImageChange } from '@/components/comments/CommentForm';
+import CommentText from '@/components/comments/CommentText';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import OptimizedImage from '@/components/OptimizedImage';
-import YoutubeTimestampText from '@/components/service/YoutubeTimestampText';
 import ReportButton, { type ReportMenuItem } from '../buttons/ReportButton';
 import CommunityMemberMenu from '../service/community/CommunityMemberMenu';
 import styles from '@/app/comments.module.sass';
@@ -493,14 +493,10 @@ export default function CommentItem({
                 sx={{ mb: 1 }}
               />
             ) : null}
-            {onVideoTimestampClick ? (
-              comment.content ? (
-                <p>
-                  <YoutubeTimestampText value={comment.content} onTimestampClick={onVideoTimestampClick} />
-                </p>
-              ) : null
-            ) : comment.content ? (
-              <p>{comment.content}</p>
+            {comment.content ? (
+              <p>
+                <CommentText value={comment.content} onTimestampClick={onVideoTimestampClick} />
+              </p>
             ) : null}
             {comment.image_url ? (
               <OptimizedImage

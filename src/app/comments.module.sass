@@ -244,6 +244,30 @@
           p
             white-space: break-spaces
 
+          .comment-strong
+            @include ds.fw(pre, 700)
+
+          .comment-code
+            padding: ds.rem(1) ds.rem(4)
+            border-radius: ds.rem(4)
+            background-color: rgba(ds.$rgb-tertiary, .1)
+            font-family: monospace
+            font-size: .92em
+
+          .comment-link
+            a
+              display: inline-flex
+              gap: ds.rem(3)
+              align-items: center
+              vertical-align: bottom
+              color: ds.$hex-action
+              @include ds.fw(pre, 600)
+
+            img
+              width: ds.rem(14)
+              height: ds.rem(14)
+              border-radius: ds.rem(3)
+
           .comment-image
             display: block
             width: 50%
