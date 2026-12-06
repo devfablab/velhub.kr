@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import { type CommentInlineNode, parseCommentMarkdown } from '@/lib/service/commentMarkdown';
 import InlineLink from '@/components/service/blog/community/InlineLink';
 import YoutubeTimestampText from '@/components/service/YoutubeTimestampText';
-import styles from '@/app/comments.module.sass';
 
 type Props = {
   value: string;
@@ -23,34 +22,22 @@ function renderNodes(
       return onTimestampClick ? (
         <YoutubeTimestampText key={key} value={node.value} onTimestampClick={onTimestampClick} />
       ) : (
-        <span key={key}>{node.value}</span>
+        node.value
       );
     }
 
     if (node.type === 'code') {
-      return (
-        <code key={key} className={styles['comment-code']}>
-          {node.value}
-        </code>
-      );
+      return <code key={key}>{node.value}</code>;
     }
 
     if (node.type === 'link') {
-      return (
-        <span key={key} className={styles['comment-link']}>
-          <InlineLink href={node.href} />
-        </span>
-      );
+      return <InlineLink key={key} href={node.href} />;
     }
 
     const children = renderNodes(node.children, key, onTimestampClick);
 
     if (node.type === 'strong') {
-      return (
-        <b key={key} className={styles['comment-strong']}>
-          {children}
-        </b>
-      );
+      return <strong key={key}>{children}</strong>;
     }
 
     if (node.type === 'em') {

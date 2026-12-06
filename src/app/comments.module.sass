@@ -244,17 +244,18 @@
           p
             white-space: break-spaces
 
-          .comment-strong
-            @include ds.fw(pre, 700)
+            strong
+              @include ds.fw(pre, 700)
 
-          .comment-code
-            padding: ds.rem(1) ds.rem(4)
-            border-radius: ds.rem(4)
-            background-color: rgba(ds.$rgb-tertiary, .1)
-            font-family: monospace
-            font-size: .92em
+            code
+              padding: ds.rem(1) ds.rem(4)
+              border-radius: ds.rem(4)
+              background-color: rgba(ds.$rgb-tertiary, .2)
+              font-family: 'SF Mono', 'Monaco', 'DejaVu Sans Mono', 'Ubuntu Mono', 'Roboto Mono', 'Cascadia Code', 'Consolas', 'Lucida Console', 'Courier', 'D2Coding', monospace
 
-          .comment-link
+              html[data-theme="yellow-dark"] &
+                background-color: rgba(ds.$rgb-tertiary, .5)
+
             a
               display: inline-flex
               gap: ds.rem(3)
@@ -263,10 +264,14 @@
               color: ds.$hex-action
               @include ds.fw(pre, 600)
 
-            img
-              width: ds.rem(14)
-              height: ds.rem(14)
-              border-radius: ds.rem(3)
+              &:hover, &:focus-visible
+                span
+                  text-decoration: underline
+
+              img
+                width: ds.rem(14)
+                height: ds.rem(14)
+                border-radius: ds.rem(3)
 
           .comment-image
             display: block
@@ -275,7 +280,7 @@
             margin-top: ds.rem(7)
             border-radius: ds.rem(12)
 
-          strong
+          .reply-to
             margin-right: ds.rem(7)
             @include ds.fw(pre, 700)
             color: ds.$hex-accent

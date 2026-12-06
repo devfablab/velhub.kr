@@ -467,7 +467,7 @@ export default function CommentItem({
         ) : (
           <div className={styles['comment-content']}>
             {comment.parent_id && comment.reply_to_author_name ? (
-              <strong>{comment.reply_to_author_name} </strong>
+              <strong className={styles['reply-to']}>{comment.reply_to_author_name} </strong>
             ) : null}
             {comment.is_me && comment.is_wording_blinded ? (
               <div className="paper" style={{ marginBottom: '7px' }}>

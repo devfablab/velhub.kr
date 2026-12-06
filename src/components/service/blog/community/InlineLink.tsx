@@ -33,7 +33,7 @@ export default function InlineLink({ href }: { href: string }) {
   } catch {
     favicon = '';
   }
-  const title = preview?.title ? truncate(preview.title) : truncate(href);
+  const title = preview?.title ? preview.title : truncate(href);
 
   return (
     <Anchor href={preview?.href || href}>
