@@ -21,7 +21,6 @@ import SettingsBrightnessIcon from '@mui/icons-material/SettingsBrightness';
 import SettingsBrightnessOutlinedIcon from '@mui/icons-material/SettingsBrightnessOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import {
-  Avatar,
   Box,
   Drawer,
   IconButton,
@@ -39,6 +38,7 @@ import { maskEmail } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
 import { useAuthState } from '@/components/auth/AuthStateProvider';
 import NotificationButton from '@/components/buttons/NotificationButton';
+import Avatar from '@/components/customUI/Avatar';
 import LoungeSearch from '@/components/header-groups/lounge/Search';
 import SecondaryMenu from '@/components/header-groups/lounge/SecondaryMenu';
 import { ServiceLogo } from '@/components/Svgs';

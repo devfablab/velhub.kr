@@ -9,7 +9,6 @@ import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import LockOpenOutlinedIcon from '@mui/icons-material/LockOpenOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import {
-  Avatar,
   Button,
   Dialog,
   DialogActions,
@@ -26,6 +25,7 @@ import {
 } from '@mui/material';
 import { formatTimeAgo, normalizeText } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
+import Avatar from '@/components/customUI/Avatar';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import OptimizedImage, { getCollageSizes } from '@/components/OptimizedImage';

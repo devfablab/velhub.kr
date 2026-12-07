@@ -650,6 +650,12 @@ a, button, select, input
       @include ds.fw(pre, 800)
       color: ds.$hex-warning
 
+.MuiAvatar-root:has(> .avatar-initial)
+  container-type: inline-size
+
+.avatar-initial
+  font-size: clamp(14px, calc(37.5cqw + 5px), 20px)
+
 .vh-checkbox, .vh-radio
   .Mui-checked
     color: ds.$hex-accent!important

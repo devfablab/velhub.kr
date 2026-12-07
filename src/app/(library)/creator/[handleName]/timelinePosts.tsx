@@ -1,9 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Avatar } from '@mui/material';
 import { formatTimeAgo } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
+import Avatar from '@/components/customUI/Avatar';
 import OptimizedImage from '@/components/OptimizedImage';
 import PostBadgeChips from '@/components/service/blog/PostBadgeChips';
 import ScreenState from '@/components/service/ScreenState';

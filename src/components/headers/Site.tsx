@@ -16,7 +16,6 @@ import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
 import SettingsBrightnessIcon from '@mui/icons-material/SettingsBrightness';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import {
-  Avatar,
   IconButton,
   ListItemIcon,
   ListItemText,
@@ -29,6 +28,7 @@ import {
 import { getSupabaseBrowser } from '@/lib/clients/supabase';
 import { maskEmail, normalizeText } from '@/lib/utils';
 import { useAuthState } from '@/components/auth/AuthStateProvider';
+import Avatar from '@/components/customUI/Avatar';
 import Anchor from '../Anchor';
 import NotificationButton from '../buttons/NotificationButton';
 import AppIconAvatar from '../customUI/AppIconAvatar';

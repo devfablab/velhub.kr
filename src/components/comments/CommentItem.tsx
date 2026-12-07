@@ -13,7 +13,6 @@ import ThumbDownOffAltRoundedIcon from '@mui/icons-material/ThumbDownOffAltRound
 import ThumbUpAltRoundedIcon from '@mui/icons-material/ThumbUpAltRounded';
 import ThumbUpOffAltRoundedIcon from '@mui/icons-material/ThumbUpOffAltRounded';
 import {
-  Avatar,
   Chip,
   Dialog,
   DialogActions,
@@ -30,6 +29,7 @@ import type { SiteEmoticon } from '@/lib/service/emoticon';
 import { formatDateTimeDetail } from '@/lib/utils';
 import CommentForm, { type CommentImageChange } from '@/components/comments/CommentForm';
 import CommentText from '@/components/comments/CommentText';
+import Avatar from '@/components/customUI/Avatar';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import OptimizedImage from '@/components/OptimizedImage';
 import MoreMenu, { type ReportMenuItem } from '../buttons/MoreMenu';

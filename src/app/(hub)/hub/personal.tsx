@@ -1,5 +1,5 @@
-import { Avatar } from '@mui/material';
 import { maskEmail } from '@/lib/utils';
+import Avatar from '@/components/customUI/Avatar';
 import styles from '@/app/hub.module.sass';
 
 type PersonalProps = {

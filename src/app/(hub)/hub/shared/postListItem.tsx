@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded';
-import { Avatar } from '@mui/material';
 import type { HubPostDisplay } from '@/lib/service/hub/postDisplay';
 import { formatTimeAgo } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
 import AppIconAvatar from '@/components/customUI/AppIconAvatar';
+import Avatar from '@/components/customUI/Avatar';
 import OptimizedImage from '@/components/OptimizedImage';
 import PostBadgeChips from '@/components/service/blog/PostBadgeChips';
 import styles from '@/app/hub.module.sass';

@@ -8,7 +8,6 @@ import InfoOutlineRoundedIcon from '@mui/icons-material/InfoOutlineRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded';
 import {
-  Avatar,
   Checkbox,
   Chip,
   Dialog,
@@ -38,6 +37,7 @@ import {
   type MemberRestrictionType,
 } from '@/lib/users/memberRestrictionMessages';
 import { formatDate, normalizeText } from '@/lib/utils';
+import Avatar from '@/components/customUI/Avatar';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import PopupMessage from '@/components/PopupMessage';

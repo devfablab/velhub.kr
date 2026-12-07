@@ -5,9 +5,10 @@ import AutoStoriesOutlinedIcon from '@mui/icons-material/AutoStoriesOutlined';
 import HistoryEduOutlinedIcon from '@mui/icons-material/HistoryEduOutlined';
 import InterestsOutlinedIcon from '@mui/icons-material/InterestsOutlined';
 import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined';
-import { Avatar, useMediaQuery, useTheme } from '@mui/material';
+import { useMediaQuery, useTheme } from '@mui/material';
 import { maskEmail } from '@/lib/utils';
 import { useAuthState } from '@/components/auth/AuthStateProvider';
+import Avatar from '@/components/customUI/Avatar';
 import Anchor from '../Anchor';
 import styles from '@/app/aside.module.sass';
 

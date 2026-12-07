@@ -13,7 +13,6 @@ import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
 import SettingsBrightnessIcon from '@mui/icons-material/SettingsBrightness';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import {
-  Avatar,
   IconButton,
   ListItemIcon,
   ListItemText,
@@ -27,6 +26,7 @@ import { getSupabaseBrowser } from '@/lib/clients/supabase';
 import { maskEmail } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
 import { useAuthState } from '@/components/auth/AuthStateProvider';
+import Avatar from '@/components/customUI/Avatar';
 import NotificationButton from '../buttons/NotificationButton';
 import PrimaryMenu from '../header-groups/lounge/PrimaryMenu';
 import LoungeSearch from '../header-groups/lounge/Search';

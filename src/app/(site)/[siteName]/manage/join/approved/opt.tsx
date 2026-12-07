@@ -5,7 +5,6 @@ import { useParams } from 'next/navigation';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import {
-  Avatar,
   Box,
   Checkbox,
   Dialog,
@@ -22,6 +21,7 @@ import {
 } from '@mui/material';
 import { formatDateTimeDetail } from '@/lib/utils';
 import { normalizeText } from '@/lib/utils';
+import Avatar from '@/components/customUI/Avatar';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import PopupMessage from '@/components/PopupMessage';

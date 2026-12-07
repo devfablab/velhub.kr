@@ -4,10 +4,11 @@
 import { useEffect, useState } from 'react';
 import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import { Avatar, Box, Chip, Skeleton, useMediaQuery, useTheme } from '@mui/material';
+import { Box, Chip, Skeleton, useMediaQuery, useTheme } from '@mui/material';
 import { formatTimeAgo } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
 import AppIconAvatar from '@/components/customUI/AppIconAvatar';
+import Avatar from '@/components/customUI/Avatar';
 import OptimizedImage from '@/components/OptimizedImage';
 import PostBadgeChips, { hasPostBadgeChips } from '@/components/service/blog/PostBadgeChips';
 import type { ListProps, PostsResponse } from '../page';

@@ -15,7 +15,6 @@ import {
   useTheme,
   Tooltip,
 } from '@mui/material';
-import Avatar from '@mui/material/Avatar';
 import Dialog from '@mui/material/Dialog';
 import {
   getDisplayNameErrorMessage,
@@ -25,6 +24,7 @@ import {
 } from '@/lib/users/displayName';
 import { formatDate, normalizeText } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
+import Avatar from '@/components/customUI/Avatar';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import { useSiteInitialData } from '@/app/(site)/[siteName]/SiteInitialDataContext';

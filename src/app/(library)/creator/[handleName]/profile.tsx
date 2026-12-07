@@ -2,8 +2,9 @@
 
 import type { ReactNode } from 'react';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
-import { Avatar, Typography } from '@mui/material';
+import { Typography } from '@mui/material';
 import Anchor from '@/components/Anchor';
+import Avatar from '@/components/customUI/Avatar';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import styles from '@/app/new.module.sass';
 

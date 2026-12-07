@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
-import { Avatar, IconButton, TextField, Tooltip } from '@mui/material';
+import { IconButton, TextField, Tooltip } from '@mui/material';
 import { format } from 'date-fns';
+import Avatar from '@/components/customUI/Avatar';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import styles from '@/app/communityChat.module.sass';
 

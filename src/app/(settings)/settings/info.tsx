@@ -7,7 +7,6 @@ import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
-  Avatar,
   Box,
   Chip,
   Grid,
@@ -22,6 +21,7 @@ import { r2PublicStorage } from '@/lib/clients/r2Public';
 import { runInputAdornmentAction } from '@/lib/runInputAdornmentAction';
 import { limitDisplayNameInput, normalizeDisplayName } from '@/lib/users/displayName';
 import { ACTIVITY_NAME_CHECK_REQUIRED_MESSAGE, useActivityNameCheck } from '@/lib/users/useActivityNameCheck';
+import Avatar from '@/components/customUI/Avatar';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import PopupMessage from '@/components/PopupMessage';

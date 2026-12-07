@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Avatar, Stack, Typography } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
 import Anchor from '@/components/Anchor';
+import Avatar from '@/components/customUI/Avatar';
 import ScreenState from '@/components/service/ScreenState';
 import Profile from '../profile';
 import styles from '@/app/new.module.sass';

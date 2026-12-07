@@ -33,7 +33,6 @@ import {
   useTheme,
   Tooltip,
 } from '@mui/material';
-import Avatar from '@mui/material/Avatar';
 import { getNotFoundPageMessage } from '@/lib/pageError';
 import type { LinkPreviewData } from '@/lib/service/getLinkPreview';
 import type { SiteGuidelineDialogData } from '@/lib/site/siteGuidelines.server';
@@ -45,6 +44,7 @@ import SubscriptionButton from '@/components/buttons/SubscriptionButton';
 import type { SubscriptionStatusResponse } from '@/components/buttons/SubscriptionButton';
 import Comment from '@/components/comments/Comment';
 import type { CommentsResponse } from '@/components/comments/CommentList';
+import Avatar from '@/components/customUI/Avatar';
 import ErrorScreen from '@/components/ErrorScreen';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import OptimizedImage, { getCollageSizes } from '@/components/OptimizedImage';

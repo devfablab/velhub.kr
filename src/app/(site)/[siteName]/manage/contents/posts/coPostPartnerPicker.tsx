@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
-import { Avatar, Chip, InputAdornment, Stack, TextField, Typography } from '@mui/material';
+import { Chip, InputAdornment, Stack, TextField, Typography } from '@mui/material';
+import Avatar from '@/components/customUI/Avatar';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 
 export type CoPostPartner = {

@@ -4,7 +4,6 @@ import { SyntheticEvent, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import {
-  Avatar,
   Button,
   Chip,
   Dialog,
@@ -27,6 +26,7 @@ import { styled, useTheme } from '@mui/material/styles';
 import { LABS_CATEGORIES, LABS_STATUSES, LabsCategory, LabsStatus } from '@/lib/service/concierge/githubLabs';
 import { formatTimeAgo } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
+import Avatar from '@/components/customUI/Avatar';
 import MarkdownEditor, { IMAGE_INPUT_ID } from '@/components/editor/MarkdownEditor';
 import MarkdownPreview from '@/components/editor/MarkdownPreview';
 import FormErrorDialog from '@/components/FormErrorDialog';

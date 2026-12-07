@@ -3,8 +3,9 @@
 import { useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import DeleteForeverRoundedIcon from '@mui/icons-material/DeleteForeverRounded';
-import { Avatar, Stack, Typography } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
 import { normalizeText } from '@/lib/utils';
+import Avatar from '@/components/customUI/Avatar';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import OptimizedImage from '@/components/OptimizedImage';

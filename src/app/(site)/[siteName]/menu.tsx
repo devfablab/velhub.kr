@@ -23,7 +23,6 @@ import SettingsBrightnessIcon from '@mui/icons-material/SettingsBrightness';
 import SettingsBrightnessOutlinedIcon from '@mui/icons-material/SettingsBrightnessOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import {
-  Avatar,
   Box,
   Drawer,
   IconButton,
@@ -43,6 +42,7 @@ import { useAuthState } from '@/components/auth/AuthStateProvider';
 import MoreMenu from '@/components/buttons/MoreMenu';
 import NotificationButton from '@/components/buttons/NotificationButton';
 import AppIconAvatar from '@/components/customUI/AppIconAvatar';
+import Avatar from '@/components/customUI/Avatar';
 import BlogSearch from '@/components/header-groups/site/BlogSearch';
 import CommunitySearch from '@/components/header-groups/site/CommunitySearch';
 import DrawerManage from '@/components/header-groups/site/DrawerManage';

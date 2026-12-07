@@ -26,7 +26,6 @@ import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined';
 import {
-  Avatar,
   Box,
   Drawer,
   IconButton,
@@ -44,6 +43,7 @@ import { maskEmail } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
 import { useAuthState } from '@/components/auth/AuthStateProvider';
 import NotificationButton from '@/components/buttons/NotificationButton';
+import Avatar from '@/components/customUI/Avatar';
 import SecondaryMenu from '@/components/header-groups/concierge/SecondaryMenu';
 import { ServiceLogo } from '@/components/Svgs';
 import { useConciergeHeader } from '../ConciergeHeaderContext';

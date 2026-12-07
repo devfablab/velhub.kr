@@ -3,9 +3,9 @@
 import { type ChangeEvent, JSX, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
 import { styled, Typography } from '@mui/material';
-import Avatar from '@mui/material/Avatar';
 import type { SiteEmoticon } from '@/lib/service/emoticon';
 import EmoticonPicker from '@/components/comments/EmoticonPicker';
+import Avatar from '@/components/customUI/Avatar';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import styles from '@/app/comments.module.sass';
 

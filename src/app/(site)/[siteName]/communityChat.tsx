@@ -7,7 +7,6 @@ import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
 import FaceRetouchingNaturalRoundedIcon from '@mui/icons-material/FaceRetouchingNaturalRounded';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import {
-  Avatar,
   Dialog,
   DialogActions,
   DialogContent,
@@ -24,6 +23,7 @@ import { format } from 'date-fns';
 import { createEmoticonMap, type SiteEmoticon, splitEmoticonText } from '@/lib/service/emoticon';
 import type { CommunityChatMessage } from '@/lib/service/site/community/communityChat';
 import EmoticonPicker from '@/components/comments/EmoticonPicker';
+import Avatar from '@/components/customUI/Avatar';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import OptimizedImage from '@/components/OptimizedImage';
 import styles from '@/app/communityChat.module.sass';
