@@ -169,8 +169,10 @@ export default function NotificationButton({ isMobile }: Props) {
       return <li className={styles['notification-item']}>새로운 알림이 없어요. 🤫</li>;
     }
 
-    return visibleItems.map((item) => (
+    return visibleItems.map((item, index) => (
       <li
+        data-notification-id={index}
+        tabIndex={index === 0 ? 0 : -1}
         key={item.id}
         data-read={item.isRead}
         className={`${styles['notification-item']} ${item.isRead ? styles['read-notification'] : ''}`}

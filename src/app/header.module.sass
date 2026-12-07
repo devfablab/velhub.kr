@@ -333,7 +333,11 @@ header.header
         background: ds.$hex-black
 
       &:hover, &:focus-visible
+        outline: 0
         background: rgba(0,0,0,.1)!important
+
+        html[data-theme="yellow-dark"] &
+          background: rgba(255,255,255,.1)!important
 
       a, span
         line-height: 1
@@ -366,9 +370,13 @@ header.header
       &.notification-item
         padding: ds.rem(14) ds.rem(17)
         background-color: transparent
+        border-top: 1px solid rgba(ds.$rgb-tertiary, .2)
 
-        &:hover, &:focus-visible
-          background-color: transparent!important
+        html[data-theme="yellow-dark"] &
+          border-top: 1px solid rgba(ds.$rgb-tertiary, .5)
+
+        &:first-of-type
+          border-top: 0
 
         &.read-notification
           opacity: .7
