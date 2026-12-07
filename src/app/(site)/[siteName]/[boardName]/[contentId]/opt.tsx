@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import ArrowBackIosRoundedIcon from '@mui/icons-material/ArrowBackIosRounded';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import ArrowForwardIosRoundedIcon from '@mui/icons-material/ArrowForwardIosRounded';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import CompareArrowsRoundedIcon from '@mui/icons-material/CompareArrowsRounded';
-import DeleteForeverRoundedIcon from '@mui/icons-material/DeleteForeverRounded';
+import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import EditNoteRoundedIcon from '@mui/icons-material/EditNoteRounded';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
@@ -45,7 +45,7 @@ import type { SiteGuidelineDialogData } from '@/lib/site/siteGuidelines.server';
 import { formatDateSimple, formatDateTimeDetail, formatDateTimeFull, maskEmail, normalizeText } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
 import PostPurchaseButton from '@/components/buttons/PostPurchaseButton';
-import ReportButton from '@/components/buttons/ReportButton';
+import ReportButton, { type ReportMenuItem } from '@/components/buttons/ReportButton';
 import SubscriptionButton from '@/components/buttons/SubscriptionButton';
 import type { SubscriptionStatusResponse } from '@/components/buttons/SubscriptionButton';
 import Comment from '@/components/comments/Comment';
@@ -514,6 +514,9 @@ export default function Opt({
       isActive = false;
     };
   }, [boardName, contentId, contentPublishedStatus, siteName]);
+  const router = useRouter();
+  const [subscriptionMenuItem, setSubscriptionMenuItem] = useState<ReportMenuItem | null>(null);
+  const [purchaseMenuItem, setPurchaseMenuItem] = useState<ReportMenuItem | null>(null);
   const [isLiked, setIsLiked] = useState(initialData?.postActions?.isLiked === true);
   const [isSaved, setIsSaved] = useState(initialData?.postActions?.isSaved === true);
   const [likeCount, setLikeCount] = useState(initialData?.postActions?.likeCount ?? 0);
@@ -929,27 +932,6 @@ export default function Opt({
     !isPage &&
     !content.is_locked ? (
       <>
-        {canEdit ? (
-          <Anchor href={editHref} className={`${styles.button} button`}>
-            <EditNoteRoundedIcon />
-            <strong>수정</strong>
-          </Anchor>
-        ) : null}
-
-        {canDelete ? (
-          <button
-            type="button"
-            className={`${styles.button} button`}
-            onClick={() => {
-              setDeleteErrorMessage('');
-              setDeleteReason('');
-              setDeleteDialogOpen(true);
-            }}
-          >
-            <DeleteForeverRoundedIcon />
-            <strong>삭제</strong>
-          </button>
-        ) : null}
         {isMobile ? (
           <Drawer
             anchor="bottom"
@@ -1076,6 +1058,7 @@ export default function Opt({
             series_label: series.series_label,
           }}
           initialStatus={initialSubscriptionStatus}
+          onMenuItemChange={setSubscriptionMenuItem}
         />
       ) : null
     ) : null;
@@ -1086,6 +1069,7 @@ export default function Opt({
       boardName={boardName}
       contentId={content.slug}
       price={content.purchase_post_price}
+      onMenuItemChange={setPurchaseMenuItem}
     />
   ) : null;
 
@@ -1110,6 +1094,47 @@ export default function Opt({
         {postPurchaseButton}
       </>
     ) : null;
+
+  const canManagePost =
+    (content.published_status === 'published' || content.published_status === 'unknown') &&
+    !isPage &&
+    !content.is_locked;
+
+  const postMenuItems: ReportMenuItem[] = [
+    ...(canManagePost && canEdit
+      ? [
+          {
+            label: '수정',
+            icon: <EditNoteRoundedIcon fontSize="small" />,
+            onClick: () => router.push(editHref),
+          },
+        ]
+      : []),
+    ...(subscriptionMenuItem ? [subscriptionMenuItem] : []),
+    ...(purchaseMenuItem ? [purchaseMenuItem] : []),
+    ...(canShowPostMoveButton
+      ? [
+          {
+            label: '글 이동',
+            icon: <CompareArrowsRoundedIcon fontSize="small" />,
+            onClick: () => void openPostMoveDialog(),
+          },
+        ]
+      : []),
+    ...(canManagePost && canDelete
+      ? [
+          {
+            label: '삭제',
+            icon: <DeleteOutlineRoundedIcon fontSize="small" />,
+            onClick: () => {
+              setDeleteErrorMessage('');
+              setDeleteReason('');
+              setDeleteDialogOpen(true);
+            },
+          },
+        ]
+      : []),
+  ];
 
   return (
     <Container pageBack={listHref} pageTitle="글 보기" pageFin>
@@ -1825,18 +1850,16 @@ export default function Opt({
                 <div className={styles['button-purchase']}>
                   {paidContentActionButtons}
                   {!isPage ? (
-                    <ReportButton targetType="post" siteName={siteName} boardName={boardName} contentId={contentId} />
+                    <ReportButton
+                      targetType="post"
+                      siteName={siteName}
+                      boardName={boardName}
+                      contentId={contentId}
+                      menuItems={postMenuItems}
+                    />
                   ) : null}
                 </div>
               </div>
-              {canShowPostMoveButton ? (
-                <div className={styles.buttons}>
-                  <button type="button" className={styles.button} onClick={() => void openPostMoveDialog()}>
-                    <CompareArrowsRoundedIcon />
-                    <strong>글 이동</strong>
-                  </button>
-                </div>
-              ) : null}
             </div>
             {isBlogBoard && promotion.ads.length > 0 ? (
               <div className={`paper ${styles['blog-ads']}`}>

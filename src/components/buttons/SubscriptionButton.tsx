@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import CreditCardOffOutlinedIcon from '@mui/icons-material/CreditCardOffOutlined';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
@@ -23,10 +23,11 @@ import { requestGuardianIdentityVerification } from '@/lib/identity/requestGuard
 import { openPaymentResult, withPaymentReturnPath } from '@/lib/payments/paymentResult';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
-import MinorPaymentControl, { type MinorPaymentControlResult } from '../MinorPaymentControl';
+import { type MinorPaymentControlResult, useMinorPaymentControl } from '../MinorPaymentControl';
 import PaymentEmailDialog from '../modals/PaymentEmailDialog';
 import PaymentTerms from '../modals/PaymentTerms';
 import IdentityVerificationButton from './IdentityVerificationButton';
+import type { ReportMenuItem } from './ReportButton';
 import { useSiteInitialData } from '@/app/(site)/[siteName]/SiteInitialDataContext';
 import styles from '@/app/board.module.sass';
 
@@ -53,6 +54,7 @@ type Props = {
   isEnabledByServer?: boolean;
   initialStatus?: SubscriptionStatusResponse | null;
   onStatusChange?: (subscriptionStatus: SubscriptionStatus) => void;
+  onMenuItemChange?: (menuItem: ReportMenuItem | null) => void;
 };
 
 export type SubscriptionStatusResponse = {
@@ -237,6 +239,7 @@ export default function SubscriptionButton({
   isEnabledByServer = false,
   initialStatus,
   onStatusChange,
+  onMenuItemChange,
 }: Props) {
   const siteInitialData = useSiteInitialData();
   const identityStatus = siteInitialData?.identityStatus as IdentityStatusResponse | null;
@@ -275,6 +278,52 @@ export default function SubscriptionButton({
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('lg'));
+  const minorPaymentControl = useMinorPaymentControl({
+    onResolved: handleMinorPaymentControl,
+    onError: setErrorMessage,
+  });
+  const isSubscribeAction =
+    subscriptionStatus === 'none' || subscriptionStatus === 'canceled' || subscriptionStatus === 'expired';
+  const isCancelAction = subscriptionStatus === 'active' || subscriptionStatus === 'past_due';
+  const isTriggerVisible = (isEnabledByServer || isEnabled) && purchaseAvailable && !isUnder14Age;
+  const menuItemLabel = isSubscribeAction
+    ? getSubscribeButtonText({ subscriptionStatus })
+    : isCancelAction
+      ? isRefundableCancellation
+        ? '연재 구독 환불'
+        : '연재 구독 취소'
+      : '연재 구독 유지하기';
+  const isMenuItemDisabled = isProcessing || (!isCancelAction && minorPaymentControl.isChecking);
+  const menuItemActionReference = useRef(() => {});
+
+  useEffect(() => {
+    menuItemActionReference.current = isCancelAction ? handleOpenCancelDialog : minorPaymentControl.check;
+  });
+
+  useEffect(() => {
+    if (!onMenuItemChange) {
+      return;
+    }
+
+    onMenuItemChange(
+      isTriggerVisible
+        ? {
+            label: menuItemLabel,
+            icon: isSubscribeAction ? (
+              <LoyaltyOutlinedIcon fontSize="small" />
+            ) : (
+              <CreditCardOffOutlinedIcon fontSize="small" />
+            ),
+            disabled: isMenuItemDisabled,
+            onClick: () => menuItemActionReference.current(),
+          }
+        : null,
+    );
+  }, [onMenuItemChange, isTriggerVisible, menuItemLabel, isSubscribeAction, isMenuItemDisabled]);
+
+  useEffect(() => {
+    return () => onMenuItemChange?.(null);
+  }, [onMenuItemChange]);
 
   useEffect(() => {
     setPaymentEmail(String(initialStatus?.paymentEmail ?? ''));
@@ -627,51 +676,47 @@ export default function SubscriptionButton({
         onSaved={handlePaymentEmailSaved}
       />
 
-      {subscriptionStatus === 'none' || subscriptionStatus === 'canceled' || subscriptionStatus === 'expired' ? (
-        <MinorPaymentControl onResolved={handleMinorPaymentControl} onError={setErrorMessage}>
-          {({ check, isChecking }) => (
+      {onMenuItemChange ? null : (
+        <>
+          {isSubscribeAction ? (
             <button
               type="button"
               className={selectedBoard ? 'button small action' : styles.button}
-              onClick={check}
-              disabled={isProcessing || isChecking}
+              onClick={minorPaymentControl.check}
+              disabled={isProcessing || minorPaymentControl.isChecking}
             >
-              {isProcessing || isChecking ? <LoadingIndicator size={20} /> : null}
+              {isProcessing || minorPaymentControl.isChecking ? <LoadingIndicator size={20} /> : null}
               {selectedBoard ? null : <LoyaltyOutlinedIcon />}
               <strong>{getSubscribeButtonText({ subscriptionStatus })}</strong>
             </button>
-          )}
-        </MinorPaymentControl>
-      ) : null}
+          ) : null}
 
-      {subscriptionStatus === 'active' || subscriptionStatus === 'past_due' ? (
-        <button
-          type="button"
-          className={selectedBoard ? 'button small action' : styles.button}
-          onClick={handleOpenCancelDialog}
-          disabled={isProcessing}
-        >
-          {selectedBoard ? null : <CreditCardOffOutlinedIcon />}
-          <strong>{isRefundableCancellation ? '연재 구독 환불' : '연재 구독 취소'}</strong>
-        </button>
-      ) : null}
-
-      {subscriptionStatus === 'scheduled_cancel' ? (
-        <MinorPaymentControl onResolved={handleMinorPaymentControl} onError={setErrorMessage}>
-          {({ check, isChecking }) => (
+          {isCancelAction ? (
             <button
               type="button"
               className={selectedBoard ? 'button small action' : styles.button}
-              onClick={check}
-              disabled={isProcessing || isChecking}
+              onClick={handleOpenCancelDialog}
+              disabled={isProcessing}
             >
-              {isProcessing || isChecking ? <LoadingIndicator size={20} /> : null}
+              {selectedBoard ? null : <CreditCardOffOutlinedIcon />}
+              <strong>{isRefundableCancellation ? '연재 구독 환불' : '연재 구독 취소'}</strong>
+            </button>
+          ) : null}
+
+          {subscriptionStatus === 'scheduled_cancel' ? (
+            <button
+              type="button"
+              className={selectedBoard ? 'button small action' : styles.button}
+              onClick={minorPaymentControl.check}
+              disabled={isProcessing || minorPaymentControl.isChecking}
+            >
+              {isProcessing || minorPaymentControl.isChecking ? <LoadingIndicator size={20} /> : null}
               {selectedBoard ? null : <CreditCardOffOutlinedIcon />}
               <strong>연재 구독 유지하기</strong>
             </button>
-          )}
-        </MinorPaymentControl>
-      ) : null}
+          ) : null}
+        </>
+      )}
 
       {errorMessage ? (
         <FormErrorDialog

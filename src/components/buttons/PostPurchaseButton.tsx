@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import SellOutlinedIcon from '@mui/icons-material/SellOutlined';
 import {
@@ -20,10 +20,11 @@ import { requestGuardianIdentityVerification } from '@/lib/identity/requestGuard
 import { withPaymentReturnPath } from '@/lib/payments/paymentResult';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
-import MinorPaymentControl, { type MinorPaymentControlResult } from '../MinorPaymentControl';
+import { type MinorPaymentControlResult, useMinorPaymentControl } from '../MinorPaymentControl';
 import PaymentEmailDialog from '../modals/PaymentEmailDialog';
 import PaymentTerms from '../modals/PaymentTerms';
 import IdentityVerificationButton from './IdentityVerificationButton';
+import type { ReportMenuItem } from './ReportButton';
 import { useSiteInitialData } from '@/app/(site)/[siteName]/SiteInitialDataContext';
 import styles from '@/app/board.module.sass';
 
@@ -62,6 +63,7 @@ type Props = {
   failUrl?: string;
   successUrl?: string;
   onProcessingChange?: (isProcessing: boolean) => void;
+  onMenuItemChange?: (menuItem: ReportMenuItem | null) => void;
 };
 
 type IdentityStatusResponse = {
@@ -150,6 +152,7 @@ export default function PostPurchaseButton(props: Props) {
     popup,
     disabled = false,
     onProcessingChange,
+    onMenuItemChange,
   } = props;
 
   const [errorMessage, setErrorMessage] = useState('');
@@ -172,6 +175,40 @@ export default function PostPurchaseButton(props: Props) {
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('lg'));
+  const minorPaymentControl = useMinorPaymentControl({
+    onResolved: handleMinorPaymentControl,
+    onError: setErrorMessage,
+  });
+  const purchaseButtonLabel = minorControlMode === 'guardian_auth_required' ? '부모님 인증하고 소장' : '포스팅 소장';
+  const triggerButtonLabel = buttonText ?? purchaseButtonLabel;
+  const isTriggerVisible = purchaseAvailable && !isUnder14Age;
+  const isTriggerDisabled = disabled || isProcessing || minorPaymentControl.isChecking;
+  const menuItemActionReference = useRef(() => {});
+
+  useEffect(() => {
+    menuItemActionReference.current = minorPaymentControl.check;
+  });
+
+  useEffect(() => {
+    if (!onMenuItemChange) {
+      return;
+    }
+
+    onMenuItemChange(
+      isTriggerVisible
+        ? {
+            label: triggerButtonLabel,
+            icon: <SellOutlinedIcon fontSize="small" />,
+            disabled: isTriggerDisabled,
+            onClick: () => menuItemActionReference.current(),
+          }
+        : null,
+    );
+  }, [onMenuItemChange, isTriggerVisible, triggerButtonLabel, isTriggerDisabled]);
+
+  useEffect(() => {
+    return () => onMenuItemChange?.(null);
+  }, [onMenuItemChange]);
 
   function updateProcessing(nextIsProcessing: boolean) {
     setIsProcessing(nextIsProcessing);
@@ -340,8 +377,6 @@ export default function PostPurchaseButton(props: Props) {
     return null;
   }
 
-  const purchaseButtonLabel = minorControlMode === 'guardian_auth_required' ? '부모님 인증하고 소장' : '포스팅 소장';
-  const triggerButtonLabel = buttonText ?? purchaseButtonLabel;
   const triggerButtonClassName = buttonClassName ?? styles.button;
   const purchaseQuestion = `포스팅을 ${price.toLocaleString('ko-KR')} 원에 소장하시겠어요?`;
 
@@ -354,38 +389,33 @@ export default function PostPurchaseButton(props: Props) {
         requirePhone={needsPaymentPhone}
         onSaved={() => void handlePurchase()}
       />
-      <MinorPaymentControl onResolved={handleMinorPaymentControl} onError={setErrorMessage}>
-        {({ check, isChecking }) =>
-          popup ? (
-            <>
-              {renderPurchaseConsent()}
-              <Stack gap={1.5}>
-                <button
-                  type="button"
-                  className="button medium submit"
-                  onClick={check}
-                  disabled={disabled || isProcessing || isChecking}
-                >
-                  {isProcessing || isChecking ? <LoadingIndicator size={20} /> : null}
-                  {popup || hideButtonIcon ? null : <SellOutlinedIcon />}
-                  <strong>{purchaseButtonLabel}</strong>
-                </button>
-              </Stack>
-            </>
-          ) : (
+      {popup ? (
+        <>
+          {renderPurchaseConsent()}
+          <Stack gap={1.5}>
             <button
               type="button"
-              className={triggerButtonClassName}
-              onClick={check}
-              disabled={disabled || isProcessing || isChecking}
+              className="button medium submit"
+              onClick={minorPaymentControl.check}
+              disabled={isTriggerDisabled}
             >
-              {isProcessing || isChecking ? <LoadingIndicator size={20} /> : null}
-              {hideButtonIcon ? null : <SellOutlinedIcon />}
-              <strong>{triggerButtonLabel}</strong>
+              {isProcessing || minorPaymentControl.isChecking ? <LoadingIndicator size={20} /> : null}
+              <strong>{purchaseButtonLabel}</strong>
             </button>
-          )
-        }
-      </MinorPaymentControl>
+          </Stack>
+        </>
+      ) : onMenuItemChange ? null : (
+        <button
+          type="button"
+          className={triggerButtonClassName}
+          onClick={minorPaymentControl.check}
+          disabled={isTriggerDisabled}
+        >
+          {isProcessing || minorPaymentControl.isChecking ? <LoadingIndicator size={20} /> : null}
+          {hideButtonIcon ? null : <SellOutlinedIcon />}
+          <strong>{triggerButtonLabel}</strong>
+        </button>
+      )}
 
       {isMobile ? (
         <Drawer

@@ -15,13 +15,16 @@ export type MinorPaymentControlResult = {
   isBlocked: boolean;
 };
 
-type Props = {
-  children: (control: { check: () => void; isChecking: boolean }) => ReactNode;
+type MinorPaymentControlOptions = {
   onResolved: (result: MinorPaymentControlResult) => void | Promise<void>;
   onError: (message: string) => void;
 };
 
-export default function MinorPaymentControl({ children, onResolved, onError }: Props) {
+type Props = MinorPaymentControlOptions & {
+  children: (control: { check: () => void; isChecking: boolean }) => ReactNode;
+};
+
+export function useMinorPaymentControl({ onResolved, onError }: MinorPaymentControlOptions) {
   const [isChecking, setIsChecking] = useState(false);
 
   async function check() {
@@ -51,5 +54,9 @@ export default function MinorPaymentControl({ children, onResolved, onError }: P
     }
   }
 
-  return children({ check: () => void check(), isChecking });
+  return { check: () => void check(), isChecking };
+}
+
+export default function MinorPaymentControl({ children, onResolved, onError }: Props) {
+  return children(useMinorPaymentControl({ onResolved, onError }));
 }
