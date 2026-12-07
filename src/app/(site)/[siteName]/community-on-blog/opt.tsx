@@ -22,7 +22,7 @@ import {
 } from '@mui/material';
 import { formatDateTimeDetail, normalizeText } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
-import ReportButton from '@/components/buttons/ReportButton';
+import ReportButton from '@/components/buttons/MoreMenu';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import OptimizedImage, { getCollageSizes } from '@/components/OptimizedImage';

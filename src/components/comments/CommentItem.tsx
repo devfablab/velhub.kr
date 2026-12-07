@@ -32,7 +32,7 @@ import CommentForm, { type CommentImageChange } from '@/components/comments/Comm
 import CommentText from '@/components/comments/CommentText';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import OptimizedImage from '@/components/OptimizedImage';
-import ReportButton, { type ReportMenuItem } from '../buttons/ReportButton';
+import ReportButton, { type ReportMenuItem } from '../buttons/MoreMenu';
 import CommunityMemberMenu from '../service/community/CommunityMemberMenu';
 import styles from '@/app/comments.module.sass';
 

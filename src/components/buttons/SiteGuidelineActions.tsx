@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { SiteGuidelineDialogData } from '@/lib/site/siteGuidelines.server';
-import ReportButton from '@/components/buttons/ReportButton';
+import ReportButton from '@/components/buttons/MoreMenu';
 import SiteGuidelineDialog from '@/components/modals/SiteGuidelineDialog';
 import styles from '@/app/board.module.sass';
 

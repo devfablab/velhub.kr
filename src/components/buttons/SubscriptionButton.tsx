@@ -27,7 +27,7 @@ import { type MinorPaymentControlResult, useMinorPaymentControl } from '../Minor
 import PaymentEmailDialog from '../modals/PaymentEmailDialog';
 import PaymentTerms from '../modals/PaymentTerms';
 import IdentityVerificationButton from './IdentityVerificationButton';
-import type { ReportMenuItem } from './ReportButton';
+import type { ReportMenuItem } from './MoreMenu';
 import { useSiteInitialData } from '@/app/(site)/[siteName]/SiteInitialDataContext';
 import styles from '@/app/board.module.sass';
 

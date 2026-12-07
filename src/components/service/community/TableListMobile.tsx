@@ -23,7 +23,7 @@ import { normalizeText } from '@/lib/utils';
 import Anchor from '../../Anchor';
 import DonationButton from '../../buttons/DonationButton';
 import type { DonationStatusResponse } from '../../buttons/DonationButton';
-import ReportButton from '../../buttons/ReportButton';
+import ReportButton from '../../buttons/MoreMenu';
 import SubscriptionButton from '../../buttons/SubscriptionButton';
 import type { SubscriptionStatusResponse } from '../../buttons/SubscriptionButton';
 import { useSiteInitialData } from '@/app/(site)/[siteName]/SiteInitialDataContext';

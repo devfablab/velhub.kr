@@ -43,7 +43,7 @@ export type ReportMenuItem = {
   onClick: () => void;
 };
 
-type ReportButtonProps = {
+type MoreMenuProps = {
   targetType: ReportTargetType;
   reportItemsTargetType?: ReportTargetType;
   siteName: string;
@@ -72,7 +72,7 @@ function getStringParamValue(value: string | number | null | undefined) {
   return '';
 }
 
-export default function ReportButton({
+export default function MoreMenu({
   targetType,
   reportItemsTargetType,
   siteName,
@@ -82,7 +82,7 @@ export default function ReportButton({
   triggerLabel,
   menuLabel,
   menuItems = [],
-}: ReportButtonProps) {
+}: MoreMenuProps) {
   const [menuAnchorElement, setMenuAnchorElement] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState<GuidelineReportCategory | false>(false);

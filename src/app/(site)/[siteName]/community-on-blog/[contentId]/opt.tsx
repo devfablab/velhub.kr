@@ -24,7 +24,7 @@ import {
 import type { SiteGuidelineDialogData } from '@/lib/site/siteGuidelines.server';
 import { formatDateTimeDetail, normalizeText } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
-import ReportButton from '@/components/buttons/ReportButton';
+import ReportButton from '@/components/buttons/MoreMenu';
 import CommentList, { type CommentsResponse } from '@/components/comments/CommentList';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import OptimizedImage, { getCollageSizes } from '@/components/OptimizedImage';

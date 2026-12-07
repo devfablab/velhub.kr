@@ -23,7 +23,7 @@ import Anchor from '@/components/Anchor';
 import DonationButton from '@/components/buttons/DonationButton';
 import type { DonationStatusResponse } from '@/components/buttons/DonationButton';
 import FabNew from '@/components/buttons/FabNew';
-import ReportButton from '@/components/buttons/ReportButton';
+import ReportButton from '@/components/buttons/MoreMenu';
 import SubscriptionButton from '@/components/buttons/SubscriptionButton';
 import type { SubscriptionStatusResponse } from '@/components/buttons/SubscriptionButton';
 import OptimizedImage from '@/components/OptimizedImage';
