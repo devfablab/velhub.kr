@@ -74,6 +74,8 @@ type RenderItem =
       embed: EmbedData;
     };
 
+const TABLE_STRUCTURE_TAGS = new Set(['table', 'thead', 'tbody', 'tfoot', 'tr', 'colgroup']);
+
 const ALLOWED_TAGS = new Set([
   'p',
   'br',
@@ -458,13 +460,18 @@ function renderNode(node: ChildNode, key: string, onTimestampClick?: TimestampHa
     });
   }
 
+  const childNodes = Array.from(element.childNodes);
+  const renderChildNodes = TABLE_STRUCTURE_TAGS.has(tagName)
+    ? childNodes.filter((childNode) => childNode.nodeType !== Node.TEXT_NODE || childNode.textContent?.trim())
+    : childNodes;
+
   return createElement(
     tagName,
     {
       key,
       ...getElementProps(element),
     },
-    Array.from(element.childNodes).map((childNode, childIndex) =>
+    renderChildNodes.map((childNode, childIndex) =>
       renderNode(childNode, `${key}-${childIndex}`, childTimestampHandler, isChildLinkable),
     ),
   );
