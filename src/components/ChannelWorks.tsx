@@ -54,10 +54,7 @@ function isChannelWorksPassed() {
 
 function saveChannelWorksPass() {
   try {
-    window.sessionStorage.setItem(
-      CHANNEL_WORKS_PASS_STORAGE_KEY,
-      String(Date.now() + CHANNEL_WORKS_PASS_LIFETIME_MS),
-    );
+    window.sessionStorage.setItem(CHANNEL_WORKS_PASS_STORAGE_KEY, String(Date.now() + CHANNEL_WORKS_PASS_LIFETIME_MS));
   } catch {
     return;
   }
