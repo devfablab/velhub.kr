@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { redis } from '@/lib/clients/redis';
 
-export const CAPTCHA_PURPOSES = ['sign-up', 'site-new', 'blog-post'] as const;
+export const CAPTCHA_PURPOSES = ['sign-up', 'site-new', 'blog-post', 'channel-talk'] as const;
 
 export type CaptchaPurpose = (typeof CAPTCHA_PURPOSES)[number];
 
@@ -11,6 +11,7 @@ const PASS_LIFETIME_MS: Record<CaptchaPurpose, number> = {
   'sign-up': 30 * 60 * 1000,
   'site-new': 30 * 60 * 1000,
   'blog-post': 12 * 60 * 60 * 1000,
+  'channel-talk': 30 * 60 * 1000,
 };
 
 export const CAPTCHA_REQUIRED_MESSAGE = '보안 확인 시간이 지났습니다. 보안 확인을 다시 완료해 주세요.';
@@ -33,7 +34,7 @@ type SiteVerifyResult = {
 };
 
 export function isLoginCaptchaPurpose(purpose: CaptchaPurpose) {
-  return purpose !== 'sign-up';
+  return purpose !== 'sign-up' && purpose !== 'channel-talk';
 }
 
 export function isCaptchaPurpose(value: unknown): value is CaptchaPurpose {

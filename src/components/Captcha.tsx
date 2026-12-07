@@ -53,7 +53,7 @@ type RequestProvider = Provider | 'development';
 type CaptchaResponse = { passToken?: string; fallback?: boolean; error?: string } | null;
 
 type Props = {
-  purpose: 'sign-up' | 'site-new' | 'blog-post';
+  purpose: 'sign-up' | 'site-new' | 'blog-post' | 'channel-talk';
   theme?: CaptchaTheme;
   resetKey?: number;
   onPass: (passToken: string) => void;
