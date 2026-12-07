@@ -24,7 +24,7 @@ import {
 import type { SiteGuidelineDialogData } from '@/lib/site/siteGuidelines.server';
 import { formatDateTimeDetail, normalizeText } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
-import ReportButton from '@/components/buttons/MoreMenu';
+import MoreMenu from '@/components/buttons/MoreMenu';
 import CommentList, { type CommentsResponse } from '@/components/comments/CommentList';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import OptimizedImage, { getCollageSizes } from '@/components/OptimizedImage';
@@ -279,7 +279,7 @@ export default function Opt({
                   ) : null}
                 </div>
                 <div className={styles['button-purchase']}>
-                  <ReportButton targetType="blog_community_post" siteName={siteName} contentId={contentId} />
+                  <MoreMenu targetType="blog_community_post" siteName={siteName} contentId={contentId} />
                 </div>
               </div>
             </div>

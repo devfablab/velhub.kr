@@ -39,7 +39,7 @@ import type { LinkPreviewData } from '@/lib/service/getLinkPreview';
 import type { SiteGuidelineDialogData } from '@/lib/site/siteGuidelines.server';
 import { formatDateSimple, formatDateTimeDetail, formatDateTimeFull, maskEmail, normalizeText } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
-import ReportButton, { type ReportMenuItem } from '@/components/buttons/MoreMenu';
+import MoreMenu, { type ReportMenuItem } from '@/components/buttons/MoreMenu';
 import PostPurchaseButton from '@/components/buttons/PostPurchaseButton';
 import SubscriptionButton from '@/components/buttons/SubscriptionButton';
 import type { SubscriptionStatusResponse } from '@/components/buttons/SubscriptionButton';
@@ -1518,7 +1518,7 @@ export default function Opt({
                 </div>
                 <div className={styles['button-purchase']}>
                   {paidContentActionButtons}
-                  <ReportButton
+                  <MoreMenu
                     targetType="post"
                     siteName={siteName}
                     boardName={boardName}

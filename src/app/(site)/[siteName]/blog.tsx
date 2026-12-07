@@ -12,7 +12,7 @@ import Slider from 'react-slick';
 import type { PostListItem } from '@/lib/board/getPostList';
 import { formatTimeAgo } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
-import ReportButton from '@/components/buttons/MoreMenu';
+import MoreMenu from '@/components/buttons/MoreMenu';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import OptimizedImage from '@/components/OptimizedImage';
 import BlogAdReportButton from '@/components/service/blog/BlogAdReportButton';
@@ -436,7 +436,7 @@ function BlogCommunityCarousel({
               </div>
             </Anchor>
             <div className={styles['blog-home-community-report']}>
-              <ReportButton targetType="blog_community_post" siteName={siteName} contentId={post.slug} />
+              <MoreMenu targetType="blog_community_post" siteName={siteName} contentId={post.slug} />
             </div>
           </div>
         ))}

@@ -32,7 +32,7 @@ import CommentForm, { type CommentImageChange } from '@/components/comments/Comm
 import CommentText from '@/components/comments/CommentText';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import OptimizedImage from '@/components/OptimizedImage';
-import ReportButton, { type ReportMenuItem } from '../buttons/MoreMenu';
+import MoreMenu, { type ReportMenuItem } from '../buttons/MoreMenu';
 import CommunityMemberMenu from '../service/community/CommunityMemberMenu';
 import styles from '@/app/comments.module.sass';
 
@@ -446,7 +446,7 @@ export default function CommentItem({
               {comment.is_locked ? <span className={styles['comment-status']}>복구 불가</span> : null}
             </>
           ) : null}
-          <ReportButton
+          <MoreMenu
             targetType={reportTargetType}
             siteName={siteName}
             boardName={boardName}

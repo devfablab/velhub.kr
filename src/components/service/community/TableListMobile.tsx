@@ -23,7 +23,7 @@ import { normalizeText } from '@/lib/utils';
 import Anchor from '../../Anchor';
 import DonationButton from '../../buttons/DonationButton';
 import type { DonationStatusResponse } from '../../buttons/DonationButton';
-import ReportButton from '../../buttons/MoreMenu';
+import MoreMenu from '../../buttons/MoreMenu';
 import SubscriptionButton from '../../buttons/SubscriptionButton';
 import type { SubscriptionStatusResponse } from '../../buttons/SubscriptionButton';
 import { useSiteInitialData } from '@/app/(site)/[siteName]/SiteInitialDataContext';
@@ -245,7 +245,7 @@ export default function TableListMobile({
         </div>
         {shouldRenderWriteLink ? (
           <div className={styles['board-post']}>
-            <ReportButton targetType="board" siteName={siteName} boardName={boardName} />
+            <MoreMenu targetType="board" siteName={siteName} boardName={boardName} />
             <Tooltip title="글쓰기">
               <Anchor href={resolvedWriteHref}>
                 <EditRoundedIcon />

@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import Anchor from '@/components/Anchor';
-import ReportButton from '@/components/buttons/MoreMenu';
+import MoreMenu from '@/components/buttons/MoreMenu';
 import { useSiteHeader } from '@/app/(site)/[siteName]/SiteHeaderContext';
 import { useSiteInitialData } from '@/app/(site)/[siteName]/SiteInitialDataContext';
 import styles from '@/app/header.module.sass';
@@ -200,7 +200,7 @@ export default function NavMenu({ siteName, isBlog }: Props) {
             </li>
           ) : null}
           <li>
-            <ReportButton targetType="site" siteName={siteName} />
+            <MoreMenu targetType="site" siteName={siteName} />
           </li>
         </ol>
       </nav>

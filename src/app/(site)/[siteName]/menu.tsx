@@ -40,7 +40,7 @@ import { getSupabaseBrowser } from '@/lib/clients/supabase';
 import { maskEmail, normalizeText } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
 import { useAuthState } from '@/components/auth/AuthStateProvider';
-import ReportButton from '@/components/buttons/MoreMenu';
+import MoreMenu from '@/components/buttons/MoreMenu';
 import NotificationButton from '@/components/buttons/NotificationButton';
 import AppIconAvatar from '@/components/customUI/AppIconAvatar';
 import BlogSearch from '@/components/header-groups/site/BlogSearch';
@@ -456,7 +456,7 @@ export default function Container({ pageTitle, pageBack, pageFin, children }: Co
                     </Tooltip>
                   ) : (
                     <>
-                      <ReportButton targetType="site" siteName={siteName} />
+                      <MoreMenu targetType="site" siteName={siteName} />
                       <Tooltip title="검색">
                         <IconButton
                           onClick={handleOpenSearchDrawer}

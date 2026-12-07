@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { SiteGuidelineDialogData } from '@/lib/site/siteGuidelines.server';
-import ReportButton from '@/components/buttons/MoreMenu';
+import MoreMenu from '@/components/buttons/MoreMenu';
 import SiteGuidelineDialog from '@/components/modals/SiteGuidelineDialog';
 import styles from '@/app/board.module.sass';
 
@@ -25,7 +25,7 @@ export default function SiteGuidelineActions({ siteName, data }: Props) {
       <button type="button" className="link-normal" onClick={() => setOpen(true)}>
         {title}
       </button>
-      <ReportButton
+      <MoreMenu
         targetType="site"
         reportItemsTargetType="blog_community_post"
         siteName={siteName}
