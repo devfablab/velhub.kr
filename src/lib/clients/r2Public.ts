@@ -25,6 +25,7 @@ const R2_BUCKET_NAMES: Record<string, string> = {
   series: 'series',
   'site-logo': 'site-logos',
   'site-og': 'site-ogs',
+  'site-emoticons': 'site-emoticons',
   profile_logo: 'site-logos',
   profile_picture: 'avatars',
 };
@@ -49,6 +50,7 @@ const R2_PUBLIC_BUCKETS = new Set([
   'series',
   'site-logos',
   'site-ogs',
+  'site-emoticons',
 ]);
 
 export function isR2PublicBucket(bucket: string) {

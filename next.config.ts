@@ -21,6 +21,7 @@ const r2ImageHostnames = [
   'site-logos.dist.velhub.xyz',
   'site-ogs.dist.velhub.xyz',
   'notices.dist.velhub.xyz',
+  'site-emoticons.dist.velhub.xyz',
 ];
 
 const nextConfig: NextConfig = {

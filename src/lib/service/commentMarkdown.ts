@@ -1,5 +1,8 @@
+import { splitEmoticonText } from '@/lib/service/emoticon';
+
 export type CommentInlineNode =
   | { type: 'text'; value: string }
+  | { type: 'emoticon'; key: string; value: string }
   | { type: 'code'; value: string }
   | { type: 'link'; href: string }
   | { type: 'strong' | 'em' | 'del'; children: CommentInlineNode[] };
@@ -95,7 +98,13 @@ function parseEmphasis(text: string, tokens: CommentInlineNode[]): CommentInline
   ];
 }
 
-export function parseCommentMarkdown(value: string): CommentInlineNode[] {
+function protectEmoticons(text: string, emoticonKeys: Set<string>, protect: (node: CommentInlineNode) => string) {
+  return splitEmoticonText(text, emoticonKeys)
+    .map((part) => (part.type === 'emoticon' ? protect(part) : part.value))
+    .join('');
+}
+
+export function parseCommentMarkdown(value: string, emoticonKeys?: Set<string>): CommentInlineNode[] {
   const tokens: CommentInlineNode[] = [];
 
   function protect(node: CommentInlineNode) {
@@ -118,5 +127,7 @@ export function parseCommentMarkdown(value: string): CommentInlineNode[] {
     return `${protect({ type: 'link', href })}${match.slice(href.length)}`;
   });
 
-  return parseEmphasis(withLinks, tokens);
+  const withEmoticons = emoticonKeys?.size ? protectEmoticons(withLinks, emoticonKeys, protect) : withLinks;
+
+  return parseEmphasis(withEmoticons, tokens);
 }

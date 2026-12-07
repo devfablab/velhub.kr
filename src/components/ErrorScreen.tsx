@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Box } from '@mui/material';
 import Anchor from '@/components/Anchor';
 import styles from '@/app/error.module.sass';
@@ -16,6 +16,8 @@ export default function ErrorScreen({
   errorCode: number;
   message?: string;
 }) {
+  const [occurredAt] = useState(() => new Date().toISOString());
+  const occurredAtLabel = `${occurredAt.slice(0, 10)} ${occurredAt.slice(11, 19)} UTC`;
   useEffect(() => {
     document.documentElement.setAttribute('data-error', 'true');
     return () => document.documentElement.removeAttribute('data-error');
@@ -30,7 +32,9 @@ export default function ErrorScreen({
                 <div className={styles.header}>
                   <div className={styles.headline}>
                     <h1>오류 HTTP 404</h1>
-                    <time>2026-12-03 12:34:34 UTC</time>
+                    <time dateTime={occurredAt} suppressHydrationWarning>
+                      {occurredAtLabel}
+                    </time>
                   </div>
                   <p>페이지가 없는 사유로 인한 이용 불가</p>
                 </div>
@@ -48,7 +52,9 @@ export default function ErrorScreen({
                 <div className={styles.header}>
                   <div className={styles.headline}>
                     <h1>오류 HTTP 403</h1>
-                    <time>2026-12-03 12:34:34 UTC</time>
+                    <time dateTime={occurredAt} suppressHydrationWarning>
+                      {occurredAtLabel}
+                    </time>
                   </div>
                   <p>권한이 없는 사유로 인한 이용 불가</p>
                 </div>

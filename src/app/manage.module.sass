@@ -350,6 +350,32 @@
     height: ds.rem(20)
     color: ds.$hex-accent
 
+.emoticon-list
+  display: flex
+  flex-direction: column
+  margin: ds.rem(12) 0
+
+  li
+    display: flex
+    align-items: center
+    gap: ds.rem(12)
+    padding: ds.rem(12) 0
+    border-top: 1px solid rgba(ds.$rgb-tertiary, .2)
+
+    &:first-of-type
+      border-top: 0
+
+    > span
+      flex: 1
+      min-width: 0
+      overflow-wrap: anywhere
+      @include ds.fw(pre, 600)
+
+.emoticon-image
+  width: ds.rem(72)
+  height: ds.rem(72)
+  flex-shrink: 0
+
 .badges
   li
     display: flex

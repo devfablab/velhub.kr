@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
+import { getEmoticonUserIds } from '@/lib/service/emoticon.server';
 import {
   callCommunityChatWorker,
   COMMUNITY_CHAT_MAX_LENGTH,
@@ -84,9 +85,16 @@ export async function GET(request: Request, context: RouteContext) {
       messages = [...messages, ...archivedMessages];
     }
 
+    const emoticonUserIds = await getEmoticonUserIds({
+      supabaseAdmin: getSupabaseAdmin(),
+      siteId: chat.siteId,
+      userIds: messages.map((message) => message.stigmaId ?? ''),
+    });
+
     return NextResponse.json({
       messages: messages.sort((first, second) => toTime(first.createdAt) - toTime(second.createdAt)),
       hasMore: messages.length >= COMMUNITY_CHAT_PAGE_SIZE,
+      emoticonUserIds: [...emoticonUserIds],
     });
   } catch (error) {
     return NextResponse.json(

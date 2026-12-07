@@ -95,6 +95,7 @@ export default function NavManage({ siteName, siteType, blogType, siteRole, glob
     ...(showAllManageMenus
       ? [{ label: '단어차단 필터링', href: `/${siteName}/manage/denywords`, startsWith: true }]
       : []),
+    ...(showAllManageMenus ? [{ label: '이모티콘', href: `/${siteName}/manage/emoticons`, startsWith: true }] : []),
     ...(isBlogOwner ? [{ label: '광고', href: `/${siteName}/manage/ads`, startsWith: true }] : []),
     ...(showAllManageMenus && siteType === 'blog' && blogType !== 'team'
       ? [{ label: '커뮤니티', href: `/${siteName}/manage/community-on-blog/posts`, startsWith: true }]

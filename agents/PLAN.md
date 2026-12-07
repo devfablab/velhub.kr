@@ -94,3 +94,12 @@
 | manage/contents/posts/c/[boardName]/series/opt.tsx, [boardName]/new, [contentId]/edit, board/new, board/content/edit opt.tsx | 스위치, 저장 전 연재 선택 확인 | 완료 |
 | manage/contents/posts/c/[boardName]/new, [contentId]/edit (page.tsx, opt.tsx) | 연재형 게시판 글쓰기 진입 시 말머리 에러 수정(게시판 종류에 맞는 에러만 표시), 연재 선택 필수 확인 | 완료 |
 | src/lib/service/commentMarkdown.ts(새 파일), src/components/comments/CommentText.tsx(새 파일), CommentItem.tsx, src/app/comments.module.sass | 댓글 굵게, 기울임, 취소선, 인라인 코드와 주소 파비콘 링크(주소 뒤 한글은 분리) | 완료 |
+| supabase/migrations/20261207100000_site_emoticons.sql(새 파일) | site_emoticons 테이블 (linked DB 적용 완료) | 완료 |
+| src/lib/service/emoticon.ts, emoticon.server.ts(새 파일), src/lib/clients/r2Public.ts | 이름 규칙(알파벳, 한글, 숫자, 2자 이상, 대소문자 같은 이름), GIF 72x72 50프레임 검사, 등록 권한, 사용 권한(구독자와 운영진), R2 버킷 site-emoticons | 완료 |
+| src/app/api/manage/emoticons/route.ts, [emoticonId]/route.ts(새 파일) | 이모티콘 목록, 등록, 수정, 삭제 | 완료 |
+| src/app/(site)/[siteName]/manage/emoticons/page.tsx, opt.tsx(새 파일), manage/opt.tsx, NavManage.tsx, src/app/manage.module.sass | 이모티콘 관리 화면과 메뉴 (모바일 메뉴 DrawerManage 포함, 아이콘 AddReactionOutlined) | 완료 |
+| src/components/comments/EmoticonPicker.tsx(새 파일), CommentForm.tsx, CommentList.tsx, CommentItem.tsx, CommentText.tsx, src/lib/service/commentMarkdown.ts, src/app/comments.module.sass | 댓글 입력창 이모티콘 버튼과 창, :이름: 이미지 표시 (작성자가 지금 쓸 수 있는 경우만) | 완료 |
+| src/app/api/boards/[boardName]/[contentId]/comments/route.ts, community-on-blog/[postId]/comments/route.ts | 이모티콘 목록, 작성자 사용 권한, 내 사용 권한 응답 | 완료 |
+| EmoticonPicker.tsx, CommentForm.tsx, CommentList.tsx, CommentItem.tsx | 이모티콘 버튼과 창은 모두에게, 비구독자에게는 "이모티콘은 구독자만 사용 가능합니다" 안내 | 완료 |
+| src/lib/service/emoticon.ts, commentMarkdown.ts | :이름: 나누기 함수를 공통으로 분리 | 완료 |
+| src/app/api/site/[siteName]/chat/route.ts, messages/route.ts, emoticon-users/route.ts(새 파일), communityChat.tsx, src/app/communityChat.module.sass | 커뮤니티 채팅 이모티콘 버튼과 이미지 표시 (작성자 권한은 보여줄 때 확인, 실시간 메시지는 처음 보는 작성자만 따로 확인) | 완료 |

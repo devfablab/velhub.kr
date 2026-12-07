@@ -1,3 +1,4 @@
+import AddReactionOutlinedIcon from '@mui/icons-material/AddReactionOutlined';
 import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
 import BlockOutlinedIcon from '@mui/icons-material/BlockOutlined';
 import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
@@ -147,6 +148,15 @@ export default function DrawerManage({ siteName, siteType, blogType, siteRole, g
           <Anchor href={`/${siteName}/manage/denywords`}>
             <BlockOutlinedIcon fontSize="small" />
             <span>단어차단 필터링</span>
+          </Anchor>
+        </MenuItem>
+      ) : null}
+
+      {showAllManageMenus ? (
+        <MenuItem onClick={onClose}>
+          <Anchor href={`/${siteName}/manage/emoticons`}>
+            <AddReactionOutlinedIcon fontSize="small" />
+            <span>이모티콘</span>
           </Anchor>
         </MenuItem>
       ) : null}

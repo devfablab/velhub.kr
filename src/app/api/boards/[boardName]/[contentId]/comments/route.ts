@@ -12,6 +12,7 @@ import {
   type UploadedCommentImage,
   uploadCommentImage,
 } from '@/lib/service/commentImage.server';
+import { getCommentEmoticonData, getEmoticonUserIds } from '@/lib/service/emoticon.server';
 import { findSharedCoPostByPostId, findSharedCoPostForSite } from '@/lib/service/site/blog/coPosts';
 import {
   assertCommunityCommentWritePolicy,
@@ -118,6 +119,7 @@ type CommentItem = {
   is_liked: boolean;
   dislike_count: number;
   is_disliked: boolean;
+  author_can_use_emoticon: boolean;
   replies: CommentItem[];
 };
 
@@ -657,6 +659,7 @@ async function buildCommentItem({
   likedCommentIdSet,
   commentDislikeCountMap,
   dislikedCommentIdSet,
+  emoticonUserIds,
 }: {
   comment: CommentRow;
   commentMap: Map<string, CommentRow>;
@@ -673,6 +676,7 @@ async function buildCommentItem({
   likedCommentIdSet: Set<string>;
   commentDislikeCountMap: Map<string, number>;
   dislikedCommentIdSet: Set<string>;
+  emoticonUserIds: Set<string>;
 }) {
   let author = authorMap.get(comment.user_id);
 
@@ -758,6 +762,7 @@ async function buildCommentItem({
     is_liked: likedCommentIdSet.has(comment.id),
     dislike_count: commentDislikeCountMap.get(comment.id) ?? 0,
     is_disliked: dislikedCommentIdSet.has(comment.id),
+    author_can_use_emoticon: emoticonUserIds.has(comment.user_id),
     replies: [],
   } satisfies CommentItem;
 }
@@ -979,6 +984,13 @@ export async function GET(request: Request, context: RouteContext) {
       });
     }
 
+    const emoticonData = await getCommentEmoticonData({
+      supabaseAdmin,
+      siteId: target.data.siteId,
+      authorIds: commentRows.map((comment) => comment.user_id),
+      stigmaId: session.stigmaId ?? null,
+    });
+
     const commentItems = await Promise.all(
       commentRows.map((comment) =>
         buildCommentItem({
@@ -997,6 +1009,7 @@ export async function GET(request: Request, context: RouteContext) {
           likedCommentIdSet,
           commentDislikeCountMap,
           dislikedCommentIdSet,
+          emoticonUserIds: emoticonData.emoticonUserIds,
         }),
       ),
     );
@@ -1059,11 +1072,13 @@ export async function GET(request: Request, context: RouteContext) {
       isStaff,
       isCommunity: target.data.siteType === 'community',
       boardLabel: target.data.boardLabel,
+      emoticons: emoticonData.emoticons,
       actions: {
         canWrite,
         canWriteReason,
         canManageComment,
         canUploadImage,
+        canUseEmoticon: canWrite && emoticonData.canUseEmoticon,
       },
     });
   } catch (unknownError) {
@@ -1298,6 +1313,11 @@ export async function POST(request: Request, context: RouteContext) {
       likedCommentIdSet: new Set(),
       commentDislikeCountMap: new Map(),
       dislikedCommentIdSet: new Set(),
+      emoticonUserIds: await getEmoticonUserIds({
+        supabaseAdmin,
+        siteId: target.data.siteId,
+        userIds: [session.stigmaId],
+      }),
     });
 
     return Response.json({

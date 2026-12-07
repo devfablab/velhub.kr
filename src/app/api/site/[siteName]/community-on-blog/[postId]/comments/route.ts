@@ -11,6 +11,7 @@ import {
   type UploadedCommentImage,
   uploadCommentImage,
 } from '@/lib/service/commentImage.server';
+import { getCommentEmoticonData } from '@/lib/service/emoticon.server';
 import { assertBlogCommunityUse, getBlogCommunityContext } from '@/lib/service/site/blog/blogCommunity/access';
 import { registerBlogCommunityFirstComeDraw } from '@/lib/service/site/blog/blogCommunity/draw';
 import { isNumericContentSlug } from '@/lib/utils';
@@ -99,6 +100,12 @@ export async function GET(_request: Request, context: RouteContext) {
       ]),
     );
     const rows = commentsResult.data ?? [];
+    const emoticonData = await getCommentEmoticonData({
+      supabaseAdmin,
+      siteId: feature.siteId,
+      authorIds: userIds,
+      stigmaId: feature.stigmaId,
+    });
     const rowById = new Map(rows.map((comment) => [comment.id, comment]));
     const commentItems = rows.map((comment) => {
       const replyTo = comment.reply_to_id ? rowById.get(comment.reply_to_id) : null;
@@ -146,6 +153,7 @@ export async function GET(_request: Request, context: RouteContext) {
         poll_choice: null,
         like_count: 0,
         is_liked: false,
+        author_can_use_emoticon: emoticonData.emoticonUserIds.has(comment.user_id),
         replies: [],
       };
     });
@@ -182,11 +190,13 @@ export async function GET(_request: Request, context: RouteContext) {
       isStaff: false,
       isCommunity: false,
       boardLabel: '',
+      emoticons: emoticonData.emoticons,
       actions: {
         canWrite: Boolean(feature.stigmaId),
         canWriteReason: feature.stigmaId ? null : 'guest',
         canManageComment: feature.isOwner,
         canUploadImage,
+        canUseEmoticon: emoticonData.canUseEmoticon,
       },
     });
   } catch (error) {

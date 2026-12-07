@@ -26,6 +26,7 @@ import {
   Tooltip,
 } from '@mui/material';
 import type { ReportTargetType } from '@/lib/reports/guidelines';
+import type { SiteEmoticon } from '@/lib/service/emoticon';
 import { formatDateTimeDetail } from '@/lib/utils';
 import CommentForm, { type CommentImageChange } from '@/components/comments/CommentForm';
 import CommentText from '@/components/comments/CommentText';
@@ -104,6 +105,7 @@ export type CommentData = {
   is_liked: boolean;
   dislike_count: number;
   is_disliked: boolean;
+  author_can_use_emoticon?: boolean;
   replies: CommentData[];
 };
 
@@ -125,6 +127,8 @@ type Props = {
   avatarAlt: string;
   myPollChoiceLabel: string;
   canUploadImage?: boolean;
+  emoticons?: SiteEmoticon[];
+  canUseEmoticon?: boolean;
   getVideoCurrentTime?: () => number | null;
   onVideoTimestampClick?: (seconds: number) => void;
   onReplyClick: (comment: CommentData) => void;
@@ -186,6 +190,8 @@ export default function CommentItem({
   avatarAlt,
   myPollChoiceLabel,
   canUploadImage = false,
+  emoticons = [],
+  canUseEmoticon = false,
   getVideoCurrentTime,
   onVideoTimestampClick,
   onReplyClick,
@@ -456,6 +462,8 @@ export default function CommentItem({
             submitLabel="수정"
             isSubmitting={isSubmitting}
             canUploadImage={canUploadImage}
+            emoticons={emoticons}
+            canUseEmoticon={canUseEmoticon}
             defaultImageUrl={comment.image_url ?? ''}
             onSubmit={handleEdit}
             onCancel={() => setIsEditing(false)}
@@ -495,7 +503,11 @@ export default function CommentItem({
             ) : null}
             {comment.content ? (
               <p>
-                <CommentText value={comment.content} onTimestampClick={onVideoTimestampClick} />
+                <CommentText
+                  value={comment.content}
+                  emoticons={comment.author_can_use_emoticon ? emoticons : undefined}
+                  onTimestampClick={onVideoTimestampClick}
+                />
               </p>
             ) : null}
             {comment.image_url ? (
@@ -571,6 +583,8 @@ export default function CommentItem({
             submitLabel="답글 등록"
             isSubmitting={isSubmitting}
             canUploadImage={canUploadImage}
+            emoticons={emoticons}
+            canUseEmoticon={canUseEmoticon}
             onSubmit={handleReplySubmit}
             onCancel={onCancelReply}
             avatarUrl={avatarUrl}
@@ -613,6 +627,8 @@ export default function CommentItem({
                 avatarAlt={avatarAlt}
                 myPollChoiceLabel={myPollChoiceLabel}
                 canUploadImage={canUploadImage}
+                emoticons={emoticons}
+                canUseEmoticon={canUseEmoticon}
                 getVideoCurrentTime={getVideoCurrentTime}
                 onVideoTimestampClick={onVideoTimestampClick}
               />

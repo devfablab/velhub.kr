@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
@@ -21,13 +21,23 @@ import {
   Tooltip,
 } from '@mui/material';
 import { format } from 'date-fns';
+import { createEmoticonMap, type SiteEmoticon, splitEmoticonText } from '@/lib/service/emoticon';
 import type { CommunityChatMessage } from '@/lib/service/site/community/communityChat';
+import EmoticonPicker from '@/components/comments/EmoticonPicker';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
+import OptimizedImage from '@/components/OptimizedImage';
 import styles from '@/app/communityChat.module.sass';
 
 type ChatStatus =
   | { status: 'loading' | 'hidden' | 'openable' }
-  | { status: 'open'; stigmaId: string; canDelete: boolean; connectionUrl: string };
+  | {
+      status: 'open';
+      stigmaId: string;
+      canDelete: boolean;
+      connectionUrl: string;
+      emoticons?: SiteEmoticon[];
+      canUseEmoticon?: boolean;
+    };
 
 type ViewMessage = CommunityChatMessage & { state: 'sent' | 'pending' | 'hidden' };
 
@@ -121,6 +131,30 @@ function ConfirmPopup({
   );
 }
 
+function ChatMessageBody({ body, emoticonMap }: { body: string; emoticonMap: Map<string, SiteEmoticon> | null }) {
+  if (!emoticonMap?.size) {
+    return body;
+  }
+
+  return splitEmoticonText(body, new Set(emoticonMap.keys())).map((part, index) => {
+    const emoticon = part.type === 'emoticon' ? emoticonMap.get(part.key) : null;
+
+    return emoticon ? (
+      <OptimizedImage
+        key={`${part.value}-${index}`}
+        className={styles.emoticon}
+        src={emoticon.url}
+        width={72}
+        height={72}
+        sizes="24px"
+        alt={emoticon.name}
+      />
+    ) : (
+      part.value
+    );
+  });
+}
+
 function mergeMessages(current: ViewMessage[], incoming: ViewMessage[]) {
   const byId = new Map(current.map((message) => [message.id, message]));
 
@@ -144,6 +178,9 @@ export default function CommunityChat({ siteName }: { siteName: string }) {
   const [errorMessage, setErrorMessage] = useState('');
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [emoticonUserIds, setEmoticonUserIds] = useState<Set<string>>(() => new Set());
+  const checkedEmoticonUserIdsRef = useRef<Set<string>>(new Set());
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const windowRef = useRef<HTMLElement | null>(null);
   const launcherRef = useRef<HTMLButtonElement | null>(null);
@@ -152,6 +189,34 @@ export default function CommunityChat({ siteName }: { siteName: string }) {
 
   const chatApi = `/api/site/${encodeURIComponent(siteName)}/chat`;
   const connectionUrl = chat.status === 'open' ? chat.connectionUrl : null;
+  const emoticons = useMemo(() => (chat.status === 'open' ? (chat.emoticons ?? []) : []), [chat]);
+  const emoticonMap = useMemo(() => createEmoticonMap(emoticons), [emoticons]);
+  const canUseEmoticon = chat.status === 'open' && chat.canUseEmoticon === true;
+
+  const markEmoticonUsers = useCallback((checkedIds: string[], allowedIds: string[]) => {
+    checkedIds.forEach((userId) => checkedEmoticonUserIdsRef.current.add(userId));
+    setEmoticonUserIds((current) => new Set([...current, ...allowedIds]));
+  }, []);
+
+  const checkEmoticonUsers = useCallback(
+    (userIds: string[]) => {
+      const uncheckedIds = [...new Set(userIds)].filter(
+        (userId) => userId && !checkedEmoticonUserIdsRef.current.has(userId),
+      );
+
+      if (!uncheckedIds.length || !emoticonMap.size) return;
+
+      uncheckedIds.forEach((userId) => checkedEmoticonUserIdsRef.current.add(userId));
+
+      fetch(`${chatApi}/emoticon-users?ids=${encodeURIComponent(uncheckedIds.join(','))}`, { credentials: 'include' })
+        .then((response) => response.json() as Promise<{ emoticonUserIds?: string[] }>)
+        .then((result) => markEmoticonUsers([], result.emoticonUserIds ?? []))
+        .catch(() => {
+          uncheckedIds.forEach((userId) => checkedEmoticonUserIdsRef.current.delete(userId));
+        });
+    },
+    [chatApi, emoticonMap, markEmoticonUsers],
+  );
 
   useEffect(() => {
     let isActive = true;
@@ -189,6 +254,7 @@ export default function CommunityChat({ siteName }: { siteName: string }) {
 
         if (payload.type === 'message') {
           setMessages((current) => mergeMessages(current, [{ ...payload.message, state: 'sent' }]));
+          checkEmoticonUsers([payload.message.stigmaId ?? '']);
         }
 
         if (payload.type === 'delete') {
@@ -216,7 +282,7 @@ export default function CommunityChat({ siteName }: { siteName: string }) {
       if (reconnectTimer) clearTimeout(reconnectTimer);
       socket.close();
     };
-  }, [chatApi, connectionUrl, isWindowOpen]);
+  }, [chatApi, checkEmoticonUsers, connectionUrl, isWindowOpen]);
 
   useEffect(() => {
     if (!isWindowOpen) return;
@@ -255,9 +321,19 @@ export default function CommunityChat({ siteName }: { siteName: string }) {
   async function loadMessages(before?: string) {
     const query = before ? `?before=${encodeURIComponent(before)}` : '';
     const response = await fetch(`${chatApi}/messages${query}`, { credentials: 'include' });
-    const result = (await response.json()) as { messages?: CommunityChatMessage[]; hasMore?: boolean; error?: string };
+    const result = (await response.json()) as {
+      messages?: CommunityChatMessage[];
+      hasMore?: boolean;
+      emoticonUserIds?: string[];
+      error?: string;
+    };
 
     if (!response.ok) throw new Error(result.error ?? '메시지를 불러오지 못했습니다.');
+
+    markEmoticonUsers(
+      (result.messages ?? []).map((message) => message.stigmaId ?? ''),
+      result.emoticonUserIds ?? [],
+    );
 
     return {
       messages: (result.messages ?? []).map((message) => ({ ...message, state: 'sent' as const })),
@@ -411,6 +487,24 @@ export default function CommunityChat({ siteName }: { siteName: string }) {
     }
   }
 
+  function insertEmoticon(emoticon: SiteEmoticon) {
+    const input = inputRef.current;
+    const selectionStart = input ? input.selectionStart : inputValue.length;
+    const selectionEnd = input ? input.selectionEnd : inputValue.length;
+    const insertValue = `:${emoticon.name}: `;
+    const nextValue = `${inputValue.slice(0, selectionStart)}${insertValue}${inputValue.slice(selectionEnd)}`;
+    const cursorPosition = selectionStart + insertValue.length;
+
+    if (nextValue.length > MAX_LENGTH) return;
+
+    setInputValue(nextValue);
+
+    window.requestAnimationFrame(() => {
+      input?.focus();
+      input?.setSelectionRange(cursorPosition, cursorPosition);
+    });
+  }
+
   function requestDelete(messageId: string) {
     setConfirm({
       title: '메시지 지우기',
@@ -523,7 +617,15 @@ export default function CommunityChat({ siteName }: { siteName: string }) {
                           message.state === 'pending' ? styles.pending : ''
                         }`}
                       >
-                        {message.body}
+                        <ChatMessageBody
+                          body={message.body}
+                          emoticonMap={
+                            message.state !== 'hidden' &&
+                            ((isMine && canUseEmoticon) || emoticonUserIds.has(message.stigmaId ?? ''))
+                              ? emoticonMap
+                              : null
+                          }
+                        />
                       </div>
                       <div className={styles.meta}>
                         {(canDelete || isMine) && message.state === 'sent' ? (
@@ -558,6 +660,7 @@ export default function CommunityChat({ siteName }: { siteName: string }) {
                 multiline
                 maxRows={4}
                 size="small"
+                inputRef={inputRef}
                 placeholder="메시지 입력"
                 value={inputValue}
                 onChange={(event) => setInputValue(event.target.value.slice(0, MAX_LENGTH))}
@@ -570,6 +673,14 @@ export default function CommunityChat({ siteName }: { siteName: string }) {
                   }
                 }}
               />
+              {emoticons.length ? (
+                <EmoticonPicker
+                  emoticons={emoticons}
+                  canUse={canUseEmoticon}
+                  triggerClassName={styles['emoticon-button']}
+                  onSelect={insertEmoticon}
+                />
+              ) : null}
               <Tooltip title="보내기">
                 <IconButton size="small" disabled={!inputValue.trim()} onClick={() => void sendMessage()}>
                   <SendRoundedIcon />

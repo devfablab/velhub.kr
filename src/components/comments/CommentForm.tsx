@@ -4,6 +4,8 @@ import { type ChangeEvent, JSX, type ReactNode, useEffect, useId, useRef, useSta
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
 import { styled, Typography } from '@mui/material';
 import Avatar from '@mui/material/Avatar';
+import type { SiteEmoticon } from '@/lib/service/emoticon';
+import EmoticonPicker from '@/components/comments/EmoticonPicker';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import styles from '@/app/comments.module.sass';
 
@@ -40,6 +42,8 @@ type Props = {
   getVideoCurrentTime?: () => number | null;
   renderDonationAction?: (formId: string) => ReactNode;
   canUploadImage?: boolean;
+  emoticons?: SiteEmoticon[];
+  canUseEmoticon?: boolean;
   defaultImageUrl?: string;
   onSubmit: (content: string, image: CommentImageChange) => Promise<string | void>;
   onCancel?: () => void;
@@ -59,6 +63,8 @@ export default function CommentForm({
   getVideoCurrentTime,
   renderDonationAction,
   canUploadImage = false,
+  emoticons = [],
+  canUseEmoticon = false,
   defaultImageUrl = '',
   onSubmit,
   onCancel,
@@ -160,6 +166,23 @@ export default function CommentForm({
     });
   }
 
+  function handleEmoticonSelect(emoticon: SiteEmoticon) {
+    const textarea = textareaReference.current;
+    const selectionStart = textarea ? textarea.selectionStart : content.length;
+    const selectionEnd = textarea ? textarea.selectionEnd : content.length;
+    const insertValue = `:${emoticon.name}: `;
+    const nextContent = `${content.slice(0, selectionStart)}${insertValue}${content.slice(selectionEnd)}`;
+    const cursorPosition = selectionStart + insertValue.length;
+
+    setContent(nextContent);
+
+    window.requestAnimationFrame(() => {
+      textarea?.focus();
+      textarea?.setSelectionRange(cursorPosition, cursorPosition);
+      resizeTextarea();
+    });
+  }
+
   async function handleSubmit(event: FormSubmitEvent) {
     event.preventDefault();
 
@@ -257,6 +280,15 @@ export default function CommentForm({
                   {shownImageUrl ? '이미지 변경' : '이미지 추가'}
                 </button>
               </>
+            ) : null}
+
+            {emoticons.length ? (
+              <EmoticonPicker
+                emoticons={emoticons}
+                canUse={canUseEmoticon}
+                disabled={isSubmitting}
+                onSelect={handleEmoticonSelect}
+              />
             ) : null}
 
             {renderDonationAction?.(formId)}

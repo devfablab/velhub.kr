@@ -6,6 +6,7 @@ import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import SmsOutlinedIcon from '@mui/icons-material/SmsOutlined';
 import { Avatar, Tooltip } from '@mui/material';
 import type { ReportTargetType } from '@/lib/reports/guidelines';
+import type { SiteEmoticon } from '@/lib/service/emoticon';
 import type { SiteGuidelineDialogData } from '@/lib/site/siteGuidelines.server';
 import DonationButton from '@/components/buttons/DonationButton';
 import SiteGuidelineActions from '@/components/buttons/SiteGuidelineActions';
@@ -45,11 +46,13 @@ export type CommentsResponse = {
   isStaff: string;
   isCommunity?: boolean;
   boardLabel?: string;
+  emoticons?: SiteEmoticon[];
   actions?: {
     canWrite?: boolean;
     canManageComment?: boolean;
     canWriteReason?: 'guest' | 'policy' | 'hidden' | null;
     canUploadImage?: boolean;
+    canUseEmoticon?: boolean;
   };
   error?: string;
 };
@@ -215,6 +218,8 @@ export default function CommentList({
     initialData?.actions?.canWriteReason ?? null,
   );
   const [canUploadImage, setCanUploadImage] = useState(initialData?.actions?.canUploadImage === true);
+  const [emoticons, setEmoticons] = useState<SiteEmoticon[]>(initialData?.emoticons ?? []);
+  const [canUseEmoticon, setCanUseEmoticon] = useState(initialData?.actions?.canUseEmoticon === true);
   const [isStaff, setIsStaff] = useState(initialData?.isStaff ?? '');
   const [isCommunity, setIsCommunity] = useState(initialData?.isCommunity === true);
   const [boardLabel, setBoardLabel] = useState(initialData?.boardLabel ?? '');
@@ -262,6 +267,8 @@ export default function CommentList({
       setCanWrite(result.actions?.canWrite === true);
       setCanWriteReason(result.actions?.canWriteReason ?? null);
       setCanUploadImage(result.actions?.canUploadImage === true);
+      setEmoticons(result.emoticons ?? []);
+      setCanUseEmoticon(result.actions?.canUseEmoticon === true);
     } catch (unknownError) {
       if (unknownError instanceof Error) {
         setErrorMessage(unknownError.message || '댓글 목록을 불러오지 못했습니다.');
@@ -618,6 +625,8 @@ export default function CommentList({
               : undefined
           }
           canUploadImage={canUploadImage}
+          emoticons={emoticons}
+          canUseEmoticon={canUseEmoticon}
           onSubmit={(content, image) => createComment(content, null, image)}
         />
       ) : null}
@@ -687,6 +696,8 @@ export default function CommentList({
               onReplyClick={(targetComment) => setActiveReplyTargetId(targetComment.id)}
               onCancelReply={() => setActiveReplyTargetId('')}
               canUploadImage={canUploadImage}
+              emoticons={emoticons}
+              canUseEmoticon={canUseEmoticon}
               onCreateReply={(parentId, content, image) => createComment(content, parentId, image)}
               onEdit={editComment}
               onDelete={deleteComment}

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
+import { getCommentEmoticonData } from '@/lib/service/emoticon.server';
 import {
   callCommunityChatWorker,
   COMMUNITY_CHAT_MIN_MEMBERS,
@@ -28,11 +29,20 @@ export async function GET(_request: Request, context: RouteContext) {
     }
 
     if (chat.isOpen) {
+      const emoticonData = await getCommentEmoticonData({
+        supabaseAdmin: getSupabaseAdmin(),
+        siteId: chat.siteId,
+        authorIds: [],
+        stigmaId: chat.stigmaId,
+      });
+
       return NextResponse.json({
         status: 'open',
         stigmaId: chat.stigmaId,
         canDelete: chat.canDelete,
         connectionUrl: getConnection(chat.siteId, chat.stigmaId),
+        emoticons: emoticonData.emoticons,
+        canUseEmoticon: emoticonData.canUseEmoticon,
       });
     }
 
@@ -83,11 +93,20 @@ export async function POST(_request: Request, context: RouteContext) {
       }
     }
 
+    const emoticonData = await getCommentEmoticonData({
+      supabaseAdmin: getSupabaseAdmin(),
+      siteId: chat.siteId,
+      authorIds: [],
+      stigmaId: chat.stigmaId,
+    });
+
     return NextResponse.json({
       status: 'open',
       stigmaId: chat.stigmaId,
       canDelete: chat.canDelete,
       connectionUrl: getConnection(chat.siteId, chat.stigmaId),
+      emoticons: emoticonData.emoticons,
+      canUseEmoticon: emoticonData.canUseEmoticon,
     });
   } catch (error) {
     return NextResponse.json(
