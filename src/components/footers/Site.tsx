@@ -19,6 +19,7 @@ import {
 import { normalizeText } from '@/lib/utils';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import Anchor from '../Anchor';
+import PolicyButton from '../buttons/PolicyButton';
 import FormErrorDialog from '../FormErrorDialog';
 import { useSiteHeader } from '@/app/(site)/[siteName]/SiteHeaderContext';
 import { useSiteInitialData } from '@/app/(site)/[siteName]/SiteInitialDataContext';
@@ -43,26 +44,6 @@ type ErrorPopup = {
   title: string | null;
   messages: string[];
 };
-
-function openTerms(url: string) {
-  window.open(
-    url,
-    'terms-post',
-    [
-      'popup=yes',
-      'width=960',
-      'height=760',
-      'left=80',
-      'top=80',
-      'resizable=yes',
-      'scrollbars=yes',
-      'toolbar=no',
-      'menubar=no',
-      'location=no',
-      'status=no',
-    ].join(','),
-  );
-}
 
 export default function FooterSite() {
   const params = useParams();
@@ -175,14 +156,10 @@ export default function FooterSite() {
                 <li className={styles['parents-item']}>
                   <ul className={styles.children}>
                     <li>
-                      <button type="button" onClick={() => openTerms('/luvelhub/b/3220865262')}>
-                        데브허브 이용약관
-                      </button>
+                      <PolicyButton policyName="terms">데브허브 이용약관</PolicyButton>
                     </li>
                     <li>
-                      <button type="button" onClick={() => openTerms('/luvelhub/b/3220865264')}>
-                        데브허브 개인정보처리방침
-                      </button>
+                      <PolicyButton policyName="privacy">데브허브 개인정보처리방침</PolicyButton>
                     </li>
                   </ul>
                 </li>

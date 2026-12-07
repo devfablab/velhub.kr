@@ -24,6 +24,7 @@ import {
   useTheme,
   Tooltip,
 } from '@mui/material';
+import PolicyButton from '@/components/buttons/PolicyButton';
 
 type AgreementState = {
   isAgreeTerm: boolean;
@@ -259,31 +260,9 @@ export function SignupAgreementFields({
           />
           {errors.term ? <FormHelperText>{errors.term}</FormHelperText> : null}
         </FormControl>
-        <button
-          type="button"
-          className="button-term"
-          onClick={() =>
-            window.open(
-              '/luvelhub/b/3220865262',
-              'velhub-terms',
-              [
-                'popup=yes',
-                'width=960',
-                'height=760',
-                'left=80',
-                'top=80',
-                'resizable=yes',
-                'scrollbars=yes',
-                'toolbar=no',
-                'menubar=no',
-                'location=no',
-                'status=no',
-              ].join(','),
-            )
-          }
-        >
+        <PolicyButton policyName="terms" className="button-term">
           내용 보기
-        </button>
+        </PolicyButton>
       </Stack>
       <PrivacyAgreement
         checked={isAgreePrivacy}

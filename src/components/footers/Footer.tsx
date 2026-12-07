@@ -1,5 +1,6 @@
 import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded';
 import Anchor from '../Anchor';
+import PolicyButton from '../buttons/PolicyButton';
 import VhiHub from '../icons/VhiHub';
 import VhiStudios from '../icons/VhiStudios';
 import HostingProviderInfo from './HostingProviderInfo';
@@ -35,10 +36,10 @@ export default function Footer() {
               <li className={styles['parents-item']}>
                 <ul className={styles.children}>
                   <li>
-                    <Anchor href="/luvelhub/b/3220865262?categoryName=terms">이용약관</Anchor>
+                    <PolicyButton policyName="terms">이용약관</PolicyButton>
                   </li>
                   <li>
-                    <Anchor href="/luvelhub/b/3220865264?categoryName=terms">개인정보처리방침</Anchor>
+                    <PolicyButton policyName="privacy">개인정보처리방침</PolicyButton>
                   </li>
                   <li>
                     <Anchor href="/concierge">고객센터</Anchor>
