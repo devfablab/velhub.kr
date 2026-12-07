@@ -275,7 +275,7 @@ function BlogPostCarousel({ posts, siteName }: { posts: BlogHomePost[]; siteName
                 background: `url(${post.thumbnailImageUrl ?? '/dummy.webp'}) no-repeat center / cover`,
               }}
             >
-              <Box sx={{ mb: 0.5 }}>
+              <Box sx={{ mb: 0.5 }} className={styles['post-badge-chips']}>
                 <PostBadgeChips
                   aiUsage={post.aiUsage}
                   promotionBadge={post.promotionBadge}
@@ -525,7 +525,7 @@ function BlogRecentPosts({ boardName, siteName }: { boardName: string; siteName:
                       promotionBadge: post.promotion_badge,
                       seriesBadge: post.series_badge,
                     }) ? (
-                      <Box sx={{ mb: 0.5 }}>
+                      <Box sx={{ mb: 0.5 }} className={styles['post-badge-chips']}>
                         <PostBadgeChips
                           aiUsage={post.ai_usage}
                           promotionBadge={post.promotion_badge}
