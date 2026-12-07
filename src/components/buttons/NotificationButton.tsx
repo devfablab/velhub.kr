@@ -169,25 +169,21 @@ export default function NotificationButton({ isMobile }: Props) {
       return <li className={styles['notification-item']}>새로운 알림이 없어요. 🤫</li>;
     }
 
-    return (
-      <>
-        {visibleItems.map((item) => (
-          <li
-            key={item.id}
-            data-read={item.isRead}
-            className={`${styles['notification-item']} ${item.isRead ? styles['read-notification'] : ''}`}
-          >
-            <button type="button" onClick={() => void handleNotificationClick(item)}>
-              <strong>{item.title}</strong>
-              <div>
-                <span>{item.message}</span>
-                <time dateTime={item.createdAt}>{formatTimeAgo(item.createdAt)}</time>
-              </div>
-            </button>
-          </li>
-        ))}
-      </>
-    );
+    return visibleItems.map((item) => (
+      <li
+        key={item.id}
+        data-read={item.isRead}
+        className={`${styles['notification-item']} ${item.isRead ? styles['read-notification'] : ''}`}
+      >
+        <button type="button" onClick={() => void handleNotificationClick(item)}>
+          <strong>{item.title}</strong>
+          <div>
+            <span>{item.message}</span>
+            <time dateTime={item.createdAt}>{formatTimeAgo(item.createdAt)}</time>
+          </div>
+        </button>
+      </li>
+    ));
   }
 
   return (

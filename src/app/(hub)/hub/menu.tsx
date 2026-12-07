@@ -330,7 +330,7 @@ export default function Container({ pageTitle, pageBack, children }: ContainerPr
                   </MenuItem>
 
                   <ListSubheader className={styles['VhiDrawer-subheader']}>라운지</ListSubheader>
-                  <MenuItem key="lounge" onClick={handleCloseProfileDrawer}>
+                  <MenuItem key="lounge-home" onClick={handleCloseProfileDrawer}>
                     <Anchor href="/">
                       <HomeOutlinedIcon fontSize="small" />
                       <span>라운지 홈</span>
