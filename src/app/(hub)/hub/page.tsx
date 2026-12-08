@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getHubApiData } from '@/lib/service/hub/getData';
 import { fetchApiRoute } from '@/lib/service/site/siteApiRoutes';
 import { getSessionClaims } from '@/lib/session/server';
+import BlogNotices from './blogNotices';
 import JoinSitePosts, { type JoinSitePostsResponse } from './joinSitePosts';
 import Container from './menu';
 import PendingInvite, { PendingInviteResponse } from './pendingInvite';
@@ -51,6 +52,7 @@ export default async function Page() {
           <MemberStatusSites statusSites={statusSites} rejoinOnly />
           <PendingInvite initialData={pendingInvites.data} initialError={pendingInvites.error} />
           <PendingJoin initialData={pendingJoins.data} initialError={pendingJoins.error} />
+          <BlogNotices notices={joinSitePosts.data?.notices ?? []} />
           <JoinSitePosts initialData={joinSitePosts.data} initialError={joinSitePosts.error} />
         </div>
       </div>

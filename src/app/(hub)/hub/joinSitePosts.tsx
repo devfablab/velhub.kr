@@ -2,11 +2,13 @@
 
 import type { HubPostDisplay } from '@/lib/service/hub/postDisplay';
 import ScreenState from '@/components/service/ScreenState';
+import type { HubBlogNotice } from './blogNotices';
 import HubPostListItem from './shared/postListItem';
 import styles from '@/app/hub.module.sass';
 
 export type JoinSitePostsResponse = {
   posts?: HubPostDisplay[];
+  notices?: HubBlogNotice[];
   error?: string;
 };
 

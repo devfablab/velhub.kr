@@ -1,10 +1,13 @@
+import { r2Storage } from '@/lib/clients/r2Storage';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { isValidBlogSubscription } from '@/lib/payments/blogDonation';
 import { PAYMENT_TARGET_TYPE, SUBSCRIPTION_TYPE } from '@/lib/payments/types';
 import { getHubPostDisplayMap, type HubPostDisplay } from '@/lib/service/hub/postDisplay';
 import verifySession from '@/lib/session/verifySession';
+import { normalizeText } from '@/lib/utils';
 
 const POST_LIMIT = 50;
+const NOTICE_LIMIT = 10;
 const LIST_BOARD_TYPES = ['basic', 'blog', 'feed', 'gallery', 'youtube'];
 
 type SupabaseAdminClient = ReturnType<typeof getSupabaseAdmin>;
@@ -39,6 +42,65 @@ type PostRow = {
   site_id: string;
   published_at: string;
 };
+
+async function getBlogNotices(supabaseAdmin: SupabaseAdminClient, siteIds: string[]) {
+  if (siteIds.length === 0) return [];
+
+  const [boardsResult, sitesResult] = await Promise.all([
+    supabaseAdmin.from('notice_boards').select('id, site_id').in('site_id', siteIds).eq('is_enabled', true),
+    supabaseAdmin.from('rhizomes').select('id, site_key, site_label, profile_picture').in('id', siteIds),
+  ]);
+
+  if (boardsResult.error || sitesResult.error) throw new Error('블로그 공지를 불러오지 못했습니다.');
+
+  const boardSiteMap = new Map((boardsResult.data ?? []).map((board) => [board.id as string, board.site_id as string]));
+
+  if (boardSiteMap.size === 0) return [];
+
+  const noticesResult = await supabaseAdmin
+    .from('notice_posts')
+    .select('id, board_id, content, image_src, image_width, image_height, created_at')
+    .in('board_id', Array.from(boardSiteMap.keys()))
+    .eq('is_private', false)
+    .order('created_at', { ascending: false })
+    .limit(NOTICE_LIMIT);
+
+  if (noticesResult.error) throw new Error('블로그 공지를 불러오지 못했습니다.');
+
+  const siteMap = new Map((sitesResult.data ?? []).map((site) => [site.id as string, site]));
+
+  return (noticesResult.data ?? []).flatMap((notice) => {
+    const site = siteMap.get(boardSiteMap.get(notice.board_id as string) ?? '');
+
+    if (!site) return [];
+
+    const profilePicture = normalizeText(site.profile_picture);
+
+    return [
+      {
+        id: notice.id as string,
+        href: `/${site.site_key}/notice`,
+        content: notice.content as string,
+        createdAt: notice.created_at as string,
+        siteName: normalizeText(site.site_label) || (site.site_key as string),
+        siteImage: !profilePicture
+          ? null
+          : /^https?:\/\//i.test(profilePicture)
+            ? profilePicture
+            : r2Storage.from('avatar').getPublicUrl(profilePicture).data.publicUrl || null,
+        images: notice.image_src
+          ? [
+              {
+                url: r2Storage.from('notice').getPublicUrl(notice.image_src as string).data.publicUrl,
+                width: notice.image_width as number | null,
+                height: notice.image_height as number | null,
+              },
+            ]
+          : [],
+      },
+    ];
+  });
+}
 
 function isActiveMembership(membership: MembershipRow) {
   return (
@@ -131,7 +193,7 @@ export async function GET() {
   try {
     const session = await verifySession({ siteId: null });
 
-    if (!session.authUserId || !session.stigmaId) return Response.json({ posts: [] });
+    if (!session.authUserId || !session.stigmaId) return Response.json({ posts: [], notices: [] });
 
     const stigmaId = session.stigmaId;
     const supabaseAdmin = getSupabaseAdmin();
@@ -226,14 +288,20 @@ export async function GET() {
       getListBoardIds(supabaseAdmin, fullBlogSiteIds),
       getListBoardIds(supabaseAdmin, seriesBlogSiteIds),
     ]);
-    const postGroups = await Promise.all([
-      getLatestPosts(supabaseAdmin, { siteIds: communitySiteIds, boardIds: communityBoardIds }),
-      getLatestPosts(supabaseAdmin, { siteIds: fullBlogSiteIds, boardIds: fullBlogBoardIds }),
-      getLatestPosts(supabaseAdmin, {
-        siteIds: seriesBlogSiteIds,
-        boardIds: seriesBlogBoardIds,
-        seriesIds: teamSeriesIds,
-      }),
+    const [notices, postGroups] = await Promise.all([
+      getBlogNotices(
+        supabaseAdmin,
+        fullBlogSiteIds.filter((siteId) => !teamBlogSiteIds.has(siteId)),
+      ),
+      Promise.all([
+        getLatestPosts(supabaseAdmin, { siteIds: communitySiteIds, boardIds: communityBoardIds }),
+        getLatestPosts(supabaseAdmin, { siteIds: fullBlogSiteIds, boardIds: fullBlogBoardIds }),
+        getLatestPosts(supabaseAdmin, {
+          siteIds: seriesBlogSiteIds,
+          boardIds: seriesBlogBoardIds,
+          seriesIds: teamSeriesIds,
+        }),
+      ]),
     ]);
     const posts = Array.from(new Map(postGroups.flat().map((post) => [post.id, post])).values())
       .sort((a, b) => b.published_at.localeCompare(a.published_at))
@@ -248,6 +316,7 @@ export async function GET() {
     ]);
 
     return Response.json({
+      notices,
       posts: posts
         .map((post) => blogPostMap.get(post.id) ?? communityPostMap.get(post.id))
         .filter((post): post is HubPostDisplay => Boolean(post)),

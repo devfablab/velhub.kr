@@ -38,6 +38,9 @@
 | src/app/(site)/[siteName]/page.tsx | 비공개/운영중지 블로그 홈은 공용 캐시 안 씀 | 완료 |
 | src/app/api/site/[siteName]/blog-home/route.ts (2) | 공지 최신 10개(비공개 제외) + 공지 이름 추가 | 완료 |
 | src/app/(site)/[siteName]/blog.tsx | 커뮤니티 위에 공지 슬라이드, 제목을 공지 이름 / '사이트명 커뮤니티'로 | 완료 |
+| src/app/(hub)/hub/blogNotices.tsx | 마이허브 '블로그 최근 소식' 공지 슬라이드(사이트 아바타/블로그 이름) | 완료 |
+| src/app/api/hub/join-site-posts/route.ts (2) | 대상 1인 블로그 공지 최신 10개 notices 추가 | 완료 |
+| src/app/hub.module.sass (2) | .blog-notices 슬라이드 스타일(블로그 홈 커뮤니티 슬라이드 복사) | 완료 |
 | src/app/api/boards/write/route.ts | 비공개 사이트 구성원 차단(조건 반대) 수정 | 완료 |
 | src/app/api/boards/home/route.ts | 비공개 커뮤니티 구성원 허용 | 완료 |
 | src/app/api/boards/[boardName]/[contentId]/comments/[commentId]/route.ts | GET 비공개 사이트 구성원 허용 | 완료 |
