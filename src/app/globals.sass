@@ -653,8 +653,9 @@ a, button, select, input
 .MuiAvatar-root:has(> .avatar-initial)
   container-type: inline-size
 
-.avatar-initial
-  font-size: clamp(14px, calc(37.5cqw + 5px), 20px)
+.MuiAvatar-root > .avatar-initial
+  all: unset!important
+  font-size: clamp(14px, calc(37.5cqw + 5px), 20px)!important
 
 .vh-checkbox, .vh-radio
   .Mui-checked

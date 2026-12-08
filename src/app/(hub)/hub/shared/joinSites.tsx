@@ -53,6 +53,10 @@ function getRoleLabel(role: string) {
     return '멤버';
   }
 
+  if (role === 'observer') {
+    return '옵저버';
+  }
+
   return role;
 }
 

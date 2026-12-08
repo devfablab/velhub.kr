@@ -44,8 +44,10 @@ import Anchor from '@/components/Anchor';
 import { useAuthState } from '@/components/auth/AuthStateProvider';
 import Avatar from '@/components/customUI/Avatar';
 import { useHubHeader } from './shared/headerContext';
+import Profile from './shared/profile';
 import { ThemeMode, useThemeMode } from '@/app/themeProvider';
 import styles from '@/app/header.module.sass';
+import hubStyles from '@/app/hub.module.sass';
 
 type ContainerProps = {
   pageTitle: string;
@@ -394,7 +396,10 @@ export default function Container({ pageTitle, pageBack, children }: ContainerPr
       ) : (
         <header hidden aria-hidden />
       )}
-      <main style={{ marginTop: isMobile ? 47 : undefined }}>{children}</main>
+      <main className={hubStyles['hub-main']} style={{ marginTop: isMobile ? 47 : undefined }}>
+        <Profile />
+        {children}
+      </main>
     </>
   );
 }

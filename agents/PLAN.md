@@ -5,7 +5,7 @@
 
 ## 4. 현재 상태
 
-- 지금 작업 중인 단계: 아바타 첫 글자 크기 자동 조절 (24px 14px ~ 40px 이상 20px) 완료, 클로이 화면 확인 대기
+- 지금 작업 중인 단계: 마이허브 리뉴얼 2단계(홈에 가입한 사이트 최신 소식 50개) 완료. 1단계(프로필 공통 처리) 완료, 클로이 화면 확인 대기. 아바타 첫 글자 크기 작업도 확인 대기
 - 테스트 상태: tsc 통과
 - 미커밋 변경 요약: `git status --short` 결과 기준으로 파일별 한 줄 설명
 
@@ -14,6 +14,7 @@
 - [x] 첫 글자를 span.avatar-initial로 감싸는 공통 아바타 추가 (`src/components/customUI/Avatar.tsx`)
 - [x] MUI Avatar를 쓰던 41개 파일을 공통 아바타 import로 교체
 - [x] 아바타 너비 기준 글꼴 크기 스타일 추가 (`src/app/globals.sass`)
+- [x] 마이허브 프로필을 `hub/shared/profile.tsx`로 옮기고 모든 마이허브 상단(탭 위)에 표시, 데이터는 `(hub)/layout.tsx`에서 조회, `personal.tsx` 삭제
 
 ## 12. 변경한 파일
 
@@ -23,6 +24,16 @@
 | src/components/customUI/Avatar.tsx | 새 공통 아바타 | 완료 |
 | src/app/globals.sass | .avatar-initial 글꼴 크기 | 완료 |
 | 아바타 사용 41개 파일 | import 교체 | 완료 |
+| src/app/(hub)/hub/shared/profile.tsx | 공통 프로필 + 컨텍스트 | 완료 |
+| src/app/(hub)/layout.tsx | 프로필 조회 | 완료 |
+| src/app/(hub)/hub/menu.tsx | main 맨 위에 프로필 | 완료 |
+| src/app/(hub)/hub/page.tsx | 프로필 조회/표시 제거 | 완료 |
+| src/app/hub.module.sass | 프로필 스타일을 .profile-container로 이동 | 완료 |
+| src/app/(hub)/hub/personal.tsx | 삭제 | 완료 |
+| src/app/api/hub/join-site-posts/route.ts | 최신 글 50개 (커뮤니티: 가입, 블로그: 1인 블로그 구독/팀블로그는 구독 연재만/즐겨찾기/운영자·매니저/팀원·옵저버) | 완료 |
+| src/app/(hub)/hub/joinSitePosts.tsx | 홈 최신 소식 섹션 | 완료 |
+| src/app/(hub)/hub/shared/postListItem.tsx | showSiteType 칩 옵션 | 완료 |
+| src/app/(hub)/hub/page.tsx | 최신 소식 섹션 추가, hub-content 클래스 추가 | 완료 |
 
 ## 13. 인수인계 메모 (전환 시에만 작성)
 

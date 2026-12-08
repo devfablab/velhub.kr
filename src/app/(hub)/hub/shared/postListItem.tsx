@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded';
+import { Box, Chip, useMediaQuery, useTheme } from '@mui/material';
 import type { HubPostDisplay } from '@/lib/service/hub/postDisplay';
 import { formatTimeAgo } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
@@ -16,6 +17,7 @@ type Props = {
   description?: string | null;
   onClick?: () => void;
   badges?: ReactNode;
+  showSiteType?: boolean;
 };
 
 function getYoutubeThumbnailUrl(videoId: string) {
@@ -56,15 +58,22 @@ function getThumbnail(post: HubPostDisplay) {
     : null;
 }
 
-export default function HubPostListItem({ post, date, dateLabel, description, onClick, badges }: Props) {
+export default function HubPostListItem({ post, date, dateLabel, description, onClick, badges, showSiteType }: Props) {
   const thumbnail = getThumbnail(post);
   const content = getDescription(post, description);
   const authorName = post.authorName.trim();
   const authorImage = post.authorImage || '/broken-image.jpg';
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   const item = (
     <>
       <div className={styles.description}>
+        {showSiteType ? (
+          <Box sx={{ mb: 1 }}>
+            <Chip label={post.siteType === 'blog' ? '블로그' : '커뮤니티'} size="small" className="chip success" />
+          </Box>
+        ) : null}
         <div className={styles.info}>
           <div>
             <PostBadgeChips
@@ -79,7 +88,7 @@ export default function HubPostListItem({ post, date, dateLabel, description, on
         </div>
         <div className={styles.tail}>
           <div className={styles['tail-author']}>
-            <Avatar src={authorImage} alt={authorName || '알 수 없음'} sx={{ width: 24, height: 24 }} />
+            <Avatar src={authorImage} alt={authorName} sx={{ width: 24, height: 24 }} />
             <strong>{authorName}</strong>
             <ScheduleRoundedIcon />
             <time aria-label={dateLabel}>{formatTimeAgo(date)}</time>
@@ -92,7 +101,12 @@ export default function HubPostListItem({ post, date, dateLabel, description, on
       </div>
       {thumbnail ? (
         <div className={styles.thumbnail}>
-          <OptimizedImage src={thumbnail.url} width={thumbnail.width} height={thumbnail.height} sizes="96px" />
+          <OptimizedImage
+            src={thumbnail.url}
+            width={thumbnail.width}
+            height={thumbnail.height}
+            sizes={isMobile ? '709px' : '172px'}
+          />
         </div>
       ) : null}
     </>

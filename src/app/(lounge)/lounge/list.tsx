@@ -365,7 +365,7 @@ export default function List({ orderType, postsApiPath, initialData, onPostsLoad
                         src={post.image}
                         width={post.image_width}
                         height={post.image_height}
-                        sizes="172px"
+                        sizes={isMobile ? '709px' : '172px'}
                       />
                     </div>
                   )}
@@ -376,7 +376,7 @@ export default function List({ orderType, postsApiPath, initialData, onPostsLoad
                           src={post.thumbnail_image}
                           width={post.thumbnail_width}
                           height={post.thumbnail_height}
-                          sizes="172px"
+                          sizes={isMobile ? '709px' : '172px'}
                         />
                       ) : (
                         <img src={getYoutubeThumbnailUrl(post.youtube_id)} alt="" />
@@ -389,7 +389,7 @@ export default function List({ orderType, postsApiPath, initialData, onPostsLoad
                         src={post.image}
                         width={post.image_width}
                         height={post.image_height}
-                        sizes="172px"
+                        sizes={isMobile ? '709px' : '172px'}
                       />
                     </div>
                   )}
@@ -399,7 +399,7 @@ export default function List({ orderType, postsApiPath, initialData, onPostsLoad
                         src={post.thumbnail_image}
                         width={post.thumbnail_width}
                         height={post.thumbnail_height}
-                        sizes="172px"
+                        sizes={isMobile ? '709px' : '172px'}
                       />
                     </div>
                   )}
@@ -459,7 +459,7 @@ export default function List({ orderType, postsApiPath, initialData, onPostsLoad
                           src={post.image}
                           width={post.image_width}
                           height={post.image_height}
-                          sizes="172px"
+                          sizes={isMobile ? '709px' : '172px'}
                         />
                       </div>
                     )}
@@ -470,7 +470,7 @@ export default function List({ orderType, postsApiPath, initialData, onPostsLoad
                             src={post.thumbnail_image}
                             width={post.thumbnail_width}
                             height={post.thumbnail_height}
-                            sizes="172px"
+                            sizes={isMobile ? '709px' : '172px'}
                           />
                         ) : (
                           <img src={getYoutubeThumbnailUrl(post.youtube_id)} alt="" />
@@ -483,7 +483,7 @@ export default function List({ orderType, postsApiPath, initialData, onPostsLoad
                           src={post.image}
                           width={post.image_width}
                           height={post.image_height}
-                          sizes="172px"
+                          sizes={isMobile ? '709px' : '172px'}
                         />
                       </div>
                     )}
@@ -493,7 +493,7 @@ export default function List({ orderType, postsApiPath, initialData, onPostsLoad
                           src={post.thumbnail_image}
                           width={post.thumbnail_width}
                           height={post.thumbnail_height}
-                          sizes="172px"
+                          sizes={isMobile ? '709px' : '172px'}
                         />
                       </div>
                     )}
