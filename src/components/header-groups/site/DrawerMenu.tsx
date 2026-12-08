@@ -173,7 +173,7 @@ export default function DrawerMenu({ siteName, isBlog, onClose }: Props) {
           </Anchor>
         </MenuItem>
       ) : null}
-      {isBlog && menus.length > 1 && hasBlogCommunity ? (
+      {isBlog && menus.some((menu) => menu.board_type === 'blog') && hasBlogCommunity ? (
         <MenuItem onClick={onClose}>
           <Anchor href={`/${siteName}/community-on-blog`}>
             <InterestsRoundedIcon fontSize="small" />

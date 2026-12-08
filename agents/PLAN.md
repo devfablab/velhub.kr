@@ -34,6 +34,13 @@
 | src/app/(hub)/hub/joinSitePosts.tsx | 홈 최신 소식 섹션 | 완료 |
 | src/app/(hub)/hub/shared/postListItem.tsx | showSiteType 칩 옵션 | 완료 |
 | src/app/(hub)/hub/page.tsx | 최신 소식 섹션 추가, hub-content 클래스 추가 | 완료 |
+| src/app/api/site/[siteName]/blog-home/route.ts | 비공개/운영중지 블로그도 구성원에게 홈 데이터 | 완료 |
+| src/app/(site)/[siteName]/page.tsx | 비공개/운영중지 블로그 홈은 공용 캐시 안 씀 | 완료 |
+| src/app/api/site/[siteName]/blog-home/route.ts (2) | 공지 최신 10개(비공개 제외) + 공지 이름 추가 | 완료 |
+| src/app/(site)/[siteName]/blog.tsx | 커뮤니티 위에 공지 슬라이드, 제목을 공지 이름 / '사이트명 커뮤니티'로 | 완료 |
+| src/app/api/boards/write/route.ts | 비공개 사이트 구성원 차단(조건 반대) 수정 | 완료 |
+| src/app/api/boards/home/route.ts | 비공개 커뮤니티 구성원 허용 | 완료 |
+| src/app/api/boards/[boardName]/[contentId]/comments/[commentId]/route.ts | GET 비공개 사이트 구성원 허용 | 완료 |
 
 ## 13. 인수인계 메모 (전환 시에만 작성)
 

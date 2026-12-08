@@ -3,8 +3,10 @@ import { getR2PublicUrl } from '@/lib/clients/r2Public';
 import { r2Storage } from '@/lib/clients/r2Storage';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
+import { isPersonalBlogType, NOTICE_DEFAULT_BOARD_LABEL } from '@/lib/service/site/blog/notice/access';
 import type { PostBadges } from '@/lib/service/site/blog/postBadges';
 import { getPostBadgeMap, getPostBadges } from '@/lib/service/site/blog/postBadges.server';
+import verifySession from '@/lib/session/verifySession';
 import { normalizeText } from '@/lib/utils';
 
 type RouteContext = {
@@ -123,7 +125,11 @@ export async function GET(request: Request, context: RouteContext) {
     }
 
     if (siteResult.data.visibility_type !== 'public' || siteResult.data.is_shutdown) {
-      return Response.json({ error: '접근 권한이 없습니다.' }, { status: 403 });
+      const session = await verifySession({ siteId: siteResult.data.id });
+
+      if (session.case !== 'admin' && session.case !== 'staff' && session.case !== 'member') {
+        return Response.json({ error: '접근 권한이 없습니다.' }, { status: 403 });
+      }
     }
 
     const boardResult = await supabaseAdmin
@@ -135,7 +141,7 @@ export async function GET(request: Request, context: RouteContext) {
       .maybeSingle();
 
     if (boardResult.error || !boardResult.data) {
-      return Response.json({ recommendedPosts: [], popularPosts: [], communityPosts: [] });
+      return Response.json({ recommendedPosts: [], popularPosts: [], communityPosts: [], notice: null });
     }
 
     const siteId = siteResult.data.id;
@@ -152,16 +158,25 @@ export async function GET(request: Request, context: RouteContext) {
         .eq('is_wording_blinded', false)
         .eq('published_status', 'published');
 
-    const [recommendedResult, popularResult, communityEnabledResult] = await Promise.all([
-      createVisibleBlogPostsQuery()
-        .eq('is_recommended', true)
-        .order('recommend_sort_order', { ascending: true })
-        .limit(20),
-      createVisibleBlogPostsQuery().order('post_count', { ascending: false, nullsFirst: false }),
-      supabaseAdmin.from('blog_communities').select('is_enabled').eq('site_id', siteId).maybeSingle(),
-    ]);
+    const [recommendedResult, popularResult, communityEnabledResult, blogTypeResult, noticeBoardResult] =
+      await Promise.all([
+        createVisibleBlogPostsQuery()
+          .eq('is_recommended', true)
+          .order('recommend_sort_order', { ascending: true })
+          .limit(20),
+        createVisibleBlogPostsQuery().order('post_count', { ascending: false, nullsFirst: false }),
+        supabaseAdmin.from('blog_communities').select('is_enabled').eq('site_id', siteId).maybeSingle(),
+        supabaseAdmin.from('blogs').select('blog_type').eq('site_id', siteId).maybeSingle(),
+        supabaseAdmin.from('notice_boards').select('id, board_label, is_enabled').eq('site_id', siteId).maybeSingle(),
+      ]);
 
-    if (recommendedResult.error || popularResult.error || communityEnabledResult.error) {
+    if (
+      recommendedResult.error ||
+      popularResult.error ||
+      communityEnabledResult.error ||
+      blogTypeResult.error ||
+      noticeBoardResult.error
+    ) {
       throw new Error('블로그 홈 데이터를 불러오지 못했습니다.');
     }
 
@@ -193,7 +208,12 @@ export async function GET(request: Request, context: RouteContext) {
       getPostAuthors(authorIds),
       getPostBadgeMap([...recommendedRows, ...popularPosts]),
     ]);
-    const communityPosts = communityEnabledResult.data?.is_enabled ? await getBlogCommunityPosts(siteId) : [];
+    const isPersonalBlog = isPersonalBlogType(blogTypeResult.data?.blog_type);
+    const noticeBoard = isPersonalBlog && noticeBoardResult.data?.is_enabled === true ? noticeBoardResult.data : null;
+    const [communityPosts, noticePosts] = await Promise.all([
+      isPersonalBlog && communityEnabledResult.data?.is_enabled ? getBlogCommunityPosts(siteId) : [],
+      noticeBoard ? getBlogNoticePosts(noticeBoard.id) : [],
+    ]);
 
     return Response.json({
       recommendedPosts: recommendedRows.map((post) =>
@@ -203,6 +223,9 @@ export async function GET(request: Request, context: RouteContext) {
         toBlogPost(post, authors.get(post.user_id), likeCountMap.get(post.id) ?? 0, getPostBadges(badgeMap, post.id)),
       ),
       communityPosts,
+      notice: noticePosts.length
+        ? { title: normalizeText(noticeBoard?.board_label) || NOTICE_DEFAULT_BOARD_LABEL, posts: noticePosts }
+        : null,
     });
   } catch (unknownError) {
     return Response.json(
@@ -269,5 +292,40 @@ async function getBlogCommunityPosts(siteId: string) {
     authorAvatarUrl: authors.get(post.user_id)?.avatarUrl ?? null,
     images: imageMap.get(post.id) ?? [],
     commentCount: commentCountMap.get(post.id) ?? 0,
+  }));
+}
+
+async function getBlogNoticePosts(boardId: string) {
+  const supabaseAdmin = getSupabaseAdmin();
+  const postsResult = await supabaseAdmin
+    .from('notice_posts')
+    .select('id, author_id, content, image_src, image_width, image_height, created_at')
+    .eq('board_id', boardId)
+    .eq('is_private', false)
+    .order('created_at', { ascending: false })
+    .limit(10);
+
+  if (postsResult.error) {
+    throw new Error('공지를 불러오지 못했습니다.');
+  }
+
+  const posts = postsResult.data ?? [];
+  const authors = await getPostAuthors([...new Set(posts.map((post) => post.author_id as string))]);
+
+  return posts.map((post) => ({
+    id: post.id as string,
+    content: post.content as string,
+    createdAt: post.created_at as string,
+    authorName: authors.get(post.author_id)?.name ?? '',
+    authorAvatarUrl: authors.get(post.author_id)?.avatarUrl ?? null,
+    images: post.image_src
+      ? [
+          {
+            url: r2Storage.from('notice').getPublicUrl(post.image_src).data.publicUrl,
+            width: post.image_width as number | null,
+            height: post.image_height as number | null,
+          },
+        ]
+      : [],
   }));
 }

@@ -66,7 +66,7 @@ export async function GET(request: Request) {
     });
 
     if (rhizomeData.visibility_type !== 'public' || rhizomeData.is_shutdown !== false) {
-      if (session.case !== 'admin' && session.case !== 'staff') {
+      if (session.case !== 'admin' && session.case !== 'staff' && session.case !== 'member') {
         return Response.json({ error: '접근 권한이 없습니다.' }, { status: 403 });
       }
     }

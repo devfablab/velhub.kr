@@ -177,7 +177,7 @@ export default function NavMenu({ siteName, isBlog }: Props) {
               </Anchor>
             </li>
           ) : null}
-          {isBlog && menus.length > 1 && hasBlogCommunity ? (
+          {isBlog && menus.some((menu) => menu.board_type === 'blog') && hasBlogCommunity ? (
             <li
               className={isBlogCommunityCurrent ? styles.current : undefined}
               aria-current={isBlogCommunityCurrent ? 'page' : false}

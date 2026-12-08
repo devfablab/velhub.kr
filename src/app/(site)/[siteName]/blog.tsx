@@ -69,14 +69,17 @@ export type BlogHomePost = {
   seriesBadge?: string | null;
 };
 
-export type BlogHomeCommunityPost = {
+export type BlogHomeNoticePost = {
   id: string;
-  slug: string;
   content: string;
   createdAt: string;
   authorName: string;
   authorAvatarUrl: string | null;
   images: { url: string; width: number | null; height: number | null }[];
+};
+
+export type BlogHomeCommunityPost = BlogHomeNoticePost & {
+  slug: string;
   commentCount: number;
 };
 
@@ -84,6 +87,7 @@ export type BlogHomeData = {
   recommendedPosts: BlogHomePost[];
   popularPosts: BlogHomePost[];
   communityPosts: BlogHomeCommunityPost[];
+  notice?: { title: string; posts: BlogHomeNoticePost[] } | null;
 };
 
 export type BlogHomeCategory = {
@@ -305,11 +309,9 @@ function BlogPostCarousel({ posts, siteName }: { posts: BlogHomePost[]; siteName
 function BlogCommunityCarousel({
   posts,
   siteName,
-  communityTitle,
 }: {
-  posts: BlogHomeCommunityPost[];
+  posts: (BlogHomeNoticePost & Partial<Pick<BlogHomeCommunityPost, 'slug' | 'commentCount'>>)[];
   siteName: string;
-  communityTitle: string;
 }) {
   const containerReference = useRef<HTMLDivElement | null>(null);
   const sliderReference = useRef<Slider>(null);
@@ -391,7 +393,7 @@ function BlogCommunityCarousel({
         {posts.map((post) => (
           <div key={post.id} className={styles['blog-home-community-slide']}>
             <Anchor
-              href={`/${siteName}/community-on-blog/${post.slug}`}
+              href={post.slug ? `/${siteName}/community-on-blog/${post.slug}` : `/${siteName}/notice`}
               className={styles['blog-home-community-card']}
               data-blog-home-community-card
             >
@@ -429,16 +431,20 @@ function BlogCommunityCarousel({
                   </div>
                 ) : null}
               </div>
-              <div className={styles['blog-home-community-actions']}>
-                <span>
-                  <ChatBubbleOutlineRoundedIcon />
-                  {post.commentCount}
-                </span>
-              </div>
+              {post.slug ? (
+                <div className={styles['blog-home-community-actions']}>
+                  <span>
+                    <ChatBubbleOutlineRoundedIcon />
+                    {post.commentCount ?? 0}
+                  </span>
+                </div>
+              ) : null}
             </Anchor>
-            <div className={styles['blog-home-community-report']}>
-              <MoreMenu targetType="blog_community_post" siteName={siteName} contentId={post.slug} />
-            </div>
+            {post.slug ? (
+              <div className={styles['blog-home-community-report']}>
+                <MoreMenu targetType="blog_community_post" siteName={siteName} contentId={post.slug} />
+              </div>
+            ) : null}
           </div>
         ))}
       </Slider>
@@ -585,14 +591,17 @@ export default function Blog(props: Props) {
             </section>
           ) : null}
 
+          {props.homeData?.notice?.posts.length ? (
+            <section className={styles['blog-home-slider-section']}>
+              <h2>{props.homeData.notice.title}</h2>
+              <BlogCommunityCarousel posts={props.homeData.notice.posts} siteName={props.siteName} />
+            </section>
+          ) : null}
+
           {props.homeData?.communityPosts.length ? (
             <section className={styles['blog-home-slider-section']}>
-              <h2>블로그 커뮤니티</h2>
-              <BlogCommunityCarousel
-                posts={props.homeData.communityPosts}
-                siteName={props.siteName}
-                communityTitle={props.communityTitle ?? ''}
-              />
+              <h2>{`${props.communityTitle || props.siteName} 커뮤니티`}</h2>
+              <BlogCommunityCarousel posts={props.homeData.communityPosts} siteName={props.siteName} />
             </section>
           ) : null}
 

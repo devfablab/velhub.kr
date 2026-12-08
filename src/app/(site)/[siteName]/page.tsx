@@ -76,24 +76,32 @@ function getBoardContentSize(boardType: BoardType) {
   return 3;
 }
 
-async function getBlogHomeData(siteName: string): Promise<BlogHomeData | null> {
+async function loadBlogHomeData(siteName: string) {
+  const response = await getBlogHome(
+    new Request(`http://localhost/api/site/${encodeURIComponent(siteName)}/blog-home`),
+    {
+      params: Promise.resolve({ siteName }),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(`blog home ${response.status}`);
+  }
+
+  return (await response.json()) as BlogHomeData;
+}
+
+async function getBlogHomeData(siteName: string, isPublicSite: boolean): Promise<BlogHomeData | null> {
   try {
+    if (!isPublicSite) {
+      return await loadBlogHomeData(siteName);
+    }
+
     return await readPublicCache({
       key: `blog-home:${siteName}`,
       tags: [`site:${siteName}`, 'people'],
       ttlSeconds: 60,
-      load: async () => {
-        const response = await getBlogHome(
-          new Request(`http://localhost/api/site/${encodeURIComponent(siteName)}/blog-home`),
-          { params: Promise.resolve({ siteName }) },
-        );
-
-        if (!response.ok) {
-          throw new Error(`blog home ${response.status}`);
-        }
-
-        return (await response.json()) as BlogHomeData;
-      },
+      load: () => loadBlogHomeData(siteName),
     });
   } catch {
     return null;
@@ -175,7 +183,7 @@ export default async function Page(context: RouteContext) {
     const blogBoard = blogBoardResult.data as BoardRow;
 
     const [homeData, postExistsResult, categoriesResult, seriesResult, ads] = await Promise.all([
-      getBlogHomeData(normalizedSiteName),
+      getBlogHomeData(normalizedSiteName, rhizome.visibility_type === 'public' && !rhizome.is_shutdown),
       supabaseAdmin
         .from('posts')
         .select('id')
