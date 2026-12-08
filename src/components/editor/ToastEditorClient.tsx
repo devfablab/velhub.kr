@@ -31,6 +31,34 @@ import 'prismjs/themes/prism-okaidia.css';
 
 const MAX_EDITOR_IMAGE_FILE_SIZE = 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+const PREVIEW_BLOB_SOURCE_ATTRIBUTE = 'data-preview-blob-src';
+
+const previewHTMLRenderer = {
+  image(node: unknown, context: { origin?: () => unknown }) {
+    const token = context.origin?.() as { type?: string; attributes?: Record<string, unknown> } | null;
+    const source = token?.type === 'openTag' ? token.attributes?.src : null;
+
+    if (token?.attributes && typeof source === 'string' && source.startsWith('blob:')) {
+      token.attributes[PREVIEW_BLOB_SOURCE_ATTRIBUTE] = source;
+    }
+
+    return token;
+  },
+};
+
+function removePreviewBlobSourceAttributes(html: string) {
+  return html.replace(new RegExp(`\\s${PREVIEW_BLOB_SOURCE_ATTRIBUTE}="[^"]*"`, 'g'), '');
+}
+
+function restorePreviewBlobImages(previewContent: HTMLElement) {
+  previewContent.querySelectorAll<HTMLImageElement>(`img[${PREVIEW_BLOB_SOURCE_ATTRIBUTE}]`).forEach((image) => {
+    const source = image.getAttribute(PREVIEW_BLOB_SOURCE_ATTRIBUTE);
+
+    if (source?.startsWith('blob:') && image.getAttribute('src') !== source) {
+      image.setAttribute('src', source);
+    }
+  });
+}
 
 type Props = {
   initialValue: string | null;
@@ -80,7 +108,7 @@ export default function ToastEditorClient({
       return;
     }
 
-    onHtmlChange(instance.getHTML());
+    onHtmlChange(removePreviewBlobSourceAttributes(instance.getHTML()));
     onMarkdownChange(instance.getMarkdown());
   }
 
@@ -187,6 +215,12 @@ export default function ToastEditorClient({
       return;
     }
 
+    restorePreviewBlobImages(previewContent);
+
+    if (!footnoteEnabled) {
+      return;
+    }
+
     previewElement.querySelector(':scope > section.footnotes')?.remove();
 
     const notes = numberFootnotes(previewContent);
@@ -211,6 +245,7 @@ export default function ToastEditorClient({
         theme={themeMode === 'dark' ? 'dark' : undefined}
         toolbarItems={toolbarItems}
         plugins={plugins}
+        customHTMLRenderer={previewHTMLRenderer}
         hooks={
           onUploadImage
             ? {
@@ -239,7 +274,7 @@ export default function ToastEditorClient({
         }
         onChange={syncEditorValue}
         onBeforePreviewRender={footnoteEnabled ? markFootnotes : undefined}
-        onAfterPreviewRender={footnoteEnabled ? handleAfterPreviewRender : undefined}
+        onAfterPreviewRender={handleAfterPreviewRender}
       />
       {mapEnabled ? (
         <KakaoMapDialog open={isMapDialogOpen} onClose={() => setIsMapDialogOpen(false)} onSelect={handleMapSelect} />

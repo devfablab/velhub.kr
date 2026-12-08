@@ -15,6 +15,8 @@
 - [x] MUI Avatar를 쓰던 41개 파일을 공통 아바타 import로 교체
 - [x] 아바타 너비 기준 글꼴 크기 스타일 추가 (`src/app/globals.sass`)
 - [x] 마이허브 프로필을 `hub/shared/profile.tsx`로 옮기고 모든 마이허브 상단(탭 위)에 표시, 데이터는 `(hub)/layout.tsx`에서 조회, `personal.tsx` 삭제
+- [x] 에디터 마크다운 미리보기에서 저장 전 이미지(blob 주소)가 깨지던 문제 수정 (`src/components/editor/ToastEditorClient.tsx`)
+- [x] 미리보기용 속성이 저장 HTML에 섞이지 않게 정리, '해킹에 대처하는 우리의 자세' 본문 작성 후 DB 반영
 
 ## 12. 변경한 파일
 
