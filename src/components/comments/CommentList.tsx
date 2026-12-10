@@ -12,6 +12,7 @@ import DonationButton from '@/components/buttons/DonationButton';
 import SiteGuidelineActions from '@/components/buttons/SiteGuidelineActions';
 import CommentForm, { type CommentImageChange } from '@/components/comments/CommentForm';
 import CommentItem, { type CommentData } from '@/components/comments/CommentItem';
+import ReviewList, { useReviews } from '@/components/comments/ReviewList';
 import Avatar from '@/components/customUI/Avatar';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import Anchor from '../Anchor';
@@ -32,6 +33,7 @@ type Props = {
   initialData?: CommentsResponse | null;
   isPostDonationAvailable?: boolean;
   guidelineDialogData?: SiteGuidelineDialogData | null;
+  reviewVersion?: number;
 };
 
 type PollChoice = {
@@ -209,7 +211,10 @@ export default function CommentList({
   initialData,
   isPostDonationAvailable = false,
   guidelineDialogData,
+  reviewVersion,
 }: Props) {
+  const { reviews, canView: canViewReviews } = useReviews({ siteName, boardName, contentId, reviewVersion });
+  const [isShowingReviews, setIsShowingReviews] = useState(false);
   const [comments, setComments] = useState<CommentData[]>(initialData?.comments ?? []);
   const [mySelfAvatarUrl, setMySelfAvatarUrl] = useState(initialData?.mySelfAvatarUrl ?? '');
   const [mySelfName, setMySelfName] = useState(initialData?.mySelfName ?? '');
@@ -660,20 +665,37 @@ export default function CommentList({
         <div className={styles['comment-items-sorting']}>
           <button
             type="button"
-            className={`button small ${commentSort === 'popular' ? 'submit' : 'action'}`}
-            onClick={() => setCommentSort('popular')}
+            className={`button small ${!isShowingReviews && commentSort === 'popular' ? 'submit' : 'action'}`}
+            onClick={() => {
+              setIsShowingReviews(false);
+              setCommentSort('popular');
+            }}
           >
             인기순
           </button>
           <button
             type="button"
-            className={`button small ${commentSort === 'latest' ? 'submit' : 'action'}`}
-            onClick={() => setCommentSort('latest')}
+            className={`button small ${!isShowingReviews && commentSort === 'latest' ? 'submit' : 'action'}`}
+            onClick={() => {
+              setIsShowingReviews(false);
+              setCommentSort('latest');
+            }}
           >
             최신순
           </button>
+          {canViewReviews ? (
+            <button
+              type="button"
+              className={`button small ${isShowingReviews ? 'submit' : 'action'}`}
+              onClick={() => setIsShowingReviews(true)}
+            >
+              리뷰보기
+            </button>
+          ) : null}
         </div>
-        {sortedComments.length > 0 ? (
+        {isShowingReviews && canViewReviews ? (
+          <ReviewList reviews={reviews} />
+        ) : sortedComments.length > 0 ? (
           sortedComments.map((comment) => (
             <CommentItem
               key={comment.id}

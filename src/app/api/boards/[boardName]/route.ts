@@ -71,6 +71,8 @@ type PostRow = {
   images: unknown;
   youtube_id: string | null;
   ai_usage: string | null;
+  review_rating: number | string | null;
+  review_count: number | null;
 };
 
 type StigmaRow = {
@@ -289,7 +291,7 @@ async function getSeriesFilteredPostList({
   let postsQuery = supabaseAdmin
     .from('posts')
     .select(
-      'id, idx, series_idx, slug, subject, summary, content_simple, created_at, user_id, post_count, is_pin, board_id, prefix_id, series_id, poll, published_at, published_status, thumbnail_image, thumbnail_width, thumbnail_height, auto_og_image, images, youtube_id, ai_usage',
+      'id, idx, series_idx, slug, subject, summary, content_simple, created_at, user_id, post_count, is_pin, board_id, prefix_id, series_id, poll, published_at, published_status, thumbnail_image, thumbnail_width, thumbnail_height, auto_og_image, images, youtube_id, ai_usage, review_rating, review_count',
       { count: 'exact' },
     )
     .eq('site_id', siteId)
@@ -394,6 +396,7 @@ async function getSeriesFilteredPostList({
       created_at: post.created_at,
       author_name: authorMap.get(post.user_id) ?? '',
       post_count: Number(post.post_count ?? 0),
+      review_rating: Number(post.review_count ?? 0) > 0 ? Number(post.review_rating ?? 0) : null,
       is_pin: post.is_pin === true,
       board_key: board.board_key,
       board_label: board.board_label,

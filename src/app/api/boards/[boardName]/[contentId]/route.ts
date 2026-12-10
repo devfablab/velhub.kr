@@ -1241,7 +1241,7 @@ export async function GET(request: Request, context: RouteContext) {
     }
 
     const postColumns =
-      'id, slug, subject, summary, content_html, content_markdown, content_simple, preview_html, preview_markdown, edited_at, thumbnail_image, thumbnail_width, thumbnail_height, youtube_url, youtube_id, youtube_created_at, images, poll, hashtags, hashtag_ids, idx, series_idx, user_id, site_id, board_id, created_at, is_closed, is_wording_blinded, closed_by, closed_at, closed_message, categories, series_id, prefix_id, published_status, published_at, is_comment, post_count, is_pin, is_recommended, ai_usage, draw_type, draw_limit, draw_ends_at, is_closed, is_locked';
+      'id, slug, subject, summary, content_html, content_markdown, content_simple, preview_html, preview_markdown, edited_at, thumbnail_image, thumbnail_width, thumbnail_height, youtube_url, youtube_id, youtube_created_at, images, poll, hashtags, hashtag_ids, idx, series_idx, user_id, site_id, board_id, created_at, is_closed, is_wording_blinded, closed_by, closed_at, closed_message, categories, series_id, prefix_id, published_status, published_at, is_comment, post_count, is_pin, is_recommended, ai_usage, draw_type, draw_limit, draw_ends_at, is_closed, is_locked, review_rating, review_count';
     let post = await supabaseAdmin
       .from('posts')
       .select(postColumns)
@@ -1764,6 +1764,7 @@ export async function GET(request: Request, context: RouteContext) {
             ? normalizeImages(postData.images).slice(0, 1)
             : [],
         post_count: postCount,
+        review_rating: Number(postData.review_count ?? 0) > 0 ? Number(postData.review_rating ?? 0) : null,
         comment_provider: commentProvider,
         giscus_settings: giscusSettings,
         is_closed: postData.is_closed,

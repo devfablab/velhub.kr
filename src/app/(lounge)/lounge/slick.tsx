@@ -10,6 +10,7 @@ import Slider from 'react-slick';
 import { formatDate, formatTimeAgo } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
 import PostBadgeChips, { hasPostBadgeChips } from '@/components/service/blog/PostBadgeChips';
+import ReviewRating from '@/components/service/ReviewRating';
 import { SlickProps } from '../page';
 import styles from '@/app/page.module.sass';
 
@@ -299,6 +300,7 @@ export default function Slick({ sitesCreatedData, sitesHitsData, creatorLibrarie
                       <time>{formatTimeAgo(post.published_at)}</time>
                     </>
                   )}
+                  <ReviewRating rating={post.review_rating} valueComponent="span" />
                 </div>
               </Anchor>
             </div>

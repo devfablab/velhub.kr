@@ -103,7 +103,7 @@ export default async function Page(context: RouteContext) {
     '댓글 목록을 불러오지 못했습니다.',
   );
   const initial = await initialPromise;
-  if (initial.data?.content?.published_status === 'published') {
+  if (initial.data?.content?.published_status === 'published' && initial.data.content.can_view_paid_content !== false) {
     const readPromise = getSiteApiData(
       `/api/boards/${normalizedBoardName}/${contentId}/read?siteName=${normalizedSiteName}`,
       '읽은 글을 기록하지 못했습니다.',

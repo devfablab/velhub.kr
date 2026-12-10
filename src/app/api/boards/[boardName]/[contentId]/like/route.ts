@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { NOTIFICATION_TYPE } from '@/lib/notifications/types';
+import { canAccessSubscriptionSeriesComments, getCommentAccess } from '@/lib/payments/postCommentAccess';
 import { findSharedCoPostForSite } from '@/lib/service/site/blog/coPosts';
 import { refreshCommunityMemberLevel } from '@/lib/service/site/community/refreshMemberLevel';
 import verifySession from '@/lib/session/verifySession';
@@ -148,6 +149,19 @@ export async function PATCH(request: Request, context: RouteContext) {
         return NextResponse.json({ error: '좋아요를 취소하지 못했습니다.' }, { status: 500 });
       }
     } else {
+      const canLike = await canAccessSubscriptionSeriesComments({
+        supabaseAdmin,
+        siteId: targetPost.siteId,
+        boardId: targetPost.boardId,
+        postId: targetPost.postId,
+        stigmaId: userStigmaId,
+        isPrivileged: await getCommentAccess(targetPost.siteId, targetPost.boardId, userStigmaId, session.case),
+      });
+
+      if (!canLike) {
+        return NextResponse.json({ error: '구독하거나 소장한 글에만 좋아요를 누를 수 있습니다.' }, { status: 403 });
+      }
+
       const insertResult = await supabaseAdmin.from('post_likes').insert({
         user_id: userStigmaId,
         site_id: targetPost.siteId,

@@ -11,6 +11,7 @@ import AppIconAvatar from '@/components/customUI/AppIconAvatar';
 import Avatar from '@/components/customUI/Avatar';
 import OptimizedImage from '@/components/OptimizedImage';
 import PostBadgeChips, { hasPostBadgeChips } from '@/components/service/blog/PostBadgeChips';
+import ReviewRating from '@/components/service/ReviewRating';
 import type { ListProps, PostsResponse } from '../page';
 import styles from '@/app/page.module.sass';
 
@@ -624,6 +625,7 @@ export default function List({ orderType, postsApiPath, initialData, onPostsLoad
                     <time>{formatTimeAgo(post.published_at)}</time>
                     <VisibilityOutlinedIcon />
                     <time>{post.post_count}</time>
+                    <ReviewRating rating={post.review_rating} valueComponent="time" />
                   </div>
                 </div>
               </div>

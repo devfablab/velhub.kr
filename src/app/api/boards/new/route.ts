@@ -19,7 +19,7 @@ type RequestBody = {
   postType?: 'none' | 'prefix' | 'series' | null;
 };
 
-type BoardType = 'basic' | 'feed';
+type BoardType = 'basic' | 'gallery' | 'youtube' | 'feed';
 type MarkdownStatus = 'markdown_default' | 'markdown_on' | 'markdown_off';
 type WritePermission = 'member' | 'manager';
 
@@ -39,7 +39,7 @@ function hasInvalidBoardKeyCharacters(value: string) {
 }
 
 function isAllowedBoardType(value: string): value is BoardType {
-  return value === 'basic' || value === 'feed';
+  return value === 'basic' || value === 'gallery' || value === 'youtube' || value === 'feed';
 }
 
 function isAllowedMarkdownStatus(value: string): value is MarkdownStatus {
@@ -135,7 +135,11 @@ export async function POST(request: Request) {
       return Response.json({ error: '말머리/연재 설정이 유효하지 않습니다.' }, { status: 400 });
     }
 
-    if (boardType !== 'basic' && postType !== 'none') {
+    if (boardType === 'gallery' && postType === 'prefix') {
+      return Response.json({ error: '갤러리 게시판에서는 말머리를 설정할 수 없습니다.' }, { status: 400 });
+    }
+
+    if (boardType !== 'basic' && boardType !== 'gallery' && postType !== 'none') {
       return Response.json({ error: '해당 게시판 종류에서는 말머리와 연재를 설정할 수 없습니다.' }, { status: 400 });
     }
 

@@ -19,6 +19,7 @@ import PostCountTableList from '@/components/service/community/PostCountTableLis
 import SiteInfo from '@/components/service/community/SiteInfo';
 import TableList from '@/components/service/community/TableList';
 import UserInfo from '@/components/service/community/UserInfo';
+import ReviewRating, { formatReviewRating } from '@/components/service/ReviewRating';
 import { ServiceNoDataIcon } from '@/components/Svgs';
 import styles from '@/app/board.module.sass';
 
@@ -37,6 +38,7 @@ export type SeriesContentItem = {
   published_at: string | null;
   published_status: 'draft' | 'published';
   post_count: number;
+  review_rating?: number | null;
   series_idx: number | null;
   is_pin: boolean;
   ai_usage?: string | null;
@@ -165,6 +167,7 @@ function SeriesPostList({
                   <time>{formatTimeAgo(content.published_at ?? content.created_at)}</time>
                   {content.comment_count > 0 ? <span>댓글 {content.comment_count}</span> : null}
                   <span>조회 {content.post_count}</span>
+                  <ReviewRating rating={content.review_rating} variant="text" />
                 </div>
               </div>
             </Anchor>
@@ -219,6 +222,7 @@ function SeriesPostList({
                 <time>{formatTimeAgo(content.published_at ?? content.created_at)}</time>
                 {content.comment_count > 0 ? <span>댓글 {content.comment_count}</span> : null}
                 <span>조회 {content.post_count}</span>
+                <ReviewRating rating={content.review_rating} variant="text" />
               </div>
             </div>
           </Anchor>
@@ -264,6 +268,7 @@ function SeriesPostList({
                   <VisibilityOutlinedIcon aria-label="조회수" sx={{ width: 14, height: 14 }} />
                   {content.post_count}
                 </span>
+                <ReviewRating rating={content.review_rating} iconSx={{ width: 14, height: 14 }} />
               </div>
             </Anchor>
           </li>
@@ -280,6 +285,7 @@ function SeriesPostList({
         <col style={{ width: 127 }} />
         <col style={{ width: 77 }} />
         <col style={{ width: 67 }} />
+        <col style={{ width: 77 }} />
       </colgroup>
       <thead>
         <tr>
@@ -287,6 +293,7 @@ function SeriesPostList({
           <th className="long-cell">작성자</th>
           <th>{isCommunity ? '작성일' : '게시일'}</th>
           <th>조회수</th>
+          <th>평점</th>
         </tr>
       </thead>
       <tbody>
@@ -318,6 +325,7 @@ function SeriesPostList({
             </td>
             <td>{formatTimeAgo(content.published_at ?? content.created_at)}</td>
             <td>{content.post_count}</td>
+            <td>{formatReviewRating(content.review_rating) || '리뷰 없음'}</td>
           </tr>
         ))}
       </tbody>

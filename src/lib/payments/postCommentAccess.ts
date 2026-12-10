@@ -1,7 +1,12 @@
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
-import { hasValidBlogSubscription, hasValidSeriesSubscription } from '@/lib/payments/blogDonation';
+import {
+  hasValidBlogSubscription,
+  hasValidSeriesSubscription,
+  isValidBlogSubscription,
+} from '@/lib/payments/blogDonation';
 import { PAYMENT_STATUS, PAYMENT_TARGET_TYPE, PAYMENT_TYPE, SUBSCRIPTION_TYPE } from '@/lib/payments/types';
 import { canPlayBlogVideo } from '@/lib/service/site/blog/blogVideos.server';
+import { normalizeText } from '@/lib/utils';
 
 type SupabaseAdminClient = ReturnType<typeof getSupabaseAdmin>;
 
@@ -391,4 +396,184 @@ export async function canUploadBlogCommunityCommentImage({
   }
 
   return hasValidBlogSubscription({ supabaseAdmin, subscriberId: stigmaId, siteId });
+}
+
+export async function getCommentAccess(siteId: string, boardId: string, stigmaId: string | null, sessionCase: string) {
+  if (sessionCase === 'staff' || sessionCase === 'admin') {
+    return true;
+  }
+
+  const normalizedStigmaId = normalizeText(stigmaId);
+
+  if (!normalizedStigmaId) {
+    return false;
+  }
+
+  const supabaseAdmin = getSupabaseAdmin();
+
+  const membershipResult = await supabaseAdmin
+    .from('rhizome_stigmas')
+    .select('id, role')
+    .eq('site_id', siteId)
+    .eq('user_id', normalizedStigmaId)
+    .maybeSingle();
+
+  if (membershipResult.error || !membershipResult.data) {
+    return false;
+  }
+
+  if (membershipResult.data.role === 'owner') {
+    return true;
+  }
+
+  const communityResult = await supabaseAdmin.from('communities').select('id').eq('site_id', siteId).maybeSingle();
+
+  if (communityResult.error || !communityResult.data?.id) {
+    return false;
+  }
+
+  const manageRoleResult = await supabaseAdmin
+    .from('community_manage_role')
+    .select('role, board_id')
+    .eq('community_id', communityResult.data.id)
+    .eq('manager_id', membershipResult.data.id);
+
+  if (manageRoleResult.error) {
+    return false;
+  }
+
+  return (manageRoleResult.data ?? []).some((row) => {
+    const role = normalizeText(row.role);
+
+    if (role === 'community-manager' || role === 'board-manager') {
+      return true;
+    }
+
+    if (row.board_id === boardId && (role === 'board-general-manager' || role === 'board-assistant-manager')) {
+      return true;
+    }
+
+    return false;
+  });
+}
+
+export async function getLockedSubscriptionPostIds({
+  supabaseAdmin,
+  postIds,
+  stigmaId,
+  sessionCase,
+}: {
+  supabaseAdmin: SupabaseAdminClient;
+  postIds: string[];
+  stigmaId: string | null;
+  sessionCase: string;
+}) {
+  const lockedPostIds = new Set<string>();
+
+  if (!postIds.length || sessionCase === 'staff' || sessionCase === 'admin') {
+    return lockedPostIds;
+  }
+
+  const postsResult = await supabaseAdmin
+    .from('posts')
+    .select('id, site_id, board_id, series_id, user_id')
+    .in('id', postIds)
+    .not('series_id', 'is', null);
+
+  if (postsResult.error) {
+    throw new Error('글 정보를 확인하지 못했습니다.');
+  }
+
+  const seriesPosts = (postsResult.data ?? []).filter((post) => !stigmaId || post.user_id !== stigmaId);
+  const seriesIds = Array.from(new Set(seriesPosts.map((post) => post.series_id as string)));
+
+  if (!seriesIds.length) {
+    return lockedPostIds;
+  }
+
+  const [seriesResult, settingResult] = await Promise.all([
+    supabaseAdmin.from('board_series').select('id').in('id', seriesIds).eq('is_subscription', true),
+    supabaseAdmin
+      .from('subscription_settings')
+      .select('target_id')
+      .eq('target_type', PAYMENT_TARGET_TYPE.SERIES)
+      .eq('subscription_type', SUBSCRIPTION_TYPE.SUBSCRIPTION_SERIES)
+      .eq('is_enabled', true)
+      .in('target_id', seriesIds),
+  ]);
+
+  if (seriesResult.error || settingResult.error) {
+    throw new Error('연재 구독 설정을 확인하지 못했습니다.');
+  }
+
+  const enabledSeriesIds = new Set((settingResult.data ?? []).map((setting) => setting.target_id as string));
+  const lockedSeriesIds = new Set(
+    (seriesResult.data ?? []).map((series) => series.id as string).filter((id) => enabledSeriesIds.has(id)),
+  );
+  const candidatePosts = seriesPosts.filter((post) => lockedSeriesIds.has(post.series_id as string));
+
+  if (!candidatePosts.length) {
+    return lockedPostIds;
+  }
+
+  if (!stigmaId) {
+    candidatePosts.forEach((post) => lockedPostIds.add(post.id as string));
+    return lockedPostIds;
+  }
+
+  const [subscriptionResult, purchaseResult] = await Promise.all([
+    supabaseAdmin
+      .from('subscriptions')
+      .select('target_id, status, current_period_end, expired_at, past_due_started_at, created_at')
+      .eq('subscriber_user_id', stigmaId)
+      .eq('subscription_type', SUBSCRIPTION_TYPE.SUBSCRIPTION_SERIES)
+      .eq('target_type', PAYMENT_TARGET_TYPE.SERIES)
+      .in('target_id', Array.from(lockedSeriesIds))
+      .order('created_at', { ascending: false }),
+    supabaseAdmin
+      .from('payments')
+      .select('target_id')
+      .eq('buyer_user_id', stigmaId)
+      .eq('payment_type', PAYMENT_TYPE.PURCHASE_POST)
+      .eq('target_type', PAYMENT_TARGET_TYPE.POST)
+      .eq('status', PAYMENT_STATUS.PAID)
+      .in(
+        'target_id',
+        candidatePosts.map((post) => post.id as string),
+      ),
+  ]);
+
+  if (subscriptionResult.error || purchaseResult.error) {
+    throw new Error('구독 상태를 확인하지 못했습니다.');
+  }
+
+  const latestSubscriptionBySeriesId = new Map<string, (typeof subscriptionResult.data)[number]>();
+  for (const subscription of subscriptionResult.data ?? []) {
+    if (!latestSubscriptionBySeriesId.has(subscription.target_id as string)) {
+      latestSubscriptionBySeriesId.set(subscription.target_id as string, subscription);
+    }
+  }
+  const purchasedPostIds = new Set((purchaseResult.data ?? []).map((payment) => payment.target_id as string));
+  const managerAccessByBoard = new Map<string, Promise<boolean>>();
+
+  for (const post of candidatePosts) {
+    const postId = post.id as string;
+
+    if (purchasedPostIds.has(postId)) continue;
+    if (isValidBlogSubscription(latestSubscriptionBySeriesId.get(post.series_id as string))) continue;
+
+    const boardKey = `${post.site_id}:${post.board_id}`;
+    if (!managerAccessByBoard.has(boardKey)) {
+      managerAccessByBoard.set(
+        boardKey,
+        getCommentAccess(post.site_id as string, post.board_id as string, stigmaId, sessionCase),
+      );
+    }
+
+    if (await managerAccessByBoard.get(boardKey)) continue;
+
+    lockedPostIds.add(postId);
+  }
+
+  return lockedPostIds;
 }

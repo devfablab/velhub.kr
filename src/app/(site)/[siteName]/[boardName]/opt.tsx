@@ -38,6 +38,7 @@ import SiteInfo from '@/components/service/community/SiteInfo';
 import TableList from '@/components/service/community/TableList';
 import TableListMobile from '@/components/service/community/TableListMobile';
 import UserInfo from '@/components/service/community/UserInfo';
+import ReviewRating, { formatReviewRating } from '@/components/service/ReviewRating';
 import ScreenState from '@/components/service/ScreenState';
 import Container from '../menu';
 import styles from '@/app/board.module.sass';
@@ -84,6 +85,7 @@ type PostItem = {
   created_at: string;
   author_name: string;
   post_count: number;
+  review_rating?: number | null;
   is_pin: boolean;
   board_key: string;
   board_label: string;
@@ -930,6 +932,7 @@ export default function Opt({
                           <time>{formatTimeAgo(content.published_at ?? content.created_at)}</time>
                           {content.comment_count > 0 ? <span>댓글 {content.comment_count}</span> : null}
                           <span>조회 {content.post_count}</span>
+                          <ReviewRating rating={content.review_rating} variant="text" />
                         </div>
                       </div>
                     </div>
@@ -981,6 +984,7 @@ export default function Opt({
                         <time>{formatTimeAgo(content.published_at ?? content.created_at)}</time>
                         {content.comment_count > 0 ? <span>댓글 {content.comment_count}</span> : null}
                         <span>조회 {content.post_count}</span>
+                        <ReviewRating rating={content.review_rating} variant="text" />
                       </div>
                     </div>
                   </Anchor>
@@ -1010,6 +1014,7 @@ export default function Opt({
                         <span className={styles.item}>댓글 {content.comment_count}</span>
                       ) : null}
                       <span className={styles.item}>조회 {content.post_count}</span>
+                      <ReviewRating rating={content.review_rating} variant="text" className={styles.item} />
                       <Anchor href={getContentHref(content.slug)} className={styles.item}>
                         <span>더보기</span>
                         <ChevronRightRoundedIcon />
@@ -1066,6 +1071,7 @@ export default function Opt({
                         <time>{formatTimeAgo(content.published_at ?? content.created_at)}</time>
                         {content.comment_count > 0 ? <span>댓글 {content.comment_count}</span> : null}
                         <span>조회 {content.post_count}</span>
+                        <ReviewRating rating={content.review_rating} variant="text" />
                       </div>
                     </div>
                   </Anchor>
@@ -1131,6 +1137,7 @@ export default function Opt({
                             <VisibilityOutlinedIcon aria-label="조회수" sx={{ width: 14, height: 14 }} />
                             {content.post_count}
                           </span>
+                          <ReviewRating rating={content.review_rating} iconSx={{ width: 14, height: 14 }} />
                         </div>
                       </Anchor>
                     </li>
@@ -1144,6 +1151,7 @@ export default function Opt({
                     <col style={{ width: 127 }} />
                     <col style={{ width: 77 }} />
                     <col style={{ width: 67 }} />
+                    <col style={{ width: 77 }} />
                   </colgroup>
                   <thead>
                     <tr>
@@ -1151,6 +1159,7 @@ export default function Opt({
                       <th className="long-cell">작성자</th>
                       <th>{isCommunity ? '작성일' : '게시일'}</th>
                       <th>조회수</th>
+                      <th>평점</th>
                     </tr>
                   </thead>
 
@@ -1209,6 +1218,7 @@ export default function Opt({
                         <td className="long-cell">{renderAuthorName(content)}</td>
                         <td>{formatTimeAgo(content.published_at ?? content.created_at)}</td>
                         <td>{content.post_count}</td>
+                        <td>{formatReviewRating(content.review_rating) || '리뷰 없음'}</td>
                       </tr>
                     ))}
                   </tbody>

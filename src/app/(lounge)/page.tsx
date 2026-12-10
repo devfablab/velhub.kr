@@ -71,6 +71,7 @@ type GalleryPost = {
   image_width: number | null;
   image_height: number | null;
   post_count: number | null;
+  review_rating?: number | null;
   ai_usage?: string | null;
   promotion_badge?: string | null;
   series_badge?: string | null;
@@ -98,6 +99,7 @@ type YoutubePost = {
   youtube_id: string;
   youtube_created_at: string | null;
   post_count: number | null;
+  review_rating?: number | null;
   ai_usage?: string | null;
   promotion_badge?: string | null;
   series_badge?: string | null;
@@ -122,6 +124,7 @@ type FeedPost = {
   image_width: number | null;
   image_height: number | null;
   post_count: number | null;
+  review_rating?: number | null;
   ai_usage?: string | null;
   promotion_badge?: string | null;
   series_badge?: string | null;
@@ -146,6 +149,7 @@ type BasicOrBlogPost = {
   subject: string;
   content_html: string;
   post_count: number | null;
+  review_rating?: number | null;
   ai_usage?: string | null;
   promotion_badge?: string | null;
   series_badge?: string | null;

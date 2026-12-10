@@ -19,6 +19,7 @@ import OptimizedImage from '@/components/OptimizedImage';
 import BlogAdReportButton from '@/components/service/blog/BlogAdReportButton';
 import PostBadgeChips, { hasPostBadgeChips } from '@/components/service/blog/PostBadgeChips';
 import SiteProfile from '@/components/service/blog/SiteProfile';
+import ReviewRating from '@/components/service/ReviewRating';
 import ScreenState from '@/components/service/ScreenState';
 import Container from './menu';
 import styles from '@/app/board.module.sass';
@@ -548,6 +549,7 @@ function BlogRecentPosts({ boardName, siteName }: { boardName: string; siteName:
                     <time>{formatTimeAgo(post.published_at ?? post.created_at)}</time>
                     {post.comment_count > 0 ? <span>댓글 {post.comment_count}</span> : null}
                     <span>조회 {post.post_count}</span>
+                    <ReviewRating rating={post.review_rating} variant="text" />
                   </div>
                 </div>
               </Anchor>

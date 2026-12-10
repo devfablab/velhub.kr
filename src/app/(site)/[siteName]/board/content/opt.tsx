@@ -57,6 +57,7 @@ import TableList from '@/components/service/community/TableList';
 import UserInfo from '@/components/service/community/UserInfo';
 import EmbeddedContentHtml from '@/components/service/EmbeddedContentHtml';
 import LinkPreview from '@/components/service/LinkPreview';
+import ReviewRating from '@/components/service/ReviewRating';
 import YoutubeEmbed, { type YoutubePlayerHandle } from '@/components/service/YoutubeEmbed';
 import YoutubeTimestampText from '@/components/service/YoutubeTimestampText';
 import Container from '../../menu';
@@ -176,6 +177,7 @@ type PostContent = {
   published_at: string | null;
   is_comment: boolean;
   post_count: number;
+  review_rating?: number | null;
   is_pin: boolean;
   author_name: string;
   author_avatar_url: string;
@@ -703,23 +705,25 @@ export default function Opt({
   const postActionButtons =
     content.published_status === 'published' ? (
       <>
-        <button
-          type="button"
-          className={`${styles.button} ${isLiked ? styles.active : ''}`}
-          onClick={() => void togglePostLike()}
-          disabled={isTogglingLike}
-          aria-label={isLiked ? '좋아요 취소' : '좋아요'}
-        >
-          {isTogglingLike ? (
-            <CircularProgress color="inherit" aria-label="좋아요 상태 저장중" size={24} />
-          ) : isLiked ? (
-            <FavoriteRoundedIcon />
-          ) : (
-            <FavoriteBorderRoundedIcon />
-          )}
-          <strong>좋아요</strong>
-          {likeCount > 0 ? <em aria-label="좋아요 갯수">{likeCount}</em> : null}
-        </button>
+        {content.can_view_paid_content !== false ? (
+          <button
+            type="button"
+            className={`${styles.button} ${isLiked ? styles.active : ''}`}
+            onClick={() => void togglePostLike()}
+            disabled={isTogglingLike}
+            aria-label={isLiked ? '좋아요 취소' : '좋아요'}
+          >
+            {isTogglingLike ? (
+              <CircularProgress color="inherit" aria-label="좋아요 상태 저장중" size={24} />
+            ) : isLiked ? (
+              <FavoriteRoundedIcon />
+            ) : (
+              <FavoriteBorderRoundedIcon />
+            )}
+            <strong>좋아요</strong>
+            {likeCount > 0 ? <em aria-label="좋아요 갯수">{likeCount}</em> : null}
+          </button>
+        ) : null}
         <button
           type="button"
           className={`${styles.button} ${isSaved ? styles.active : ''}`}
@@ -1064,6 +1068,7 @@ export default function Opt({
                       <span aria-label="조회수">
                         <VisibilityOutlinedIcon /> {postCount}
                       </span>
+                      <ReviewRating rating={content.review_rating} />
                     </div>
                   </div>
                 </div>
@@ -1498,6 +1503,7 @@ export default function Opt({
                       <span aria-label="조회수">
                         <VisibilityOutlinedIcon /> {postCount}
                       </span>
+                      <ReviewRating rating={content.review_rating} />
                     </div>
                   </div>
                   {canEdit ? (

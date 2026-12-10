@@ -114,7 +114,7 @@ export default async function Page(context: SearchContext) {
         )
     : getSiteGuidelineDialogData({ siteName: normalizedSiteName, target: 'blog-post' });
   const initial = await initialPromise;
-  if (initial.data?.content?.published_status === 'published') {
+  if (initial.data?.content?.published_status === 'published' && initial.data.content.can_view_paid_content !== false) {
     const readPromise = getSiteApiData(
       `/api/boards/${boardName.toLowerCase()}/${contentId}/read?siteName=${normalizedSiteName}`,
       '읽은 글을 기록하지 못했습니다.',

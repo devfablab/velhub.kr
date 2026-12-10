@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
+import { getLockedSubscriptionPostIds } from '@/lib/payments/postCommentAccess';
 import { getHubPostDisplayMap } from '@/lib/service/hub/postDisplay';
 import verifySession from '@/lib/session/verifySession';
 import { normalizeText } from '@/lib/utils';
@@ -36,15 +37,26 @@ export async function GET(request: Request) {
     if (readsResult.error) return Response.json({ error: '읽은 글 목록을 불러오지 못했습니다.' }, { status: 500 });
 
     const reads = (readsResult.data ?? []) as ReadRow[];
-    const postMap = await getHubPostDisplayMap({
-      postIds: reads.map((read) => read.post_id),
-      siteType,
-      viewerStigmaId: session.stigmaId,
-    });
+    const postIds = reads.map((read) => read.post_id);
+    const [postMap, lockedPostIds] = await Promise.all([
+      getHubPostDisplayMap({
+        postIds,
+        siteType,
+        viewerStigmaId: session.stigmaId,
+      }),
+      getLockedSubscriptionPostIds({
+        supabaseAdmin: getSupabaseAdmin(),
+        postIds,
+        stigmaId: session.stigmaId ?? null,
+        sessionCase: session.case,
+      }),
+    ]);
     const posts = reads.flatMap((read) => {
       const post = postMap.get(read.post_id);
 
-      return post && post.isPublished && !post.isClosed ? [{ id: read.id, date: read.read_at, post }] : [];
+      return post && post.isPublished && !post.isClosed && !lockedPostIds.has(read.post_id)
+        ? [{ id: read.id, date: read.read_at, post }]
+        : [];
     });
 
     return Response.json({ posts });

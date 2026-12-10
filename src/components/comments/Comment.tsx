@@ -6,6 +6,7 @@ import { DiscussionEmbed } from 'disqus-react';
 import type { SiteGuidelineDialogData } from '@/lib/site/siteGuidelines.server';
 import CommentList from '@/components/comments/CommentList';
 import type { CommentsResponse } from '@/components/comments/CommentList';
+import { ReviewPanel } from '@/components/comments/ReviewList';
 import SiteGuidelineActions from '../buttons/SiteGuidelineActions';
 
 type CommentProvider = 'none' | 'giscus' | 'disqus' | 'velhub';
@@ -39,6 +40,7 @@ type Props = {
   isPostDonationAvailable?: boolean;
   canViewSubscriptionComments?: boolean;
   guidelineDialogData?: SiteGuidelineDialogData | null;
+  reviewVersion?: number;
 };
 
 const DISQUS_SHORTNAME = process.env.NEXT_PUBLIC_DISQUS_SHORTNAME ?? '';
@@ -59,6 +61,7 @@ export default function Comment({
   isPostDonationAvailable = false,
   canViewSubscriptionComments = true,
   guidelineDialogData,
+  reviewVersion = 0,
 }: Props) {
   const disqusUrl = useMemo(() => {
     if (typeof window === 'undefined') {
@@ -68,8 +71,11 @@ export default function Comment({
     return `${window.location.origin}/${siteName}/${boardName}/${slug}`;
   }, [siteName, boardName, slug]);
 
+  const reviewProps = { siteName, boardName, contentId, reviewVersion };
+  const reviewPanel = <ReviewPanel {...reviewProps} />;
+
   if (!canViewSubscriptionComments) {
-    return null;
+    return reviewPanel;
   }
 
   if (boardName === 'b') {
@@ -86,55 +92,60 @@ export default function Comment({
           initialData={initialData}
           isPostDonationAvailable={isPostDonationAvailable}
           guidelineDialogData={guidelineDialogData}
+          reviewVersion={reviewVersion}
         />
       );
     }
 
     if (commentProvider === 'giscus') {
       if (!giscusSettings?.repo || !giscusSettings.repoId || !giscusSettings.category || !giscusSettings.categoryId) {
-        return null;
+        return reviewPanel;
       }
 
       return (
-        <div className="paper">
-          <SiteGuidelineActions siteName={siteName} data={guidelineDialogData} />
-          <Giscus
-            id="comments"
-            repo={giscusSettings.repo as `${string}/${string}`}
-            repoId={giscusSettings.repoId}
-            category={giscusSettings.category}
-            categoryId={giscusSettings.categoryId}
-            mapping="pathname"
-            strict={giscusSettings.strict}
-            reactionsEnabled={giscusSettings.reactionsEnabled}
-            emitMetadata={giscusSettings.emitMetadata}
-            inputPosition={giscusSettings.inputPosition}
-            theme={themeMode === 'dark' ? 'dark' : 'light'}
-            lang="ko"
-            loading="lazy"
-          />
-        </div>
+        <ReviewPanel {...reviewProps}>
+          <div className="paper">
+            <SiteGuidelineActions siteName={siteName} data={guidelineDialogData} />
+            <Giscus
+              id="comments"
+              repo={giscusSettings.repo as `${string}/${string}`}
+              repoId={giscusSettings.repoId}
+              category={giscusSettings.category}
+              categoryId={giscusSettings.categoryId}
+              mapping="pathname"
+              strict={giscusSettings.strict}
+              reactionsEnabled={giscusSettings.reactionsEnabled}
+              emitMetadata={giscusSettings.emitMetadata}
+              inputPosition={giscusSettings.inputPosition}
+              theme={themeMode === 'dark' ? 'dark' : 'light'}
+              lang="ko"
+              loading="lazy"
+            />
+          </div>
+        </ReviewPanel>
       );
     }
 
     if (commentProvider === 'disqus' && (themeMode === 'dark' || themeMode === 'light') && title) {
       if (!DISQUS_SHORTNAME || !disqusUrl) {
-        return null;
+        return reviewPanel;
       }
 
       return (
-        <div className="paper" style={{ colorScheme: themeMode }}>
-          <SiteGuidelineActions siteName={siteName} data={guidelineDialogData} />
-          <DiscussionEmbed
-            shortname={DISQUS_SHORTNAME}
-            config={{
-              url: disqusUrl,
-              identifier: `${siteName}/${boardName}/${slug}`,
-              title,
-              language: 'ko',
-            }}
-          />
-        </div>
+        <ReviewPanel {...reviewProps}>
+          <div className="paper" style={{ colorScheme: themeMode }}>
+            <SiteGuidelineActions siteName={siteName} data={guidelineDialogData} />
+            <DiscussionEmbed
+              shortname={DISQUS_SHORTNAME}
+              config={{
+                url: disqusUrl,
+                identifier: `${siteName}/${boardName}/${slug}`,
+                title,
+                language: 'ko',
+              }}
+            />
+          </div>
+        </ReviewPanel>
       );
     }
   }
@@ -151,6 +162,7 @@ export default function Comment({
       initialData={initialData}
       isPostDonationAvailable={isPostDonationAvailable}
       guidelineDialogData={guidelineDialogData}
+      reviewVersion={reviewVersion}
     />
   );
 }

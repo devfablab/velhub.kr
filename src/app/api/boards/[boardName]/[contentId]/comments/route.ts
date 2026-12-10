@@ -3,7 +3,11 @@ import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
 import { NOTIFICATION_TYPE } from '@/lib/notifications/types';
 import { type BlogSubscriptionBadge, getBlogSubscriptionBadges } from '@/lib/payments/blogDonation';
-import { canAccessSubscriptionSeriesComments, canUploadPostCommentImage } from '@/lib/payments/postCommentAccess';
+import {
+  canAccessSubscriptionSeriesComments,
+  canUploadPostCommentImage,
+  getCommentAccess,
+} from '@/lib/payments/postCommentAccess';
 import {
   getCommentImageUrl,
   POST_COMMENT_IMAGE_BUCKET,
@@ -391,65 +395,6 @@ async function getUserDisplayInfo(siteId: string, boardId: string, userId: strin
     manageIcon,
     membershipBadge: badgeByUser.get(stigmaId || normalizedUserId) ?? null,
   };
-}
-
-async function getCommentAccess(siteId: string, boardId: string, stigmaId: string | null, sessionCase: string) {
-  if (sessionCase === 'staff' || sessionCase === 'admin') {
-    return true;
-  }
-
-  const normalizedStigmaId = normalizeText(stigmaId);
-
-  if (!normalizedStigmaId) {
-    return false;
-  }
-
-  const supabaseAdmin = getSupabaseAdmin();
-
-  const membershipResult = await supabaseAdmin
-    .from('rhizome_stigmas')
-    .select('id, role')
-    .eq('site_id', siteId)
-    .eq('user_id', normalizedStigmaId)
-    .maybeSingle();
-
-  if (membershipResult.error || !membershipResult.data) {
-    return false;
-  }
-
-  if (membershipResult.data.role === 'owner') {
-    return true;
-  }
-
-  const communityResult = await supabaseAdmin.from('communities').select('id').eq('site_id', siteId).maybeSingle();
-
-  if (communityResult.error || !communityResult.data?.id) {
-    return false;
-  }
-
-  const manageRoleResult = await supabaseAdmin
-    .from('community_manage_role')
-    .select('role, board_id')
-    .eq('community_id', communityResult.data.id)
-    .eq('manager_id', membershipResult.data.id);
-
-  if (manageRoleResult.error) {
-    return false;
-  }
-
-  return (manageRoleResult.data ?? []).some((row) => {
-    const role = normalizeText(row.role);
-
-    if (role === 'community-manager' || role === 'board-manager') {
-      return true;
-    }
-
-    if (row.board_id === boardId && (role === 'board-general-manager' || role === 'board-assistant-manager')) {
-      return true;
-    }
-
-    return false;
-  });
 }
 
 function isPollRow(value: unknown): value is PollRow {

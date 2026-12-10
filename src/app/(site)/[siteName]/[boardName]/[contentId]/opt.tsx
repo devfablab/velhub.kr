@@ -16,6 +16,7 @@ import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded
 import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded';
 import InfoOutlineRoundedIcon from '@mui/icons-material/InfoOutlineRounded';
 import PushPinRoundedIcon from '@mui/icons-material/PushPinRounded';
+import StarHalfRoundedIcon from '@mui/icons-material/StarHalfRounded';
 import TurnedInNotRoundedIcon from '@mui/icons-material/TurnedInNotRounded';
 import TurnedInRoundedIcon from '@mui/icons-material/TurnedInRounded';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
@@ -49,6 +50,7 @@ import SubscriptionButton from '@/components/buttons/SubscriptionButton';
 import type { SubscriptionStatusResponse } from '@/components/buttons/SubscriptionButton';
 import Comment from '@/components/comments/Comment';
 import type { CommentsResponse } from '@/components/comments/CommentList';
+import ReviewDialog from '@/components/comments/ReviewDialog';
 import Avatar from '@/components/customUI/Avatar';
 import ErrorScreen from '@/components/ErrorScreen';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
@@ -68,6 +70,7 @@ import TableList from '@/components/service/community/TableList';
 import UserInfo from '@/components/service/community/UserInfo';
 import EmbeddedContentHtml from '@/components/service/EmbeddedContentHtml';
 import LinkPreview from '@/components/service/LinkPreview';
+import ReviewRating from '@/components/service/ReviewRating';
 import YoutubeEmbed, { type YoutubePlayerHandle } from '@/components/service/YoutubeEmbed';
 import YoutubeTimestampText from '@/components/service/YoutubeTimestampText';
 import Container from '../../menu';
@@ -243,6 +246,7 @@ type PostContent = {
   comment_provider: CommentProvider;
   giscus_settings: GiscusSettings | null;
   post_count: number;
+  review_rating?: number | null;
   is_pin: boolean;
   is_recommended: boolean;
   ai_usage?: string | null;
@@ -517,6 +521,37 @@ export default function Opt({
   const router = useRouter();
   const [subscriptionMenuItem, setSubscriptionMenuItem] = useState<ReportMenuItem | null>(null);
   const [purchaseMenuItem, setPurchaseMenuItem] = useState<ReportMenuItem | null>(null);
+  const [canWriteReview, setCanWriteReview] = useState(false);
+  const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
+  const [reviewVersion, setReviewVersion] = useState(0);
+
+  useEffect(() => {
+    if (contentPublishedStatus !== 'published' && contentPublishedStatus !== 'unknown') {
+      return;
+    }
+
+    if (!boardName || !contentId || !siteName) {
+      return;
+    }
+
+    let isActive = true;
+
+    fetch(`/api/boards/${boardName}/${contentId}/reviews?siteName=${encodeURIComponent(siteName)}`, {
+      credentials: 'include',
+      cache: 'no-store',
+    })
+      .then((response) => (response.ok ? (response.json() as Promise<{ canWrite?: boolean }>) : null))
+      .then((result) => {
+        if (isActive) {
+          setCanWriteReview(result?.canWrite === true);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      isActive = false;
+    };
+  }, [boardName, contentId, contentPublishedStatus, siteName, reviewVersion]);
   const [isLiked, setIsLiked] = useState(initialData?.postActions?.isLiked === true);
   const [isSaved, setIsSaved] = useState(initialData?.postActions?.isSaved === true);
   const [likeCount, setLikeCount] = useState(initialData?.postActions?.likeCount ?? 0);
@@ -885,23 +920,25 @@ export default function Opt({
   const postActionButtons =
     (content.published_status === 'published' || content.published_status === 'unknown') && !isPage ? (
       <>
-        <button
-          type="button"
-          className={`${styles.button} ${isLiked ? styles.active : ''}`}
-          onClick={() => void togglePostLike()}
-          disabled={isTogglingLike}
-          aria-label={isLiked ? '좋아요 취소' : '좋아요'}
-        >
-          {isTogglingLike ? (
-            <CircularProgress color="inherit" aria-label="좋아요 상태 저장중" size={24} />
-          ) : isLiked ? (
-            <FavoriteRoundedIcon />
-          ) : (
-            <FavoriteBorderRoundedIcon />
-          )}
-          <strong>좋아요</strong>
-          {likeCount > 0 ? <em aria-label="좋아요 갯수">{likeCount}</em> : null}
-        </button>
+        {content.can_view_paid_content !== false ? (
+          <button
+            type="button"
+            className={`${styles.button} ${isLiked ? styles.active : ''}`}
+            onClick={() => void togglePostLike()}
+            disabled={isTogglingLike}
+            aria-label={isLiked ? '좋아요 취소' : '좋아요'}
+          >
+            {isTogglingLike ? (
+              <CircularProgress color="inherit" aria-label="좋아요 상태 저장중" size={24} />
+            ) : isLiked ? (
+              <FavoriteRoundedIcon />
+            ) : (
+              <FavoriteBorderRoundedIcon />
+            )}
+            <strong>좋아요</strong>
+            {likeCount > 0 ? <em aria-label="좋아요 갯수">{likeCount}</em> : null}
+          </button>
+        ) : null}
         <button
           type="button"
           className={`${styles.button} ${isSaved ? styles.active : ''}`}
@@ -1112,6 +1149,15 @@ export default function Opt({
       : []),
     ...(subscriptionMenuItem ? [subscriptionMenuItem] : []),
     ...(purchaseMenuItem ? [purchaseMenuItem] : []),
+    ...(canWriteReview && !isPage
+      ? [
+          {
+            label: '리뷰쓰기',
+            icon: <StarHalfRoundedIcon fontSize="small" />,
+            onClick: () => setIsReviewDialogOpen(true),
+          },
+        ]
+      : []),
     ...(canShowPostMoveButton
       ? [
           {
@@ -1330,6 +1376,7 @@ export default function Opt({
                         <span aria-label="조회수">
                           <VisibilityOutlinedIcon /> {postCount}
                         </span>
+                        <ReviewRating rating={content.review_rating} />
                       </div>
                     </div>
                   </div>
@@ -1828,6 +1875,7 @@ export default function Opt({
                         <span aria-label="조회수">
                           <VisibilityOutlinedIcon /> {postCount}
                         </span>
+                        <ReviewRating rating={content.review_rating} />
                       </div>
                     </div>
                     {canEdit ? (
@@ -1921,8 +1969,21 @@ export default function Opt({
               isPostDonationAvailable={content.is_post_donation_available === true}
               canViewSubscriptionComments={content.can_view_subscription_comments}
               guidelineDialogData={guidelineDialogData}
+              reviewVersion={reviewVersion}
             />
           ) : null}
+          <ReviewDialog
+            open={isReviewDialogOpen}
+            siteName={siteName}
+            boardName={boardName}
+            contentId={contentId}
+            onClose={() => setIsReviewDialogOpen(false)}
+            onCreated={() => {
+              setIsReviewDialogOpen(false);
+              setCanWriteReview(false);
+              setReviewVersion((version) => version + 1);
+            }}
+          />
 
           {!isPage ? (
             <>

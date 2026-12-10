@@ -90,6 +90,8 @@ type RawPostRow = {
   published_at: string | null;
   published_status: 'draft' | 'published' | 'unknown';
   post_count: number | null;
+  review_rating?: number | string | null;
+  review_count?: number | null;
   is_pin: boolean;
   is_recommended: boolean;
   ai_usage?: string | null;
@@ -138,6 +140,7 @@ export type PostListItem = {
   published_at: string | null;
   published_status: 'draft' | 'published' | 'unknown';
   post_count: number;
+  review_rating?: number | null;
   is_pin: boolean;
   is_recommended: boolean;
   ai_usage?: string | null;
@@ -160,7 +163,7 @@ export type GetPostListResult = {
 };
 
 const POST_SELECT =
-  'id, slug, subject, summary, content_html, content_markdown, content_simple, edited_at, created_at, idx, series_idx, board_id, site_id, user_id, is_closed, is_wording_blinded, closed_by, closed_at, closed_message, prefix_id, series_id, poll, published_at, published_status, post_count, is_pin, is_recommended, ai_usage, thumbnail_image, thumbnail_width, thumbnail_height, auto_og_image, images, youtube_id, is_locked';
+  'id, slug, subject, summary, content_html, content_markdown, content_simple, edited_at, created_at, idx, series_idx, board_id, site_id, user_id, is_closed, is_wording_blinded, closed_by, closed_at, closed_message, prefix_id, series_id, poll, published_at, published_status, post_count, is_pin, is_recommended, ai_usage, thumbnail_image, thumbnail_width, thumbnail_height, auto_og_image, images, youtube_id, is_locked, review_rating, review_count';
 
 function stripHtml(value: string | null) {
   const normalizedValue = normalizeText(value);
@@ -626,6 +629,7 @@ export async function getPostList({
       published_at: post.published_at,
       published_status: post.published_status,
       post_count: typeof post.post_count === 'number' ? Number(post.post_count) : 0,
+      review_rating: Number(post.review_count ?? 0) > 0 ? Number(post.review_rating ?? 0) : null,
       is_pin: post.is_pin === true,
       is_recommended: post.is_recommended === true,
       ai_usage: post.ai_usage ?? null,

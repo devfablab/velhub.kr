@@ -22,6 +22,8 @@ type PostRow = {
   images: unknown;
   like_count: number | null;
   post_count: number | null;
+  review_rating: number | string | null;
+  review_count: number | null;
   published_at: string;
   slug: string;
   subject: string | null;
@@ -57,7 +59,7 @@ type RhizomeInfo = {
 };
 
 const POST_SELECT =
-  'slug, subject, summary, content_html, content_markdown, content_simple, images, thumbnail_image, thumbnail_width, thumbnail_height, auto_og_image, youtube_id, youtube_url, youtube_created_at, published_at, post_count, like_count, board_id, user_id, ai_usage, site_id, series_id';
+  'slug, subject, summary, content_html, content_markdown, content_simple, images, thumbnail_image, thumbnail_width, thumbnail_height, auto_og_image, youtube_id, youtube_url, youtube_created_at, published_at, post_count, like_count, board_id, user_id, ai_usage, site_id, series_id, review_rating, review_count';
 
 // .in() 조건이 URL에 들어가므로 id 목록을 나눠서 조회
 const ID_CHUNK_SIZE = 200;
@@ -505,6 +507,7 @@ async function loadHomePosts(request: NextRequest) {
         author_avatar: avatar,
         published_at: post.published_at,
         post_count: post.post_count,
+        review_rating: Number(post.review_count ?? 0) > 0 ? Number(post.review_rating ?? 0) : null,
         ai_usage: rhizome?.site_type === 'blog' ? post.ai_usage : null,
         promotion_badge: getPostBadges(badgeMap, post.id).promotionBadge,
         series_badge: getPostBadges(badgeMap, post.id).seriesBadge,

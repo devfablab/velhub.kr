@@ -381,7 +381,7 @@ export default function HeaderSite() {
     return <SettingsBrightnessIcon />;
   }
 
-  const isSiteStaff = userProfile.globalRole === 'admin' || isStaffRole(userProfile.siteRole);
+  const isSiteStaff = isStaffRole(userProfile.siteRole);
   const isBlog = siteType === 'blog' ? true : false;
 
   if (!isMounted || !isReady) {

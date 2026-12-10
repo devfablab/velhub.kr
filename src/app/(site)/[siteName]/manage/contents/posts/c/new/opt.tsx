@@ -488,6 +488,22 @@ export default function Opt({
                         )}
                         일반 게시판
                       </MenuItem>
+                      <MenuItem value="gallery">
+                        {boardType === 'gallery' ? (
+                          <CheckRoundedIcon sx={{ width: 14, height: 14, marginRight: 1 }} />
+                        ) : (
+                          <i style={{ width: 14, height: 14, marginRight: 8 }} />
+                        )}
+                        갤러리 게시판
+                      </MenuItem>
+                      <MenuItem value="youtube">
+                        {boardType === 'youtube' ? (
+                          <CheckRoundedIcon sx={{ width: 14, height: 14, marginRight: 1 }} />
+                        ) : (
+                          <i style={{ width: 14, height: 14, marginRight: 8 }} />
+                        )}
+                        유튜브 게시판
+                      </MenuItem>
                       <MenuItem value="feed">
                         {boardType === 'feed' ? (
                           <CheckRoundedIcon sx={{ width: 14, height: 14, marginRight: 1 }} />

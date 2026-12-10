@@ -58,6 +58,8 @@ type PostRow = {
   published_at: string | null;
   published_status: 'draft' | 'published';
   post_count: number | null;
+  review_rating: number | string | null;
+  review_count: number | null;
   user_id: string;
   series_idx: number | null;
   is_pin: boolean;
@@ -302,6 +304,8 @@ export default async function Page(context: RouteContext) {
         published_at,
         published_status,
         post_count,
+        review_rating,
+        review_count,
         user_id,
         series_idx,
         is_pin,
@@ -402,6 +406,7 @@ export default async function Page(context: RouteContext) {
     published_at: post.published_at,
     published_status: post.published_status,
     post_count: Number(post.post_count ?? 0),
+    review_rating: Number(post.review_count ?? 0) > 0 ? Number(post.review_rating ?? 0) : null,
     series_idx: post.series_idx,
     is_pin: post.is_pin === true,
     ai_usage: post.ai_usage ?? null,
