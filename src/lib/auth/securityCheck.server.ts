@@ -57,6 +57,10 @@ const EMPTY_SECURITY_STATE: SecurityState = {
   isSettingsVerified: false,
 };
 
+function getRegionCountry(regionKey: string) {
+  return regionKey.split('-')[0];
+}
+
 function getSessionRecordKey(sessionId: string) {
   return `security:session:${sessionId}`;
 }
@@ -269,8 +273,10 @@ export async function getSecurityState(
 
   const knownContexts = await getKnownAccessContexts(sessionClaims.userId);
   const isFirstContext = knownContexts.regions.length === 0 && knownContexts.devices.length === 0;
+  const regionCountry = getRegionCountry(context.regionKey);
   const isKnownContext =
-    knownContexts.regions.includes(context.regionKey) && knownContexts.devices.includes(context.deviceKey);
+    knownContexts.regions.some((regionKey) => getRegionCountry(regionKey) === regionCountry) &&
+    knownContexts.devices.includes(context.deviceKey);
   const passwordSignedInAt = sessionClaims.passwordSignedInAt ?? null;
   const isFreshPasswordSession = Boolean(
     !record && passwordSignedInAt && now - passwordSignedInAt * 1000 < FRESH_PASSWORD_SIGN_IN_MS,
