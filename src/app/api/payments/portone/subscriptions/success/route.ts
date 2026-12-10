@@ -1,5 +1,6 @@
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { encrypt } from '@/lib/encryption/encrypt';
+import { schedulePaymentCompletionEmails } from '@/lib/notifications/paymentCompletionEmail';
 import { createNextMonthlyBillingPeriod, getBillingAnchorDay } from '@/lib/payments/billingPeriod';
 import { getPaymentCustomer } from '@/lib/payments/customer';
 import { enforceMinorPaymentControl } from '@/lib/payments/minorPaymentControl';
@@ -757,6 +758,14 @@ export async function POST(request: Request) {
       seriesId: subscriptionTarget.seriesId,
       siteOwnerStigmaId,
       amount: setting.price,
+    });
+
+    schedulePaymentCompletionEmails({
+      buyerStigmaId: session.stigmaId,
+      itemName: portOnePaymentResult.orderName || '구독',
+      amount: setting.price,
+      orderNo,
+      paidAt: portOnePaymentResult.approvedAt,
     });
 
     return Response.json({

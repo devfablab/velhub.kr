@@ -81,7 +81,48 @@ function getRevokedKey(userId: string) {
   return `security:revoked:${userId}`;
 }
 
-async function writeAccessLog(userId: string, headerList: HeaderReader, context: AccessContext) {
+const HIDDEN_REQUEST_HEADERS = [
+  'cookie',
+  'authorization',
+  'proxy-authorization',
+  'x-vercel-oidc-token',
+  'x-vercel-proxy-signature',
+];
+
+function getLoggedRequestHeaders(headerList: HeaderReader) {
+  const entries: [string, string][] = [];
+  const iterable = headerList as HeaderReader & { forEach?: (callback: (value: string, key: string) => void) => void };
+
+  iterable.forEach?.((value, key) => {
+    const name = key.toLowerCase();
+
+    if (!HIDDEN_REQUEST_HEADERS.includes(name) && !name.includes('token') && !name.includes('secret')) {
+      entries.push([name, value.slice(0, 1000)]);
+    }
+  });
+
+  return Object.fromEntries(entries.sort(([first], [second]) => first.localeCompare(second)));
+}
+
+type AccessLogEventType = 'sign_in' | 'new_device' | 'new_region' | 'settings_view';
+
+function getAccessContextChangeType(previousContextKey: string | undefined, contextKey: string): AccessLogEventType {
+  if (!previousContextKey) {
+    return 'sign_in';
+  }
+
+  const previousDeviceKey = previousContextKey.split('#')[1];
+  const deviceKey = contextKey.split('#')[1];
+
+  return previousDeviceKey === deviceKey ? 'new_region' : 'new_device';
+}
+
+async function writeAccessLog(
+  userId: string,
+  headerList: HeaderReader,
+  context: AccessContext,
+  eventType: AccessLogEventType,
+) {
   const { country, region } = getClientLocation(headerList);
   const insertResult = await getSupabaseAdmin()
     .from('stigma_access_logs')
@@ -91,6 +132,9 @@ async function writeAccessLog(userId: string, headerList: HeaderReader, context:
       country,
       region: country === 'KR' ? region : null,
       device_key: context.deviceKey,
+      user_agent: headerList.get('user-agent')?.slice(0, 1000) || null,
+      request_headers: getLoggedRequestHeaders(headerList),
+      event_type: eventType,
     });
 
   if (insertResult.error) {
@@ -135,7 +179,20 @@ async function logAccessContextChange(sessionClaims: SessionClaims, headerList: 
     settingsVerifiedUntil: record?.settingsVerifiedUntil ?? 0,
     lastLoggedContextKey: contextKey,
   });
-  await writeAccessLog(sessionClaims.userId, headerList, context);
+  await writeAccessLog(
+    sessionClaims.userId,
+    headerList,
+    context,
+    getAccessContextChangeType(record?.lastLoggedContextKey, contextKey),
+  );
+}
+
+export async function logSettingsView(sessionClaims: SessionClaims | null, headerList: HeaderReader) {
+  if (!sessionClaims?.userId) {
+    return;
+  }
+
+  await writeAccessLog(sessionClaims.userId, headerList, getAccessContext(headerList), 'settings_view');
 }
 
 function getEmailCodeHash(sessionId: string, code: string) {

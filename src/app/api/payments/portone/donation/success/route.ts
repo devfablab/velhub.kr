@@ -1,9 +1,7 @@
 import { NextRequest } from 'next/server';
-import { getMailFrom, getResendClient } from '@/lib/clients/resend';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
-import { createMailHtml } from '@/lib/notifications/mailTemplate';
+import { schedulePaymentCompletionEmails } from '@/lib/notifications/paymentCompletionEmail';
 import { hasValidBlogSubscription, hasValidSeriesSubscription } from '@/lib/payments/blogDonation';
-import { getPaymentCustomerName } from '@/lib/payments/customer';
 import { enforceMinorPaymentControl } from '@/lib/payments/minorPaymentControl';
 import { assertReadyPaymentOrder, completePaymentOrder, getPaymentOrder } from '@/lib/payments/paymentOrder';
 import {
@@ -84,8 +82,6 @@ type PortOnePaymentConfirmResult = {
   transactionId?: string | null;
   rawData?: unknown;
 };
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function validateDonationAmount(amount: number) {
   if (!Number.isInteger(amount)) {
@@ -328,59 +324,6 @@ async function getSeriesById({
   return seriesResult.data as SeriesRow;
 }
 
-async function sendDonationPaymentEmail({
-  email,
-  siteLabel,
-  boardLabel,
-  seriesLabel,
-  amount,
-}: {
-  email: string;
-  siteLabel: string;
-  boardLabel: string | null;
-  seriesLabel: string | null;
-  amount: number;
-}) {
-  const rows = [
-    ['사이트명', siteLabel],
-    ['게시판명', boardLabel],
-    ['연재명', seriesLabel],
-    ['후원 금액', `${amount.toLocaleString('ko-KR')}원`],
-  ]
-    .filter(([, value]) => Boolean(normalizeText(value)))
-    .map(
-      ([label, value]) =>
-        `<tr><th style="width:150px;padding:12px 16px;background-color:#181818;color:#ffffff;text-align:left;font-weight:700">${label}</th><td style="padding:12px 16px;border:1px solid #d7d7d7;color:#181818">${value}</td></tr>`,
-    )
-    .join('');
-
-  const sendResult = await getResendClient().emails.send({
-    from: getMailFrom(),
-    to: email,
-    subject: '[데브허브] 후원 결제가 완료되었습니다',
-    html: createMailHtml(
-      '후원 결제가 완료되었습니다',
-      `<table style="width:100%;border-collapse:collapse">${rows}</table><p>후원은 콘텐츠 구매나 구독이 아니며, 후원만으로 별도의 콘텐츠 열람 권한이나 혜택이 제공되지는 않습니다.</p><p>정상적으로 완료된 후원은 취소하거나 환불할 수 없습니다.</p>`,
-    ),
-  });
-
-  if (sendResult.error) {
-    throw new Error(sendResult.error.message || '후원 결제 완료 메일을 보내지 못했습니다.');
-  }
-}
-
-async function getDonationPaymentEmail(authUserId: string) {
-  try {
-    const paymentEmail = normalizeText(await getPaymentCustomerName(authUserId)).toLowerCase();
-
-    return EMAIL_PATTERN.test(paymentEmail) ? paymentEmail : null;
-  } catch (unknownError) {
-    console.error('[payments/donation] buyer payment email lookup error', unknownError);
-
-    return null;
-  }
-}
-
 export async function POST(request: NextRequest) {
   try {
     const session = await verifySession({ siteId: null });
@@ -584,21 +527,23 @@ export async function POST(request: NextRequest) {
     });
     await completePaymentOrder(supabaseAdmin, paymentOrder.id);
 
-    const buyerEmail = await getDonationPaymentEmail(session.authUserId);
-
-    if (buyerEmail) {
-      try {
-        await sendDonationPaymentEmail({
-          email: buyerEmail,
-          siteLabel: site.site_label,
-          boardLabel: board?.board_label ?? null,
-          seriesLabel: series?.series_label ?? null,
-          amount: confirmResult.totalAmount,
-        });
-      } catch (emailError) {
-        console.error('[payments/donation] completion email error', emailError);
-      }
-    }
+    schedulePaymentCompletionEmails({
+      buyerStigmaId: session.stigmaId,
+      title: '후원 결제가 완료되었습니다',
+      itemName: '후원',
+      amount: confirmResult.totalAmount,
+      orderNo: confirmResult.orderId,
+      paidAt: confirmResult.approvedAt,
+      rows: [
+        ['사이트명', site.site_label],
+        ['게시판명', board?.board_label ?? null],
+        ['연재명', series?.series_label ?? null],
+      ],
+      notes: [
+        '후원은 콘텐츠 구매나 구독이 아니며, 후원만으로 별도의 콘텐츠 열람 권한이나 혜택이 제공되지는 않습니다.',
+        '정상적으로 완료된 후원은 취소하거나 환불할 수 없습니다.',
+      ],
+    });
 
     return Response.json({
       ok: true,

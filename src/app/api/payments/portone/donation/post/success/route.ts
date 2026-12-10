@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { isAtLeast14 } from '@/lib/identity/age';
 import { getChorogonBirthDate } from '@/lib/identity/chorogon';
+import { schedulePaymentCompletionEmails } from '@/lib/notifications/paymentCompletionEmail';
 import { NOTIFICATION_TYPE } from '@/lib/notifications/types';
 import { hasValidSeriesSubscription } from '@/lib/payments/blogDonation';
 import { enforceMinorPaymentControl } from '@/lib/payments/minorPaymentControl';
@@ -156,11 +157,11 @@ export async function POST(request: NextRequest) {
     }
 
     const [siteResult, postResult] = await Promise.all([
-      supabaseAdmin.from('rhizomes').select('id, owner_id, is_shutdown').eq('id', siteId).maybeSingle(),
+      supabaseAdmin.from('rhizomes').select('id, site_label, owner_id, is_shutdown').eq('id', siteId).maybeSingle(),
       supabaseAdmin
         .from('posts')
         .select(
-          'id, site_id, board_id, user_id, series_id, published_status, is_closed, is_comment, draw_type, draw_limit',
+          'id, site_id, board_id, user_id, series_id, subject, published_status, is_closed, is_comment, draw_type, draw_limit',
         )
         .eq('id', postId)
         .eq('site_id', siteId)
@@ -236,6 +237,7 @@ export async function POST(request: NextRequest) {
       .maybeSingle();
     if (existingResult.error) throw new Error('결제 정보를 확인하지 못했습니다.');
     let paymentId = existingResult.data?.id as string | undefined;
+    let paidAt: string | null = null;
     if (!paymentId) {
       const payment = getPortOnePaymentFromResponse(await getPortOnePayment(paymentKey));
       assertPortOnePaidPayment(payment);
@@ -278,6 +280,7 @@ export async function POST(request: NextRequest) {
         .single();
       if (insertResult.error || !insertResult.data) throw new Error('후원 결제 내역을 저장하지 못했습니다.');
       paymentId = insertResult.data.id as string;
+      paidAt = approvedAt;
     }
 
     const [siteOwnerStigmaId, postAuthorStigmaId] = await Promise.all([
@@ -366,6 +369,20 @@ export async function POST(request: NextRequest) {
       }
     }
     await completePaymentOrder(supabaseAdmin, order.id);
+    if (paidAt) {
+      schedulePaymentCompletionEmails({
+        buyerStigmaId: session.stigmaId,
+        title: '후원 결제가 완료되었습니다',
+        itemName: '포스팅 후원',
+        amount,
+        orderNo,
+        paidAt,
+        rows: [
+          ['사이트명', site.site_label],
+          ['포스팅', post.subject],
+        ],
+      });
+    }
     return Response.json({ ok: true, paymentId });
   } catch (error) {
     return Response.json(

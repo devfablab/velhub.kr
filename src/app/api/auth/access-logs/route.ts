@@ -23,6 +23,13 @@ const KOREA_REGION_NAMES: Record<string, string> = {
   '52': '전북',
 };
 
+const EVENT_TYPE_NAMES: Record<string, string> = {
+  sign_in: '로그인',
+  new_device: '새 디바이스 접속',
+  new_region: '새 위치 접속',
+  settings_view: '개인설정 열람',
+};
+
 const BROWSER_NAMES: Record<string, string> = {
   kakaotalk: '카카오톡',
   'naver-app': '네이버 앱',
@@ -105,7 +112,7 @@ export async function GET() {
 
     const logResult = await getSupabaseAdmin()
       .from('stigma_access_logs')
-      .select('id, ip_address, country, region, device_key, created_at')
+      .select('id, ip_address, country, region, device_key, user_agent, request_headers, event_type, created_at')
       .eq('user_id', sessionClaims.userId)
       .order('created_at', { ascending: false })
       .limit(100);
@@ -119,9 +126,13 @@ export async function GET() {
         logs: (logResult.data ?? []).map((log) => ({
           id: log.id as string,
           createdAt: formatAccessDate(log.created_at as string),
+          eventType: EVENT_TYPE_NAMES[log.event_type as string] ?? '구분 없음 (구분 시작 전 기록)',
           location: getAccessLocation(log.country as string | null, log.region as string | null),
           device: getAccessDevice(log.device_key as string),
           ipAddress: (log.ip_address as string | null) ?? '알 수 없음',
+          userAgent: (log.user_agent as string | null) ?? '',
+          raw: `country=${log.country ?? 'null'} region=${log.region ?? 'null'} device=${log.device_key} ip=${log.ip_address ?? 'null'}`,
+          requestHeaders: log.request_headers ? JSON.stringify(log.request_headers, null, 2) : '',
         })),
       },
       { headers: { 'Cache-Control': 'no-store, max-age=0' } },

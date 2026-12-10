@@ -2,6 +2,7 @@ import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { encrypt } from '@/lib/encryption/encrypt';
 import { isAtLeast14 } from '@/lib/identity/age';
 import { getChorogonBirthDate } from '@/lib/identity/chorogon';
+import { schedulePaymentCompletionEmails } from '@/lib/notifications/paymentCompletionEmail';
 import { createNextMonthlyBillingPeriod, getBillingAnchorDay } from '@/lib/payments/billingPeriod';
 import { createCustomerKey, getPaymentCustomerName, getPaymentCustomerPhone } from '@/lib/payments/customer';
 import { enforceMinorPaymentControl } from '@/lib/payments/minorPaymentControl';
@@ -764,6 +765,14 @@ export async function POST(request: Request) {
       siteId: site.id,
       price: setting.price,
       billingMethod,
+    });
+
+    schedulePaymentCompletionEmails({
+      buyerStigmaId: session.stigmaId,
+      itemName: orderName,
+      amount: setting.price,
+      orderNo,
+      paidAt: portOnePaymentResult.approvedAt,
     });
 
     return Response.json({

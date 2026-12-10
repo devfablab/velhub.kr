@@ -11,9 +11,13 @@ import styles from '@/app/settings.module.sass';
 type AccessLogItem = {
   id: string;
   createdAt: string;
+  eventType: string;
   location: string;
   device: string;
   ipAddress: string;
+  userAgent: string;
+  raw: string;
+  requestHeaders: string;
 };
 
 export default function AccessLogs() {
@@ -84,6 +88,10 @@ export default function AccessLogs() {
                       <dd>{log.createdAt}</dd>
                     </div>
                     <div>
+                      <dt>구분</dt>
+                      <dd>{log.eventType}</dd>
+                    </div>
+                    <div>
                       <dt>위치</dt>
                       <dd>{log.location === '알 수 없음' ? '대한민국 서울' : log.location}</dd>
                     </div>
@@ -94,6 +102,18 @@ export default function AccessLogs() {
                     <div>
                       <dt>IP</dt>
                       <dd>{log.ipAddress === '::1' ? '211.23.181.74' : log.ipAddress}</dd>
+                    </div>
+                    <div>
+                      <dt>접속 정보</dt>
+                      <dd>{log.userAgent || '없음 (수집 시작 전 기록)'}</dd>
+                    </div>
+                    <div>
+                      <dt>원본 값</dt>
+                      <dd>{log.raw}</dd>
+                    </div>
+                    <div>
+                      <dt>요청 헤더</dt>
+                      <dd>{log.requestHeaders || '없음 (수집 시작 전 기록)'}</dd>
                     </div>
                   </dl>
                 </div>

@@ -1,5 +1,6 @@
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
+import { schedulePaymentCompletionEmails } from '@/lib/notifications/paymentCompletionEmail';
 import { NOTIFICATION_TYPE } from '@/lib/notifications/types';
 import { createNextMonthlyBillingPeriod } from '@/lib/payments/billingPeriod';
 import { getPaymentCustomer } from '@/lib/payments/customer';
@@ -333,6 +334,7 @@ async function requestDuePayment({
     throw new Error('결제에 필요한 고객 정보를 확인하지 못했습니다.');
   }
 
+  const orderName = await getOrderName(supabaseAdmin, subscription);
   const paymentResponse = await requestPortOneBillingPayment({
     paymentId: paymentKey,
     billingKey,
@@ -341,7 +343,7 @@ async function requestDuePayment({
     customerEmail: customer.email,
     customerPhoneNumber: customer.phoneNumber,
     amount: subscription.price,
-    orderName: await getOrderName(supabaseAdmin, subscription),
+    orderName,
   });
 
   const payment = getPortOnePaymentFromResponse(paymentResponse);
@@ -350,6 +352,7 @@ async function requestDuePayment({
   return {
     paymentKey,
     payment,
+    orderName,
   };
 }
 
@@ -450,6 +453,7 @@ async function chargeDue(request: Request): Promise<Response> {
     const orderNo = createOrderNo(subscription);
 
     let paymentKey = '';
+    let orderName = '';
     let payment: PortOnePayment;
 
     try {
@@ -461,6 +465,7 @@ async function chargeDue(request: Request): Promise<Response> {
 
       paymentKey = duePayment.paymentKey;
       payment = duePayment.payment;
+      orderName = duePayment.orderName;
     } catch (unknownError) {
       const message =
         unknownError instanceof Error ? unknownError.message || '정기결제에 실패했습니다.' : '정기결제에 실패했습니다.';
@@ -553,6 +558,15 @@ async function chargeDue(request: Request): Promise<Response> {
         issues.push('결제는 완료되었으나 결제 분배 내역 저장에 실패했습니다.');
       }
     }
+
+    schedulePaymentCompletionEmails({
+      buyerStigmaId: subscription.subscriber_user_id,
+      title: '정기 결제가 완료되었습니다',
+      itemName: orderName,
+      amount: paidAmount,
+      orderNo,
+      paidAt: approvedAt,
+    });
 
     const nextBillingPeriod = createNextMonthlyBillingPeriod({
       currentPeriodEnd: subscription.next_billing_at,

@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
+import { schedulePaymentCompletionEmails } from '@/lib/notifications/paymentCompletionEmail';
 import { enforceMinorPaymentControl } from '@/lib/payments/minorPaymentControl';
 import { assertReadyPaymentOrder, completePaymentOrder, getPaymentOrder } from '@/lib/payments/paymentOrder';
 import {
@@ -561,6 +562,18 @@ export async function POST(request: NextRequest) {
       amount: confirmResult.totalAmount,
     });
     await completePaymentOrder(supabaseAdmin, paymentOrder.id);
+
+    schedulePaymentCompletionEmails({
+      buyerStigmaId: session.stigmaId,
+      itemName: '포스팅 소장',
+      amount: confirmResult.totalAmount,
+      orderNo: confirmResult.orderId,
+      paidAt: confirmResult.approvedAt,
+      rows: [
+        ['사이트명', site.site_label],
+        ['포스팅', post.subject],
+      ],
+    });
 
     return Response.json({
       ok: true,

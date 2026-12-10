@@ -4,6 +4,7 @@ import { encrypt } from '@/lib/encryption/encrypt';
 import { isAtLeast14, isMinor } from '@/lib/identity/age';
 import { getChorogonBirthDate } from '@/lib/identity/chorogon';
 import { getMembershipPlanKey, getMembershipPrice, type MembershipFeatureKey } from '@/lib/memberships/catalog';
+import { schedulePaymentCompletionEmails } from '@/lib/notifications/paymentCompletionEmail';
 import { createNextMonthlyBillingPeriod, getBillingAnchorDay } from '@/lib/payments/billingPeriod';
 import { createCustomerKey, getPaymentCustomer } from '@/lib/payments/customer';
 import { createPaymentOrderNo as createOrderNo } from '@/lib/payments/orderNo';
@@ -336,6 +337,7 @@ export async function POST(request: Request) {
   const billingPeriod = createNextMonthlyBillingPeriod({ currentPeriodEnd: now, billingAnchorDay });
   const createdMembershipIds: string[] = [];
   const completedPaymentKeys: string[] = [];
+  const completedPayments: { orderName: string; amount: number; orderNo: string; paidAt: string | null }[] = [];
 
   const membershipChanges: MembershipChange[] = [];
   for (const membership of membershipsToCancel) {
@@ -458,7 +460,15 @@ export async function POST(request: Request) {
             })
           : null;
       if (billingPayment) completedPaymentKeys.push(billingPayment.paymentKey);
-      preparedPurchases.push({ purchase, amount, chargeAmount, orderNo, billingPayment, upgradePlan: changePlan });
+      preparedPurchases.push({
+        purchase,
+        amount,
+        chargeAmount,
+        orderName,
+        orderNo,
+        billingPayment,
+        upgradePlan: changePlan,
+      });
     }
 
     for (const [family, plan] of changePlans) {
@@ -540,7 +550,15 @@ export async function POST(request: Request) {
       await supabaseAdmin.from('membership_items').delete().eq('membership_id', membership.id);
       await supabaseAdmin.from('memberships').delete().eq('id', membership.id);
     }
-    for (const { purchase, amount, chargeAmount, orderNo, billingPayment, upgradePlan } of preparedPurchases) {
+    for (const {
+      purchase,
+      amount,
+      chargeAmount,
+      orderName,
+      orderNo,
+      billingPayment,
+      upgradePlan,
+    } of preparedPurchases) {
       const membershipResult = await supabaseAdmin
         .from('memberships')
         .insert({ user_id: currentStigma.stigmaId, membership_type: purchase.type })
@@ -591,6 +609,12 @@ export async function POST(request: Request) {
           .single();
         if (paymentResult.error) throw new Error('결제 정보를 저장하지 못했습니다.');
         paymentId = paymentResult.data.id;
+        completedPayments.push({
+          orderName,
+          amount: chargeAmount,
+          orderNo,
+          paidAt: getPortOnePaidAt(billingPayment.payment),
+        });
       }
 
       const subscriptionResult = await supabaseAdmin
@@ -635,6 +659,16 @@ export async function POST(request: Request) {
     );
     if (createdMembershipIds.length) await supabaseAdmin.from('memberships').delete().in('id', createdMembershipIds);
     return NextResponse.json({ error: '멤버십 결제에 실패했습니다.' }, { status: 500 });
+  }
+
+  for (const payment of completedPayments) {
+    schedulePaymentCompletionEmails({
+      buyerStigmaId: currentStigma.stigmaId,
+      itemName: payment.orderName,
+      amount: payment.amount,
+      orderNo: payment.orderNo,
+      paidAt: payment.paidAt,
+    });
   }
 
   return NextResponse.json({ ok: true });

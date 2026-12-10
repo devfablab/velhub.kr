@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
-import { getSecurityState } from '@/lib/auth/securityCheck.server';
+import { getSecurityState, logSettingsView } from '@/lib/auth/securityCheck.server';
 import { getSessionClaims } from '@/lib/session/server';
 import SecurityCheckGuard from '@/components/auth/SecurityCheck';
 import ChannelWorks from '@/components/ChannelWorks';
@@ -52,6 +52,13 @@ export default async function SettingsLayout({
   const needsSettingsCheck = Boolean(
     sessionClaims?.userId && (!securityState || (!securityState.needsAccessCheck && !securityState.isSettingsVerified)),
   );
+  const headerList = await headers();
+
+  if (sessionClaims?.userId && securityState && !securityState.needsAccessCheck && securityState.isSettingsVerified) {
+    await logSettingsView(sessionClaims, headerList).catch((error) => {
+      console.error('[settings-layout] settings view log error', error);
+    });
+  }
 
   return (
     <>

@@ -4,6 +4,7 @@ import { encrypt } from '@/lib/encryption/encrypt';
 import { isAtLeast14, isMinor } from '@/lib/identity/age';
 import { getChorogonBirthDate } from '@/lib/identity/chorogon';
 import { getMembershipPlanKey, getMembershipPrice, type MembershipFeatureKey } from '@/lib/memberships/catalog';
+import { schedulePaymentCompletionEmails } from '@/lib/notifications/paymentCompletionEmail';
 import { createNextMonthlyBillingPeriod, getBillingAnchorDay } from '@/lib/payments/billingPeriod';
 import { createCustomerKey, getPaymentCustomer } from '@/lib/payments/customer';
 import { enforceMinorPaymentControl } from '@/lib/payments/minorPaymentControl';
@@ -278,6 +279,7 @@ export async function POST(request: Request) {
   const billingPeriod = createNextMonthlyBillingPeriod({ currentPeriodEnd: now, billingAnchorDay });
   const createdMembershipIds: string[] = [];
   const completedPaymentKeys: string[] = [];
+  const completedPayments: { orderName: string; amount: number; orderNo: string; paidAt: string | null }[] = [];
 
   try {
     for (const purchase of normalizedPurchases) {
@@ -385,6 +387,7 @@ export async function POST(request: Request) {
         .update({ subscription_id: subscriptionResult.data.id })
         .eq('id', paymentResult.data.id);
       if (paymentUpdateResult.error) throw new Error('결제 구독 정보를 갱신하지 못했습니다.');
+      completedPayments.push({ orderName, amount, orderNo, paidAt: getPortOnePaidAt(billingPayment.payment) });
     }
   } catch {
     await Promise.all(
@@ -394,6 +397,16 @@ export async function POST(request: Request) {
     );
     if (createdMembershipIds.length) await supabaseAdmin.from('memberships').delete().in('id', createdMembershipIds);
     return NextResponse.json({ error: '멤버십 결제에 실패했습니다.' }, { status: 500 });
+  }
+
+  for (const payment of completedPayments) {
+    schedulePaymentCompletionEmails({
+      buyerStigmaId: currentStigma.stigmaId,
+      itemName: payment.orderName,
+      amount: payment.amount,
+      orderNo: payment.orderNo,
+      paidAt: payment.paidAt,
+    });
   }
 
   return NextResponse.json({ ok: true });
