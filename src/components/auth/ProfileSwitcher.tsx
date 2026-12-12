@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { Chip } from '@mui/material';
 import { switchProfile } from '@/lib/auth/profileSwitch';
+import Anchor from '@/components/Anchor';
 import Avatar from '@/components/customUI/Avatar';
 import styles from '@/app/header.module.sass';
 
@@ -19,28 +20,25 @@ export type SwitchableProfile = {
 type Props = {
   isLoggedIn: boolean;
   onBeforeSwitch?: () => void;
-  siteName?: string;
   children?: ReactNode;
 };
 
-const cachedProfiles = new Map<string, SwitchableProfile[]>();
+let cachedProfiles: SwitchableProfile[] | null = null;
 
-export function useSwitchableProfiles(enabled: boolean, siteName = '') {
-  const [profiles, setProfiles] = useState<SwitchableProfile[]>(() => cachedProfiles.get(siteName) ?? []);
-  const [isLoaded, setIsLoaded] = useState(() => cachedProfiles.has(siteName));
+export function useSwitchableProfiles(enabled: boolean) {
+  const [profiles, setProfiles] = useState<SwitchableProfile[]>(() => cachedProfiles ?? []);
+  const [isLoaded, setIsLoaded] = useState(() => cachedProfiles !== null);
 
   useEffect(() => {
     if (!enabled) return;
 
     let isCancelled = false;
 
-    const query = siteName ? `?siteName=${encodeURIComponent(siteName)}` : '';
-
-    fetch(`/api/account/profiles${query}`, { credentials: 'include' })
+    fetch('/api/account/profiles', { credentials: 'include' })
       .then((response) => (response.ok ? response.json() : { profiles: [] }))
       .then((data: { profiles?: SwitchableProfile[] }) => {
         const nextProfiles = data.profiles ?? [];
-        cachedProfiles.set(siteName, nextProfiles);
+        cachedProfiles = nextProfiles;
 
         if (!isCancelled) {
           setProfiles(nextProfiles);
@@ -54,7 +52,7 @@ export function useSwitchableProfiles(enabled: boolean, siteName = '') {
     return () => {
       isCancelled = true;
     };
-  }, [enabled, siteName]);
+  }, [enabled]);
 
   return { profiles, isLoaded };
 }
@@ -78,11 +76,11 @@ export function ProfileChips({ profile, isSwitching }: { profile: SwitchableProf
   );
 }
 
-export default function ProfileSwitcher({ isLoggedIn, onBeforeSwitch, siteName, children }: Props) {
-  const { profiles } = useSwitchableProfiles(isLoggedIn, siteName);
+export default function ProfileSwitcher({ isLoggedIn, onBeforeSwitch, children }: Props) {
+  const { profiles } = useSwitchableProfiles(isLoggedIn);
   const [switchingId, setSwitchingId] = useState<string | null>(null);
 
-  if (!isLoggedIn || profiles.length <= 1) {
+  if (!isLoggedIn || !profiles.length) {
     return children ?? null;
   }
 
@@ -119,6 +117,12 @@ export default function ProfileSwitcher({ isLoggedIn, onBeforeSwitch, siteName, 
           </span>
         </button>
       ))}
+      <Anchor href="/auth/sign-in" className={styles['VhiMenu-profile']} onClick={() => onBeforeSwitch?.()}>
+        <Avatar src={undefined} alt="" />
+        <span className={styles['VhiMenu-profile-info']}>
+          <em>프로필 추가하기</em>
+        </span>
+      </Anchor>
     </li>
   );
 }

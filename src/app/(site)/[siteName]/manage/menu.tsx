@@ -39,7 +39,6 @@ import { logoutCurrentProfile } from '@/lib/auth/profileSwitch';
 import { maskEmail, normalizeText } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
 import { useAuthState } from '@/components/auth/AuthStateProvider';
-import ProfileSwitcher from '@/components/auth/ProfileSwitcher';
 import AppIconAvatar from '@/components/customUI/AppIconAvatar';
 import Avatar from '@/components/customUI/Avatar';
 import BlogSearch from '@/components/header-groups/site/BlogSearch';
@@ -753,15 +752,13 @@ export default function Container({ pageTitle, pageBack, pageEnterance, menu, ch
                     </li>
 
                     {isLoggedIn ? (
-                      <ProfileSwitcher isLoggedIn={isLoggedIn} siteName={siteName}>
-                        <li className={styles['VhiMenu-profile']}>
-                          <Avatar src={userProfile.avatarUrl || '/broken-image.jpg'} alt={userProfile.name || ''} />
-                          <div className={styles['VhiMenu-profile-info']}>
-                            <em>{userProfile.name}</em>
-                            <span>{maskEmail(userProfile.email ?? '')}</span>
-                          </div>
-                        </li>
-                      </ProfileSwitcher>
+                      <li className={styles['VhiMenu-profile']}>
+                        <Avatar src={userProfile.avatarUrl || '/broken-image.jpg'} alt={userProfile.name || ''} />
+                        <div className={styles['VhiMenu-profile-info']}>
+                          <em>{userProfile.name}</em>
+                          <span>{maskEmail(userProfile.email ?? '')}</span>
+                        </div>
+                      </li>
                     ) : (
                       <li className={styles['VhiMenu-profile']}>
                         <Avatar src={undefined} alt="" />

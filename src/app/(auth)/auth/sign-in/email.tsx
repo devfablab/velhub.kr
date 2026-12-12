@@ -322,9 +322,7 @@ export default function EmailSignIn() {
       throw new LoginFlowError('로그인 세션 오류', '로그인 세션을 설정하지 못했습니다.\n잠시 후 다시 시도해 주세요.');
     }
 
-    if (isProfileSignIn) {
-      await parkCurrentProfile();
-    }
+    await parkCurrentProfile();
 
     const setSessionResult = await supabase.auth.setSession({
       access_token: signInResult.accessToken,

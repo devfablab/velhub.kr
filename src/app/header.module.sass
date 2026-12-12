@@ -481,6 +481,7 @@ header.header
         margin-bottom: 0
         background: transparent
         text-align: left
+        text-decoration: none
         position: relative
 
         &:not(:disabled):hover, &:not(:disabled):focus-visible
@@ -499,7 +500,7 @@ header.header
           html[data-theme="yellow-dark"] &
             border-top: 1px solid rgba(ds.$rgb-tertiary, .3)
 
-        &:first-of-type
+        &:is(button):first-of-type
           &::before
             display: none
 
@@ -966,6 +967,7 @@ header.header
         margin-bottom: 0
         background: transparent
         text-align: left
+        text-decoration: none
         position: relative
 
         &:not(:disabled):hover, &:not(:disabled):focus-visible
@@ -984,7 +986,7 @@ header.header
           html[data-theme="yellow-dark"] &
             border-top: 1px solid rgba(ds.$rgb-tertiary, .3)
 
-        &:first-of-type
+        &:is(button):first-of-type
           &::before
             display: none
 

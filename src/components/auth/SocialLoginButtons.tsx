@@ -38,7 +38,6 @@ export default function SocialLoginButtons({ excludeProviders = [] }: SocialLogi
   const inviteToken = searchParams.get('inviteToken')?.trim() ?? '';
   const siteName = searchParams.get('siteName')?.trim().toLowerCase() ?? '';
   const inviteType = searchParams.get('inviteType')?.trim().toLowerCase() ?? '';
-  const isProfileSignIn = searchParams.has('profile');
 
   const [errorMessage, setErrorMessage] = useState('');
   const [isErrorPopupOpen, setIsErrorPopupOpen] = useState(false);
@@ -79,9 +78,7 @@ export default function SocialLoginButtons({ excludeProviders = [] }: SocialLogi
         redirectUrl.searchParams.set('inviteType', inviteType);
       }
 
-      if (isProfileSignIn) {
-        await parkCurrentProfile();
-      }
+      await parkCurrentProfile();
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -128,9 +125,7 @@ export default function SocialLoginButtons({ excludeProviders = [] }: SocialLogi
         redirectUrl.searchParams.set('inviteType', inviteType);
       }
 
-      if (isProfileSignIn) {
-        await parkCurrentProfile();
-      }
+      await parkCurrentProfile();
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'github',
@@ -177,9 +172,7 @@ export default function SocialLoginButtons({ excludeProviders = [] }: SocialLogi
         redirectUrl.searchParams.set('inviteType', inviteType);
       }
 
-      if (isProfileSignIn) {
-        await parkCurrentProfile();
-      }
+      await parkCurrentProfile();
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'kakao',
@@ -222,9 +215,7 @@ export default function SocialLoginButtons({ excludeProviders = [] }: SocialLogi
       naverLoginUrl.searchParams.set('inviteType', inviteType);
     }
 
-    if (isProfileSignIn) {
-      await parkCurrentProfile();
-    }
+    await parkCurrentProfile();
 
     window.location.href = naverLoginUrl.toString();
   }

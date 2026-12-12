@@ -766,7 +766,7 @@ export async function proxy(request: NextRequest) {
   }
 
   if (pathname === '/auth/sign-in' || pathname === '/auth/sign-up' || pathname === '/auth') {
-    if (isLoggedIn && !(pathname === '/auth/sign-in' && request.nextUrl.searchParams.has('profile'))) {
+    if (isLoggedIn && pathname !== '/auth/sign-in') {
       return redirectWithPath(request, '/');
     }
   }
