@@ -15,6 +15,7 @@ export type ReviewItem = {
   content: string;
   isMine: boolean;
   isWordingBlinded: boolean;
+  profileName?: string | null;
 };
 
 export function useReviews({
@@ -136,7 +137,11 @@ export default function ReviewList({ reviews }: { reviews: ReviewItem[] }) {
               <span>{review.rating.toFixed(1)}</span>
             </span>
           </Tooltip>
-          {review.isMine ? <span className={styles['author-type']}>본인</span> : null}
+          {review.isMine ? (
+            <span className={styles['author-type']}>
+              {review.profileName ? `${review.profileName} 프로필로 작성` : '본인'}
+            </span>
+          ) : null}
         </div>
         <div className={styles['comment-content']}>
           {review.isMine && review.isWordingBlinded ? (

@@ -248,7 +248,7 @@ export async function POST(request: Request) {
 
   const supabaseAdmin = getSupabaseAdmin();
   const identityResult = await supabaseAdmin
-    .from('chorogons')
+    .from('profile_identities')
     .select('id, name, birth_date, birth_date_dummy, gender, identity_verified_at')
     .eq('user_id', currentStigma.stigmaId)
     .maybeSingle();

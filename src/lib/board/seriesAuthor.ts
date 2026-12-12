@@ -59,7 +59,7 @@ export async function canBeSeriesAuthor({
       .eq('is_approval', true)
       .neq('role', 'observer')
       .maybeSingle(),
-    supabaseAdmin.from('chorogons').select('id').eq('user_id', stigmaId).maybeSingle(),
+    supabaseAdmin.from('profile_identities').select('id').eq('user_id', stigmaId).maybeSingle(),
   ]);
 
   if (memberResult.error || !memberResult.data || identityResult.error || !identityResult.data) {

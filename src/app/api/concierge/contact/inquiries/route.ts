@@ -50,7 +50,7 @@ function isEligibleMinorDonationCancellation(birthDate: string | null, approvedA
 async function getBuyerBirthDate(stigmaId: string) {
   const db = getSupabaseAdmin();
   const { data, error } = await db
-    .from('chorogons')
+    .from('profile_identities')
     .select('birth_date, birth_date_dummy')
     .eq('user_id', stigmaId)
     .maybeSingle();

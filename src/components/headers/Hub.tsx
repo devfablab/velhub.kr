@@ -21,9 +21,10 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import { getSupabaseBrowser } from '@/lib/clients/supabase';
+import { logoutCurrentProfile } from '@/lib/auth/profileSwitch';
 import { maskEmail } from '@/lib/utils';
 import { useAuthState } from '@/components/auth/AuthStateProvider';
+import ProfileSwitcher from '@/components/auth/ProfileSwitcher';
 import Avatar from '@/components/customUI/Avatar';
 import Anchor from '../Anchor';
 import PrimaryMenu from '../header-groups/hub/PrimaryMenu';
@@ -185,16 +186,11 @@ export default function HeaderHub() {
     handleCloseProfileMenu();
     handleCloseProfileDrawer();
 
-    const supabase = getSupabaseBrowser();
-    const signOutResult = await supabase.auth.signOut({
-      scope: 'local',
-    });
-
-    if (signOutResult.error) {
+    try {
+      await logoutCurrentProfile('/');
+    } catch {
       return;
     }
-
-    window.location.href = '/';
   }
 
   function renderThemeModeIcon() {
@@ -296,13 +292,15 @@ export default function HeaderHub() {
                 >
                   {isAuthenticated
                     ? [
-                        <li key="profile" className={styles['VhiMenu-profile']}>
-                          <Avatar src={userProfile.avatarUrl || '/broken-image.jpg'} alt={userProfile.name || ''} />
-                          <div className={styles['VhiMenu-profile-info']}>
-                            <em>{userProfile.name}</em>
-                            <span>{maskEmail(userProfile.email ?? '')}</span>
-                          </div>
-                        </li>,
+                        <ProfileSwitcher key="profile" isLoggedIn={isAuthenticated}>
+                          <li className={styles['VhiMenu-profile']}>
+                            <Avatar src={userProfile.avatarUrl || '/broken-image.jpg'} alt={userProfile.name || ''} />
+                            <div className={styles['VhiMenu-profile-info']}>
+                              <em>{userProfile.name}</em>
+                              <span>{maskEmail(userProfile.email ?? '')}</span>
+                            </div>
+                          </li>
+                        </ProfileSwitcher>,
                         <MenuItem key="lounge" onClick={handleCloseProfileMenu}>
                           <Anchor href="/">
                             <HomeOutlinedIcon fontSize="small" />

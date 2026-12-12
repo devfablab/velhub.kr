@@ -630,7 +630,7 @@ export async function POST(request: Request) {
     }
 
     const chorogonsResult = await supabaseAdmin
-      .from('chorogons')
+      .from('profile_identities')
       .select('birth_date, birth_date_dummy')
       .eq('user_id', session.stigmaId ?? '')
       .maybeSingle();

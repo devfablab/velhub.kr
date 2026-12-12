@@ -42,8 +42,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     .is('deleted_at', null)
     .maybeSingle();
   const { data: existingIdentity } = await db
-    .from('chorogons')
-    .select('parent_relationship_document_url')
+    .from('profile_identities')
+    .select('owner_id, parent_relationship_document_url')
     .eq('user_id', inquiry.requester_stigma_id)
     .maybeSingle();
   const documentPath = attachment?.storage_path ?? existingIdentity?.parent_relationship_document_url;
@@ -69,7 +69,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       parent_relationship_verified_at: new Date().toISOString(),
       parent_relationship_verified_by: admin.stigmaId,
     })
-    .eq('user_id', inquiry.requester_stigma_id);
+    .eq('user_id', existingIdentity?.owner_id ?? inquiry.requester_stigma_id);
 
   if (error) {
     console.error('update error:', error);

@@ -4,6 +4,7 @@ import { decrypt } from '@/lib/encryption/decrypt';
 import { NOTIFICATION_TYPE } from '@/lib/notifications/types';
 import verifySession from '@/lib/session/verifySession';
 import { getDisplayNameErrorMessage, normalizeDisplayName } from '@/lib/users/displayName';
+import { hasVerifiedIdentity } from '@/lib/users/profileLinks.server';
 import { normalizeText } from '@/lib/utils';
 
 type RequestBody = {
@@ -350,6 +351,13 @@ export async function POST(request: Request) {
 
     if (stigma.error || !stigma.data) {
       return Response.json({ error: '사용자 정보를 찾을 수 없습니다.' }, { status: 404 });
+    }
+
+    if (!(await hasVerifiedIdentity(stigma.data.id as string))) {
+      return Response.json(
+        { error: '커뮤니티에 가입하려면 본인인증이 필요합니다.', code: 'IDENTITY_REQUIRED' },
+        { status: 403 },
+      );
     }
 
     const fallbackNickname = stigma.data.user_name ? decrypt(stigma.data.user_name as string) : '';

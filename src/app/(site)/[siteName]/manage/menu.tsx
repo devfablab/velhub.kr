@@ -35,10 +35,11 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import { getSupabaseBrowser } from '@/lib/clients/supabase';
+import { logoutCurrentProfile } from '@/lib/auth/profileSwitch';
 import { maskEmail, normalizeText } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
 import { useAuthState } from '@/components/auth/AuthStateProvider';
+import ProfileSwitcher from '@/components/auth/ProfileSwitcher';
 import AppIconAvatar from '@/components/customUI/AppIconAvatar';
 import Avatar from '@/components/customUI/Avatar';
 import BlogSearch from '@/components/header-groups/site/BlogSearch';
@@ -577,16 +578,11 @@ export default function Container({ pageTitle, pageBack, pageEnterance, menu, ch
 
     handleCloseProfileDrawer();
 
-    const supabase = getSupabaseBrowser();
-    const signOutResult = await supabase.auth.signOut({
-      scope: 'local',
-    });
-
-    if (signOutResult.error) {
+    try {
+      await logoutCurrentProfile('/');
+    } catch {
       return;
     }
-
-    window.location.href = '/';
   }
 
   const isSiteStaff = userProfile.globalRole === 'admin' || isStaffRole(userProfile.siteRole);
@@ -757,13 +753,15 @@ export default function Container({ pageTitle, pageBack, pageEnterance, menu, ch
                     </li>
 
                     {isLoggedIn ? (
-                      <li className={styles['VhiMenu-profile']}>
-                        <Avatar src={userProfile.avatarUrl || '/broken-image.jpg'} alt={userProfile.name || ''} />
-                        <div className={styles['VhiMenu-profile-info']}>
-                          <em>{userProfile.name}</em>
-                          <span>{maskEmail(userProfile.email ?? '')}</span>
-                        </div>
-                      </li>
+                      <ProfileSwitcher isLoggedIn={isLoggedIn}>
+                        <li className={styles['VhiMenu-profile']}>
+                          <Avatar src={userProfile.avatarUrl || '/broken-image.jpg'} alt={userProfile.name || ''} />
+                          <div className={styles['VhiMenu-profile-info']}>
+                            <em>{userProfile.name}</em>
+                            <span>{maskEmail(userProfile.email ?? '')}</span>
+                          </div>
+                        </li>
+                      </ProfileSwitcher>
                     ) : (
                       <li className={styles['VhiMenu-profile']}>
                         <Avatar src={undefined} alt="" />

@@ -22,10 +22,11 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import { getSupabaseBrowser } from '@/lib/clients/supabase';
+import { logoutCurrentProfile } from '@/lib/auth/profileSwitch';
 import { maskEmail } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
 import { useAuthState } from '@/components/auth/AuthStateProvider';
+import ProfileSwitcher from '@/components/auth/ProfileSwitcher';
 import Avatar from '@/components/customUI/Avatar';
 import NotificationButton from '../buttons/NotificationButton';
 import PrimaryMenu from '../header-groups/concierge/PrimaryMenu';
@@ -201,16 +202,11 @@ export default function HeaderConcierge() {
     handleCloseProfileMenu();
     handleCloseProfileDrawer();
 
-    const supabase = getSupabaseBrowser();
-    const signOutResult = await supabase.auth.signOut({
-      scope: 'local',
-    });
-
-    if (signOutResult.error) {
+    try {
+      await logoutCurrentProfile('/');
+    } catch {
       return;
     }
-
-    window.location.href = '/';
   }
 
   function renderThemeModeIcon() {
@@ -363,13 +359,15 @@ export default function HeaderConcierge() {
             className={styles.VhiMenu}
           >
             {isLoggedIn ? (
-              <li className={styles['VhiMenu-profile']}>
-                <Avatar src={userProfile.avatarUrl || '/broken-image.jpg'} alt={userProfile.name || ''} />
-                <div className={styles['VhiMenu-profile-info']}>
-                  <em>{userProfile.name}</em>
-                  <span>{maskEmail(userProfile.email ?? '')}</span>
-                </div>
-              </li>
+              <ProfileSwitcher isLoggedIn={isLoggedIn}>
+                <li className={styles['VhiMenu-profile']}>
+                  <Avatar src={userProfile.avatarUrl || '/broken-image.jpg'} alt={userProfile.name || ''} />
+                  <div className={styles['VhiMenu-profile-info']}>
+                    <em>{userProfile.name}</em>
+                    <span>{maskEmail(userProfile.email ?? '')}</span>
+                  </div>
+                </li>
+              </ProfileSwitcher>
             ) : (
               <li className={styles['VhiMenu-profile']}>
                 <Avatar src={undefined} alt="" />

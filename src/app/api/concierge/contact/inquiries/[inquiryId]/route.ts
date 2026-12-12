@@ -23,7 +23,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ inquiryId:
     .maybeSingle();
   if (error || !data) return Response.json({ error: '문의를 찾을 수 없습니다.' }, { status: 404 });
   const { data: identity } = await db
-    .from('chorogons')
+    .from('profile_identities')
     .select('parent_relationship_verified_at')
     .eq('user_id', currentStigma.stigmaId)
     .maybeSingle();

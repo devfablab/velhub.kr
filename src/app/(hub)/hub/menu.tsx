@@ -38,10 +38,11 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import { getSupabaseBrowser } from '@/lib/clients/supabase';
+import { logoutCurrentProfile } from '@/lib/auth/profileSwitch';
 import { maskEmail } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
 import { useAuthState } from '@/components/auth/AuthStateProvider';
+import ProfileSwitcher from '@/components/auth/ProfileSwitcher';
 import Avatar from '@/components/customUI/Avatar';
 import { useHubHeader } from './shared/headerContext';
 import Profile from './shared/profile';
@@ -165,16 +166,11 @@ export default function Container({ pageTitle, pageBack, children }: ContainerPr
 
     handleCloseProfileDrawer();
 
-    const supabase = getSupabaseBrowser();
-    const signOutResult = await supabase.auth.signOut({
-      scope: 'local',
-    });
-
-    if (signOutResult.error) {
+    try {
+      await logoutCurrentProfile('/');
+    } catch {
       return;
     }
-
-    window.location.href = '/';
   }
 
   useEffect(() => {
@@ -236,13 +232,15 @@ export default function Container({ pageTitle, pageBack, children }: ContainerPr
                     </Tooltip>
                   </li>
 
-                  <li className={styles['VhiMenu-profile']}>
-                    <Avatar src={userProfile.avatarUrl || '/broken-image.jpg'} alt={userProfile.name || ''} />
-                    <div className={styles['VhiMenu-profile-info']}>
-                      <em>{userProfile.name}</em>
-                      <span>{maskEmail(userProfile.email ?? '')}</span>
-                    </div>
-                  </li>
+                  <ProfileSwitcher isLoggedIn={true}>
+                    <li className={styles['VhiMenu-profile']}>
+                      <Avatar src={userProfile.avatarUrl || '/broken-image.jpg'} alt={userProfile.name || ''} />
+                      <div className={styles['VhiMenu-profile-info']}>
+                        <em>{userProfile.name}</em>
+                        <span>{maskEmail(userProfile.email ?? '')}</span>
+                      </div>
+                    </li>
+                  </ProfileSwitcher>
 
                   <ListSubheader className={styles['VhiDrawer-subheader']}>화면모드 설정</ListSubheader>
                   <div className={styles['theme-buttons']}>

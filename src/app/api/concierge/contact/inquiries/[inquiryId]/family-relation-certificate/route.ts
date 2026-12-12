@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { encrypt } from '@/lib/encryption/encrypt';
 import { extractVerifiedIdentity, getPortOneIdentityVerification } from '@/lib/identity/portone';
 import { getCurrentStigma } from '@/lib/session/utils';
+import { getRepresentativeId } from '@/lib/users/profileLinks.server';
 
 const bucket = 'family-relation-certificates';
 const maxFileSize = 10 * 1024 * 1024;
@@ -163,7 +164,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const { error: identityUpdateError } = await supabaseAdmin
       .from('chorogons')
       .update(updatePayload)
-      .eq('user_id', currentStigma.stigmaId);
+      .eq('user_id', await getRepresentativeId(currentStigma.stigmaId));
 
     if (identityUpdateError) {
       console.error('identityUpdateError:', identityUpdateError);

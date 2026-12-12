@@ -4,6 +4,7 @@ import { encrypt } from '@/lib/encryption/encrypt';
 import { isAtLeast14, isMinor } from '@/lib/identity/age';
 import { getChorogonBirthDate } from '@/lib/identity/chorogon';
 import { getMembershipPlanKey, getMembershipPrice, type MembershipFeatureKey } from '@/lib/memberships/catalog';
+import { hasLinkedProfileMembership } from '@/lib/memberships/features';
 import { schedulePaymentCompletionEmails } from '@/lib/notifications/paymentCompletionEmail';
 import { createNextMonthlyBillingPeriod, getBillingAnchorDay } from '@/lib/payments/billingPeriod';
 import { createCustomerKey, getPaymentCustomer } from '@/lib/payments/customer';
@@ -156,7 +157,7 @@ export async function POST(request: Request) {
 
   const supabaseAdmin = getSupabaseAdmin();
   const identityResult = await supabaseAdmin
-    .from('chorogons')
+    .from('profile_identities')
     .select('id, name, birth_date, birth_date_dummy, gender, identity_verified_at')
     .eq('user_id', currentStigma.stigmaId)
     .maybeSingle();
@@ -235,6 +236,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: '선택한 결제수단을 확인하지 못했습니다.' }, { status: 400 });
   if (existingMembershipResult.error || ownedSiteResult.error)
     return NextResponse.json({ error: '멤버십 정보를 확인하지 못했습니다.' }, { status: 500 });
+
+  if (await hasLinkedProfileMembership(currentStigma.stigmaId)) {
+    return NextResponse.json(
+      { error: '연결된 프로필에서 이용 중인 멤버십이 있어 이 프로필에서도 그대로 이용할 수 있습니다.' },
+      { status: 400 },
+    );
+  }
 
   const existingTypes = new Set((existingMembershipResult.data ?? []).map((membership) => membership.membership_type));
   if (normalizedPurchases.some((purchase) => existingTypes.has(purchase.type))) {

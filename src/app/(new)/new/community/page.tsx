@@ -57,7 +57,7 @@ export default async function Page() {
 
   if (currentStigma) {
     const identityResult = await supabaseAdmin
-      .from('chorogons')
+      .from('profile_identities')
       .select('name, birth_date, birth_date_dummy, gender, identity_verified_at')
       .eq('user_id', currentStigma.stigmaId)
       .maybeSingle();

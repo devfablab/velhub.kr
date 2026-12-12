@@ -4,6 +4,7 @@ import { PAYMENT_STATUS, PAYMENT_TARGET_TYPE, PAYMENT_TYPE, SUBSCRIPTION_TYPE } 
 import { canPlayBlogVideo } from '@/lib/service/site/blog/blogVideos.server';
 import { findSharedCoPostByPostId, findSharedCoPostForSite } from '@/lib/service/site/blog/coPosts';
 import verifySession from '@/lib/session/verifySession';
+import { getLinkedProfiles } from '@/lib/users/profileLinks.server';
 import { normalizeText } from '@/lib/utils';
 import { hasWordingProfilerViolation } from '@/lib/wordingProfiler.server';
 
@@ -278,7 +279,11 @@ export async function GET(request: Request, context: RouteContext) {
     }
 
     const supabaseAdmin = getSupabaseAdmin();
+    const linkedProfiles = await getLinkedProfiles(stigmaId);
+    const groupIds = linkedProfiles.map((profile) => profile.stigmaId);
+    const profileNameById = new Map(linkedProfiles.map((profile) => [profile.stigmaId, profile.userName]));
     const isAuthor = target.postAuthorId === stigmaId;
+    const isGroupAuthor = Boolean(target.postAuthorId && groupIds.includes(target.postAuthorId));
     const isOperator = await isReviewOperator(supabaseAdmin, target, stigmaId, session.case);
     const canViewAll = isAuthor || isOperator;
 
@@ -287,18 +292,18 @@ export async function GET(request: Request, context: RouteContext) {
       .select('id, created_at, user_id, rating, content, is_wording_blinded')
       .eq('post_id', target.postId)
       .order('created_at', { ascending: false });
-    const reviewResult = canViewAll ? await reviewQuery : await reviewQuery.eq('user_id', stigmaId);
+    const reviewResult = canViewAll ? await reviewQuery : await reviewQuery.in('user_id', groupIds);
 
     if (reviewResult.error) {
       return Response.json({ error: '리뷰를 불러오지 못했습니다.' }, { status: 500 });
     }
 
     const reviewRows = ((reviewResult.data ?? []) as ReviewRow[]).filter(
-      (review) => !review.is_wording_blinded || review.user_id === stigmaId,
+      (review) => !review.is_wording_blinded || groupIds.includes(review.user_id),
     );
-    const hasMyReview = reviewRows.some((review) => review.user_id === stigmaId);
+    const hasMyReview = reviewRows.some((review) => groupIds.includes(review.user_id));
     const canWrite =
-      !isAuthor &&
+      !isGroupAuthor &&
       !isOperator &&
       !hasMyReview &&
       target.isPublished &&
@@ -313,8 +318,9 @@ export async function GET(request: Request, context: RouteContext) {
           createdAt: review.created_at,
           rating: review.rating,
           content: review.content,
-          isMine: review.user_id === stigmaId,
+          isMine: groupIds.includes(review.user_id),
           isWordingBlinded: review.is_wording_blinded,
+          profileName: groupIds.length > 1 ? (profileNameById.get(review.user_id) ?? null) : null,
         })),
       },
       { headers: { 'Cache-Control': 'no-store, max-age=0' } },
@@ -363,10 +369,37 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     const supabaseAdmin = getSupabaseAdmin();
+    const linkedProfiles = await getLinkedProfiles(stigmaId);
+    const groupIds = linkedProfiles.map((profile) => profile.stigmaId);
+    const groupReviewResult = await supabaseAdmin
+      .from('post_reviews')
+      .select('user_id')
+      .eq('post_id', target.postId)
+      .in('user_id', groupIds)
+      .limit(1)
+      .maybeSingle();
+
+    if (groupReviewResult.error) {
+      return Response.json({ error: '리뷰 정보를 확인하지 못했습니다.' }, { status: 500 });
+    }
+
+    if (groupReviewResult.data) {
+      const reviewedProfile = linkedProfiles.find((profile) => profile.stigmaId === groupReviewResult.data?.user_id);
+      return Response.json(
+        {
+          error:
+            reviewedProfile && reviewedProfile.stigmaId !== stigmaId
+              ? `${reviewedProfile.userName} 프로필로 이미 리뷰를 남긴 글입니다.`
+              : '이미 리뷰를 남긴 글입니다.',
+        },
+        { status: 409 },
+      );
+    }
+
     const isOperator = await isReviewOperator(supabaseAdmin, target, stigmaId, session.case);
 
     if (
-      target.postAuthorId === stigmaId ||
+      Boolean(target.postAuthorId && groupIds.includes(target.postAuthorId)) ||
       isOperator ||
       !target.isPublished ||
       target.isClosed ||

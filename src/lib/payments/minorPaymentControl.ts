@@ -10,7 +10,7 @@ export async function enforceMinorPaymentControl(
 ): Promise<MinorPaymentControlResult> {
   const db = getSupabaseAdmin();
   const { data: identity, error } = await db
-    .from('chorogons')
+    .from('profile_identities')
     .select('id, father_name, father_birth_date, mother_name, mother_birth_date')
     .eq('user_id', stigmaId)
     .maybeSingle();

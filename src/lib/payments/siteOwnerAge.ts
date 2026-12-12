@@ -82,7 +82,7 @@ export async function getSiteOwnerAgeStatus({
 
   const supabaseAdmin = getSupabaseAdmin();
   const chorogonResult = await supabaseAdmin
-    .from('chorogons')
+    .from('profile_identities')
     .select('birth_date, birth_date_dummy, identity_verified_at')
     .eq('user_id', ownerStigmaId)
     .maybeSingle();

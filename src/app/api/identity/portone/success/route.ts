@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
-import { decrypt } from '@/lib/encryption/decrypt';
 import { createLookupHash, encrypt } from '@/lib/encryption/encrypt';
 import { extractVerifiedIdentity, getPortOneIdentityVerification } from '@/lib/identity/portone';
 import {
@@ -8,7 +7,7 @@ import {
   consumeIdentityVerificationRequest,
 } from '@/lib/identity/verificationRequest';
 import { getSessionClaims } from '@/lib/session/server';
-import { maskEmail } from '@/lib/utils';
+import { createProfileLinkOffer } from '@/lib/users/profileLinks.server';
 
 type SuccessRequestBody = {
   identityVerificationId?: string;
@@ -24,43 +23,23 @@ async function findExistingVerifiedAccount(
   const conditions = [ciHash ? `ci_hash.eq.${ciHash}` : '', diHash ? `di_hash.eq.${diHash}` : ''].filter(Boolean);
 
   if (!conditions.length) {
-    return { exists: false, accountEmail: null, error: null };
+    return { ownerId: null, error: null };
   }
 
   const duplicateResult = await supabaseAdmin
     .from('chorogons')
     .select('user_id')
     .neq('user_id', userId)
+    .not('identity_verified_at', 'is', null)
     .or(conditions.join(','))
+    .limit(1)
     .maybeSingle();
 
   if (duplicateResult.error) {
-    return { exists: false, accountEmail: null, error: duplicateResult.error };
+    return { ownerId: null, error: duplicateResult.error };
   }
 
-  if (!duplicateResult.data) {
-    return { exists: false, accountEmail: null, error: null };
-  }
-
-  const stigmaResult = await supabaseAdmin
-    .from('stigmas')
-    .select('email')
-    .eq('id', duplicateResult.data.user_id)
-    .maybeSingle();
-
-  if (stigmaResult.error) {
-    return { exists: true, accountEmail: null, error: stigmaResult.error };
-  }
-
-  try {
-    return {
-      exists: true,
-      accountEmail: stigmaResult.data?.email ? decrypt(String(stigmaResult.data.email)) : null,
-      error: null,
-    };
-  } catch {
-    return { exists: true, accountEmail: null, error: null };
-  }
+  return { ownerId: (duplicateResult.data?.user_id as string | undefined) ?? null, error: null };
 }
 
 export async function POST(request: NextRequest) {
@@ -133,16 +112,26 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: '중복 본인인증 정보를 확인하지 못했습니다.' }, { status: 500 });
   }
 
-  if (duplicateIdentity.exists) {
+  if (duplicateIdentity.ownerId) {
     await consumeIdentityVerificationRequest(identityVerificationId, sessionClaims.userId);
-    return NextResponse.json(
-      {
-        message: duplicateIdentity.accountEmail
-          ? `이미 ${maskEmail(duplicateIdentity.accountEmail)} 계정에서 본인인증을 완료했습니다.`
-          : '이미 다른 계정에서 본인인증을 완료했습니다.',
-      },
-      { status: 409 },
-    );
+
+    try {
+      const linkOffer = await createProfileLinkOffer({
+        linkedId: stigma.id,
+        representativeId: duplicateIdentity.ownerId,
+      });
+
+      if (!linkOffer) {
+        return NextResponse.json({ message: '이미 다른 계정에서 본인인증을 완료했습니다.' }, { status: 409 });
+      }
+
+      return NextResponse.json({ message: '이미 본인인증을 완료한 계정이 있습니다.', linkOffer }, { status: 409 });
+    } catch (error) {
+      return NextResponse.json(
+        { message: error instanceof Error ? error.message : '본인인증한 계정 정보를 확인하지 못했습니다.' },
+        { status: 500 },
+      );
+    }
   }
 
   const now = new Date().toISOString();

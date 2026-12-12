@@ -30,7 +30,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   )
     return Response.json({ error: '현재 결제 방침을 선택할 수 있는 문의가 아닙니다.' }, { status: 400 });
   const { data: identity } = await db
-    .from('chorogons')
+    .from('profile_identities')
     .select('id, birth_date, birth_date_dummy, parent_relationship_verified_at')
     .eq('user_id', current.stigmaId)
     .maybeSingle();

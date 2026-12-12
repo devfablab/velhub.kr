@@ -21,6 +21,7 @@ import {
 import { getDisplayNameErrorMessage, limitDisplayNameInput, normalizeDisplayName } from '@/lib/users/displayName';
 import { maskEmail, normalizeText } from '@/lib/utils';
 import Anchor from '@/components/Anchor';
+import IdentityVerificationButton from '@/components/buttons/IdentityVerificationButton';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 
 type FormSubmitEvent = Parameters<NonNullable<JSX.IntrinsicElements['form']['onSubmit']>>[0];
@@ -87,6 +88,7 @@ export default function InviteAcceptance({
   const isLoggedIn = Boolean(initialData?.isLoggedIn);
   const isInvitedUser = Boolean(initialData?.isInvitedUser);
   const isAlreadyMember = Boolean(initialData?.isAlreadyMember);
+  const [needsIdentity, setNeedsIdentity] = useState(false);
   const [nickname, setNickname] = useState('');
   const [nicknameError, setNicknameError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -142,9 +144,14 @@ export default function InviteAcceptance({
         credentials: 'include',
         body: JSON.stringify({ nickname: trimmedNickname }),
       });
-      const result = (await response.json().catch(() => null)) as { siteName?: string; error?: string } | null;
+      const result = (await response.json().catch(() => null)) as {
+        siteName?: string;
+        error?: string;
+        code?: string;
+      } | null;
 
       if (!response.ok || !result?.siteName) {
+        if (result?.code === 'IDENTITY_REQUIRED') setNeedsIdentity(true);
         showError(result?.error || '초대 처리에 실패했습니다.');
         return;
       }
@@ -222,7 +229,8 @@ export default function InviteAcceptance({
               size="small"
               slotProps={{ htmlInput: { minLength: 2 } }}
             />
-            <Stack direction="row" justifyContent="flex-end">
+            <Stack direction="row" justifyContent="flex-end" gap={1.5}>
+              {needsIdentity ? <IdentityVerificationButton className="button medium action" /> : null}
               <button type="submit" className="button medium submit" disabled={isSubmitting}>
                 {isSubmitting ? <LoadingIndicator size={20} /> : null}
                 가입하기

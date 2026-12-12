@@ -5,7 +5,11 @@ export async function GET() {
   const current = await getCurrentStigma();
   if (!current) return Response.json({ mode: null });
   const db = getSupabaseAdmin();
-  const { data: identity } = await db.from('chorogons').select('id').eq('user_id', current.stigmaId).maybeSingle();
+  const { data: identity } = await db
+    .from('profile_identities')
+    .select('id')
+    .eq('user_id', current.stigmaId)
+    .maybeSingle();
   if (!identity) return Response.json({ mode: null });
   const today = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Seoul',

@@ -74,7 +74,10 @@ export async function GET(request: Request) {
     const userIds: string[] = [];
 
     if (chorogonIds.length > 0) {
-      const { data: chorogons } = await supabaseAdmin.from('chorogons').select('id, user_id').in('id', chorogonIds);
+      const { data: chorogons } = await supabaseAdmin
+        .from('profile_identities')
+        .select('id, user_id')
+        .in('id', chorogonIds);
 
       if (chorogons) {
         chorogons.forEach((c) => {

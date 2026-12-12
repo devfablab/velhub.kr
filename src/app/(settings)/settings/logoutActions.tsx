@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -21,14 +20,12 @@ import {
   useTheme,
   Tooltip,
 } from '@mui/material';
-import { getSupabaseBrowser } from '@/lib/clients/supabase';
+import { logoutAllProfiles, logoutCurrentProfile } from '@/lib/auth/profileSwitch';
 import { useAuthState } from '@/components/auth/AuthStateProvider';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import styles from '@/app/settings.module.sass';
 
 export default function LogoutActions() {
-  const router = useRouter();
-  const supabase = getSupabaseBrowser();
   const { isAuthServiceUnavailable } = useAuthState();
 
   const [isExpanded, setIsExpanded] = useState(false);
@@ -53,15 +50,7 @@ export default function LogoutActions() {
     setIsLoggingOutCurrentDevice(true);
 
     try {
-      const signOutResult = await supabase.auth.signOut({
-        scope: 'local',
-      });
-
-      if (signOutResult.error) {
-        throw new Error(signOutResult.error.message);
-      }
-
-      router.replace('/');
+      await logoutCurrentProfile('/');
     } catch (unknownError) {
       if (unknownError instanceof Error) {
         setErrorMessage(unknownError.message || '이 디바이스 로그아웃 중 오류가 발생했습니다.');
@@ -97,15 +86,8 @@ export default function LogoutActions() {
     setIsLoggingOutAllDevices(true);
 
     try {
-      const signOutResult = await supabase.auth.signOut({
-        scope: 'global',
-      });
-
-      if (signOutResult.error) {
-        throw new Error(signOutResult.error.message);
-      }
-
-      router.replace('/');
+      await logoutAllProfiles();
+      window.location.href = '/';
     } catch (unknownError) {
       if (unknownError instanceof Error) {
         setErrorMessage(unknownError.message || '모든 디바이스 로그아웃 중 오류가 발생했습니다.');

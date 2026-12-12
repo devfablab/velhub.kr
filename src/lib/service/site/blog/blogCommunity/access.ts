@@ -113,7 +113,7 @@ export async function getBlogCommunityEnablement(siteName: string) {
   const supabaseAdmin = getSupabaseAdmin();
   const identityResult = context.isOwner
     ? await supabaseAdmin
-        .from('chorogons')
+        .from('profile_identities')
         .select('identity_verified_at, birth_date, birth_date_dummy')
         .eq('user_id', context.ownerId)
         .maybeSingle()

@@ -2,6 +2,7 @@ import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
 import { getSessionClaims } from '@/lib/session/server';
 import { getDisplayNameErrorMessage, hasValidDisplayNameLength, normalizeDisplayName } from '@/lib/users/displayName';
+import { hasVerifiedIdentity } from '@/lib/users/profileLinks.server';
 import { normalizeText } from '@/lib/utils';
 
 type RouteContext = {
@@ -292,6 +293,13 @@ export async function POST(request: Request, context: RouteContext) {
 
     if (stigma.error || !stigma.data) {
       return Response.json({ error: '사용자 정보를 확인하지 못했습니다.' }, { status: 500 });
+    }
+
+    if (!(await hasVerifiedIdentity(stigma.data.id as string))) {
+      return Response.json(
+        { error: '커뮤니티에 가입하려면 본인인증이 필요합니다.', code: 'IDENTITY_REQUIRED' },
+        { status: 403 },
+      );
     }
 
     const currentEmail = stigma.data.email ? decrypt(stigma.data.email) : '';

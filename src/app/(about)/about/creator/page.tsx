@@ -150,7 +150,11 @@ async function getClosingState(): Promise<IntroClosingState> {
 
 async function hasSettlement(stigmaId: string) {
   const supabaseAdmin = getSupabaseAdmin();
-  const identityResult = await supabaseAdmin.from('chorogons').select('id').eq('user_id', stigmaId).maybeSingle();
+  const identityResult = await supabaseAdmin
+    .from('profile_identities')
+    .select('id')
+    .eq('user_id', stigmaId)
+    .maybeSingle();
 
   if (identityResult.error || !identityResult.data) {
     return false;

@@ -25,7 +25,7 @@ export async function getAuthorState(stigmaId: string): Promise<{ isAuthor: bool
   const supabaseAdmin = getSupabaseAdmin();
 
   const identityResult = await supabaseAdmin
-    .from('chorogons')
+    .from('profile_identities')
     .select('id, birth_date, birth_date_dummy')
     .eq('user_id', stigmaId)
     .maybeSingle();

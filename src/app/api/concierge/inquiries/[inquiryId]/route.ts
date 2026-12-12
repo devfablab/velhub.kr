@@ -65,7 +65,7 @@ export async function GET(_: NextRequest, context: RouteContext) {
   if (inquiry.inquiry_type === 'minor_purchase_cancellation') {
     const { data: identity } = inquiry.requester_stigma_id
       ? await supabaseAdmin
-          .from('chorogons')
+          .from('profile_identities')
           .select(
             'father_name, father_birth_date, mother_name, mother_birth_date, parent_relationship_document_url, parent_relationship_verified_at',
           )

@@ -18,7 +18,7 @@ export async function POST(_: Request, { params }: { params: Promise<{ inquiryId
     return Response.json({ error: '이미 결제 방침 선택을 요청했습니다.' }, { status: 400 });
   const { data: identity } = inquiry.requester_stigma_id
     ? await db
-        .from('chorogons')
+        .from('profile_identities')
         .select('parent_relationship_verified_at')
         .eq('user_id', inquiry.requester_stigma_id)
         .maybeSingle()

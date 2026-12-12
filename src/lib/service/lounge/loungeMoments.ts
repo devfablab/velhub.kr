@@ -315,7 +315,7 @@ const getMomentCreators = cache(async (): Promise<MomentCreator[]> => {
   const [loungeUsers, stigmasResult, identitiesResult] = await Promise.all([
     getUsersWithMembershipFeature(userIds, 'creator_lounge'),
     supabaseAdmin.from('stigmas').select('id, user_name, avatar').in('id', userIds),
-    supabaseAdmin.from('chorogons').select('id, user_id, birth_date, birth_date_dummy').in('user_id', userIds),
+    supabaseAdmin.from('profile_identities').select('id, user_id, birth_date, birth_date_dummy').in('user_id', userIds),
   ]);
 
   if (stigmasResult.error || identitiesResult.error) throw stigmasResult.error ?? identitiesResult.error;

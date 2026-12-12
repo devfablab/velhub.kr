@@ -6,6 +6,7 @@ import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import DevIdentityBypassModal from '@/components/modals/DevIdentityBypassModal';
 import IdentityAgreement from '@/components/modals/IdentityAgreement';
+import ProfileLinkOfferDialog, { type ProfileLinkOffer } from '@/components/modals/ProfileLinkOfferDialog';
 import PopupMessage from '@/components/PopupMessage';
 
 type IdentityVerificationRequest = {
@@ -40,6 +41,16 @@ function getErrorTitle(error: unknown) {
     : null;
 }
 
+function getLinkOffer(error: unknown) {
+  if (typeof error !== 'object' || error === null || !('data' in error)) return null;
+
+  const data = (error as { data?: unknown }).data;
+
+  if (typeof data !== 'object' || data === null || !('linkOffer' in data)) return null;
+
+  return (data as { linkOffer: ProfileLinkOffer }).linkOffer;
+}
+
 function isMessageResponse(value: unknown): value is { message: string } {
   return (
     typeof value === 'object' &&
@@ -60,7 +71,7 @@ async function sendJson<T>(url: string, body?: unknown) {
 
   if (!response.ok) {
     const error = new Error(isMessageResponse(data) ? data.message : '요청 처리에 실패했습니다.');
-    Object.assign(error, { status: response.status });
+    Object.assign(error, { status: response.status, data });
     throw error;
   }
 
@@ -79,6 +90,21 @@ export default function IdentityVerificationButton({
   const [errorTitle, setErrorTitle] = useState<string | null>(null);
   const [bypassModalOpen, setBypassModalOpen] = useState(false);
   const [pendingRequest, setPendingRequest] = useState<IdentityVerificationRequest | null>(null);
+  const [linkOffer, setLinkOffer] = useState<ProfileLinkOffer | null>(null);
+
+  const showError = (error: unknown) => {
+    const offer = getLinkOffer(error);
+
+    if (offer) {
+      setAgreementOpen(false);
+      setLinkOffer(offer);
+      return;
+    }
+
+    setMessageKind('error');
+    setErrorTitle(getErrorTitle(error));
+    setMessage(getMessage(error));
+  };
 
   const handleVerify = async () => {
     if (isProcessing) return;
@@ -93,9 +119,7 @@ export default function IdentityVerificationButton({
         await executePortOne(request);
       }
     } catch (error) {
-      setMessageKind('error');
-      setErrorTitle(getErrorTitle(error));
-      setMessage(getMessage(error));
+      showError(error);
     } finally {
       setIsProcessing(false);
     }
@@ -124,9 +148,7 @@ export default function IdentityVerificationButton({
         await executePortOne(pendingRequest);
       }
     } catch (error) {
-      setMessageKind('error');
-      setErrorTitle(getErrorTitle(error));
-      setMessage(getMessage(error));
+      showError(error);
     } finally {
       setIsProcessing(false);
       setPendingRequest(null);
@@ -165,9 +187,7 @@ export default function IdentityVerificationButton({
       await sendJson('/api/identity/agreement', { type: 'identity' });
       await handleVerify();
     } catch (error) {
-      setMessageKind('error');
-      setErrorTitle(getErrorTitle(error));
-      setMessage(getMessage(error));
+      showError(error);
     }
   };
 
@@ -182,6 +202,15 @@ export default function IdentityVerificationButton({
         open={agreementOpen}
         onClose={() => setAgreementOpen(false)}
         onConfirm={() => void handleAgreementConfirm()}
+      />
+      <ProfileLinkOfferDialog
+        offer={linkOffer}
+        onClose={() => setLinkOffer(null)}
+        onLinked={() => window.location.reload()}
+        onRetry={() => {
+          setLinkOffer(null);
+          void handleVerify();
+        }}
       />
       <DevIdentityBypassModal
         open={bypassModalOpen}

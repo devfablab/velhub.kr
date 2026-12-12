@@ -30,7 +30,7 @@ function isAvailableSubscription(
 
 export async function getMembershipFeatures(stigmaId: string) {
   const supabaseAdmin = getSupabaseAdmin();
-  const membershipsResult = await supabaseAdmin.from('memberships').select('id').eq('user_id', stigmaId);
+  const membershipsResult = await supabaseAdmin.from('profile_memberships').select('id').eq('user_id', stigmaId);
 
   if (membershipsResult.error) {
     throw new Error('멤버십 정보를 확인하지 못했습니다.');
@@ -50,7 +50,11 @@ export async function getMembershipFeatures(stigmaId: string) {
       .eq('subscription_type', SUBSCRIPTION_TYPE.MEMBERSHIP)
       .eq('target_type', PAYMENT_TARGET_TYPE.MEMBERSHIP)
       .in('target_id', membershipIds),
-    supabaseAdmin.from('chorogons').select('birth_date, birth_date_dummy').eq('user_id', stigmaId).maybeSingle(),
+    supabaseAdmin
+      .from('profile_identities')
+      .select('birth_date, birth_date_dummy')
+      .eq('user_id', stigmaId)
+      .maybeSingle(),
   ]);
 
   if (itemsResult.error || subscriptionsResult.error || identityResult.error) {
@@ -86,6 +90,38 @@ export async function getMembershipFeatures(stigmaId: string) {
   );
 }
 
+export async function hasLinkedProfileMembership(stigmaId: string) {
+  const supabaseAdmin = getSupabaseAdmin();
+  const membershipsResult = await supabaseAdmin
+    .from('profile_memberships')
+    .select('id')
+    .eq('user_id', stigmaId)
+    .neq('owner_id', stigmaId);
+
+  if (membershipsResult.error) {
+    throw new Error('멤버십 정보를 확인하지 못했습니다.');
+  }
+
+  const membershipIds = membershipsResult.data.map((membership) => membership.id);
+
+  if (membershipIds.length === 0) {
+    return false;
+  }
+
+  const subscriptionsResult = await supabaseAdmin
+    .from('subscriptions')
+    .select('status, current_period_end')
+    .eq('subscription_type', SUBSCRIPTION_TYPE.MEMBERSHIP)
+    .eq('target_type', PAYMENT_TARGET_TYPE.MEMBERSHIP)
+    .in('target_id', membershipIds);
+
+  if (subscriptionsResult.error) {
+    throw new Error('멤버십 정보를 확인하지 못했습니다.');
+  }
+
+  return subscriptionsResult.data.some((subscription) => isAvailableSubscription(subscription, { isMinorUser: false }));
+}
+
 export async function hasMembershipFeature(stigmaId: string, featureKey: MembershipFeatureKey) {
   return (await getMembershipFeatures(stigmaId)).has(featureKey);
 }
@@ -99,7 +135,7 @@ export async function getUsersWithMembershipFeature(stigmaIds: string[], feature
 
   const supabaseAdmin = getSupabaseAdmin();
   const membershipsResult = await supabaseAdmin
-    .from('memberships')
+    .from('profile_memberships')
     .select('id, user_id')
     .in('user_id', uniqueStigmaIds);
 
@@ -107,7 +143,11 @@ export async function getUsersWithMembershipFeature(stigmaIds: string[], feature
     throw new Error('멤버십 정보를 확인하지 못했습니다.');
   }
 
-  const membershipUserIds = new Map(membershipsResult.data.map((membership) => [membership.id, membership.user_id]));
+  const membershipUserIds = new Map<string, string[]>();
+
+  membershipsResult.data.forEach((membership) => {
+    membershipUserIds.set(membership.id, [...(membershipUserIds.get(membership.id) ?? []), membership.user_id]);
+  });
   const membershipIds = [...membershipUserIds.keys()];
 
   if (membershipIds.length === 0) {
@@ -122,7 +162,10 @@ export async function getUsersWithMembershipFeature(stigmaIds: string[], feature
       .eq('subscription_type', SUBSCRIPTION_TYPE.MEMBERSHIP)
       .eq('target_type', PAYMENT_TARGET_TYPE.MEMBERSHIP)
       .in('target_id', membershipIds),
-    supabaseAdmin.from('chorogons').select('user_id, birth_date, birth_date_dummy').in('user_id', uniqueStigmaIds),
+    supabaseAdmin
+      .from('profile_identities')
+      .select('user_id, birth_date, birth_date_dummy')
+      .in('user_id', uniqueStigmaIds),
   ]);
 
   if (itemsResult.error || subscriptionsResult.error || identitiesResult.error) {
@@ -135,7 +178,7 @@ export async function getUsersWithMembershipFeature(stigmaIds: string[], feature
   const availableMembershipIds = new Set(
     subscriptionsResult.data
       .filter((subscription) => {
-        const userId = membershipUserIds.get(subscription.target_id);
+        const userId = membershipUserIds.get(subscription.target_id)?.[0];
         return isAvailableSubscription(subscription, { isMinorUser: isMinorByUserId.get(userId ?? '') ?? false });
       })
       .map((subscription) => subscription.target_id),
@@ -162,10 +205,8 @@ export async function getUsersWithMembershipFeature(stigmaIds: string[], feature
   const usersWithFeature = new Set<string>();
 
   itemsResult.data.forEach((item) => {
-    const userId = membershipUserIds.get(item.membership_id);
-
-    if (availableMembershipIds.has(item.membership_id) && eligiblePlanIds.has(item.plan_id) && userId) {
-      usersWithFeature.add(userId);
+    if (availableMembershipIds.has(item.membership_id) && eligiblePlanIds.has(item.plan_id)) {
+      membershipUserIds.get(item.membership_id)?.forEach((userId) => usersWithFeature.add(userId));
     }
   });
 

@@ -96,7 +96,7 @@ export async function GET(request: Request) {
     const chorogonPromise = ownerId
       ? (async () => {
           return await supabaseAdmin
-            .from('chorogons')
+            .from('profile_identities')
             .select('birth_date, birth_date_dummy, identity_verified_at')
             .eq('user_id', ownerId)
             .maybeSingle();

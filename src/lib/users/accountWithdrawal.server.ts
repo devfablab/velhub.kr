@@ -2,6 +2,7 @@ import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { encrypt } from '@/lib/encryption/encrypt';
 import { cancelAccountRecurringPayments } from '@/lib/payments/cancelAccountRecurringPayments';
 import { callCommunityChatWorker } from '@/lib/service/site/community/communityChat';
+import { getLinkedProfiles } from '@/lib/users/profileLinks.server';
 
 export { ACCOUNT_WITHDRAWAL_GRACE_MS } from '@/lib/users/accountWithdrawal.shared';
 
@@ -27,6 +28,7 @@ type StigmaRow = {
   avatar: string | null;
   withdrawal_requested_at: string | null;
   withdrawal_status: string | null;
+  withdrawal_successor_id: string | null;
 };
 
 type MembershipRow = {
@@ -42,7 +44,7 @@ type MembershipRow = {
 };
 
 const STIGMA_COLUMNS =
-  'id, user_id, user_name, email, payment_email, payment_phone, bio, avatar, withdrawal_requested_at, withdrawal_status';
+  'id, user_id, user_name, email, payment_email, payment_phone, bio, avatar, withdrawal_requested_at, withdrawal_status, withdrawal_successor_id';
 
 async function getStigma(supabaseAdmin: SupabaseAdminClient, authUserId: string) {
   const stigmaResult = await supabaseAdmin
@@ -116,7 +118,61 @@ async function assertNoManagedSites(supabaseAdmin: SupabaseAdminClient, stigmaId
   }
 }
 
-export async function requestAccountWithdrawal(authUserId: string) {
+export async function getWithdrawalSuccessorCandidates(stigmaId: string) {
+  const profiles = await getLinkedProfiles(stigmaId);
+  const representative = profiles.find((profile) => profile.isRepresentative);
+
+  if (!representative || representative.stigmaId !== stigmaId) {
+    return [];
+  }
+
+  return profiles.filter((profile) => !profile.isRepresentative);
+}
+
+async function transferRepresentativeOnWithdrawal(
+  supabaseAdmin: SupabaseAdminClient,
+  stigma: { id: string; withdrawal_successor_id?: string | null },
+) {
+  const unlinkResult = await supabaseAdmin.from('profile_links').delete().eq('linked_id', stigma.id);
+
+  if (unlinkResult.error) {
+    throw new Error('연결된 프로필 정보를 정리하지 못했습니다.');
+  }
+
+  const candidates = (await getWithdrawalSuccessorCandidates(stigma.id)).filter(
+    (profile) => profile.stigmaId !== stigma.id,
+  );
+
+  if (candidates.length === 0) {
+    return;
+  }
+
+  const successor = candidates.find((profile) => profile.stigmaId === stigma.withdrawal_successor_id) ?? candidates[0];
+
+  const leftoverResult = await supabaseAdmin
+    .from('chorogons')
+    .delete()
+    .eq('user_id', successor.stigmaId)
+    .is('identity_verified_at', null);
+  const identityResult = leftoverResult.error
+    ? leftoverResult
+    : await supabaseAdmin.from('chorogons').update({ user_id: successor.stigmaId }).eq('user_id', stigma.id);
+  const successorLinkResult = identityResult.error
+    ? identityResult
+    : await supabaseAdmin.from('profile_links').delete().eq('linked_id', successor.stigmaId);
+  const relinkResult = successorLinkResult.error
+    ? successorLinkResult
+    : await supabaseAdmin
+        .from('profile_links')
+        .update({ representative_id: successor.stigmaId })
+        .eq('representative_id', stigma.id);
+
+  if (relinkResult.error) {
+    throw new Error('대표 프로필을 옮기지 못했습니다.');
+  }
+}
+
+export async function requestAccountWithdrawal(authUserId: string, successorId: string | null = null) {
   const supabaseAdmin = getSupabaseAdmin();
   const stigma = await getStigma(supabaseAdmin, authUserId);
 
@@ -125,6 +181,12 @@ export async function requestAccountWithdrawal(authUserId: string) {
   }
 
   await assertNoManagedSites(supabaseAdmin, stigma.id);
+
+  const successorCandidates = await getWithdrawalSuccessorCandidates(stigma.id);
+
+  if (successorCandidates.length > 0 && !successorCandidates.some((profile) => profile.stigmaId === successorId)) {
+    throw new Error('새 대표 프로필을 선택해 주세요.');
+  }
 
   const requestedAt =
     stigma.withdrawal_status === ACCOUNT_WITHDRAWAL_STATUS.PENDING && stigma.withdrawal_requested_at
@@ -136,6 +198,7 @@ export async function requestAccountWithdrawal(authUserId: string) {
     .update({
       withdrawal_requested_at: requestedAt,
       withdrawal_status: ACCOUNT_WITHDRAWAL_STATUS.PENDING,
+      withdrawal_successor_id: successorCandidates.length > 0 ? successorId : null,
     })
     .eq('user_id', authUserId);
 
@@ -167,6 +230,7 @@ export async function cancelAccountWithdrawal(authUserId: string) {
     .update({
       withdrawal_requested_at: null,
       withdrawal_status: null,
+      withdrawal_successor_id: null,
     })
     .eq('user_id', authUserId)
     .eq('withdrawal_status', ACCOUNT_WITHDRAWAL_STATUS.PENDING);
@@ -389,6 +453,7 @@ export async function completeAccountWithdrawal({
     stigmaId: stigma.id,
     siteIds: [...new Set(memberships.map((membership) => membership.site_id))],
   });
+  await transferRepresentativeOnWithdrawal(supabaseAdmin, stigma);
   await deleteAccountRelations(supabaseAdmin, stigma);
   await anonymizeAccount(supabaseAdmin, stigma);
 

@@ -416,19 +416,23 @@ header.header
         @include ds.fw(neo, 800)
         font-size: ds.rem(16)
 
+    .VhiMenu-profile, .VhiMenu-profiles
+      &:hover, &:focus-visible
+        background: transparent!important
+
+        html[data-theme="yellow-dark"] &
+          background: transparent!important
+
+      & + .VhiDrawer-subheader
+        border-top: 0
+        padding-top: ds.rem(7)
+
     .VhiMenu-profile
       display: flex
       gap: ds.rem(12)
       border-bottom: 1px solid rgba(ds.$rgb-tertiary, .1)
       padding: ds.rem(17)
       margin-bottom: ds.rem(7)
-
-      &:hover, &:focus-visible
-        background: transparent!important
-
-      & + .VhiDrawer-subheader
-        border-top: 0
-        padding-top: ds.rem(7)
 
       .VhiMenu-profile-info
         display: flex
@@ -454,6 +458,65 @@ header.header
         span
           font-size: ds.rem(12)
           opacity: .5
+
+    .VhiMenu-profiles
+      border-bottom: 1px solid rgba(ds.$rgb-tertiary, .1)
+      padding: ds.rem(7) 0
+      margin-bottom: ds.rem(7)
+      list-style: none
+
+      .VhiMenu-profiles-title
+        display: block
+        padding: ds.rem(5) ds.rem(17)
+        font-size: ds.rem(12)
+        color: ds.$hex-secondary
+        opacity: .6
+
+        html[data-theme="yellow-dark"] &
+          color: ds.$hex-light
+
+      .VhiMenu-profile
+        width: 100%
+        border: 0
+        margin-bottom: 0
+        background: transparent
+        text-align: left
+        cursor: pointer
+        position: relative
+
+        &:not(:disabled):hover, &:not(:disabled):focus-visible
+          background: rgba(ds.$rgb-tertiary, .06)!important
+
+        &:disabled
+          cursor: default
+
+        &::before
+          content: ''
+          position: absolute
+          top: 0
+          right: ds.rem(17)
+          left: ds.rem(17)
+          height: 100%
+          border-top: 1px solid rgba(ds.$rgb-tertiary, .1)
+          pointer-events: none
+
+          html[data-theme="yellow-dark"] &
+            border-top: 1px solid rgba(ds.$rgb-tertiary, .3)
+
+        &:first-of-type
+          &::before
+            display: none
+
+        .VhiMenu-profile-chips
+          display: flex
+          flex-wrap: wrap
+          gap: ds.rem(5)
+
+          .MuiChip-label
+            opacity: 1
+            color: inherit
+            font-size: inherit
+            line-height: inherit
 
     .VhiDrawer-subheader
       html[data-theme="yellow-dark"] &
@@ -842,19 +905,23 @@ header.header
         @include ds.fw(neo, 800)
         font-size: ds.rem(16)
 
+    .VhiMenu-profile, .VhiMenu-profiles
+      &:hover, &:focus-visible
+        background: transparent!important
+
+        html[data-theme="yellow-dark"] &
+          background: transparent!important
+
+      & + .VhiDrawer-subheader
+        border-top: 0
+        padding-top: ds.rem(7)
+
     .VhiMenu-profile
       display: flex
       gap: ds.rem(12)
       border-bottom: 1px solid rgba(ds.$rgb-tertiary, .3)
       padding: ds.rem(17)
       margin-bottom: ds.rem(7)
-
-      &:hover, &:focus-visible
-        background: transparent!important
-
-      & + .VhiDrawer-subheader
-        border-top: 0
-        padding-top: ds.rem(7)
 
       .VhiMenu-profile-info
         display: flex
@@ -881,6 +948,64 @@ header.header
           font-size: ds.rem(12)
           opacity: .5
 
+    .VhiMenu-profiles
+      border-bottom: 1px solid rgba(ds.$rgb-tertiary, .3)
+      padding: ds.rem(7) 0
+      margin-bottom: ds.rem(7)
+      list-style: none
+
+      .VhiMenu-profiles-title
+        display: block
+        padding: ds.rem(5) ds.rem(17)
+        font-size: ds.rem(12)
+        color: ds.$hex-secondary
+        opacity: .6
+
+        html[data-theme="yellow-dark"] &
+          color: ds.$hex-light
+
+      .VhiMenu-profile
+        width: 100%
+        border: 0
+        margin-bottom: 0
+        background: transparent
+        text-align: left
+        position: relative
+
+        &:not(:disabled):hover, &:not(:disabled):focus-visible
+          background: rgba(ds.$rgb-tertiary, .06)!important
+
+        &:disabled
+          cursor: default
+
+        &::before
+          content: ''
+          position: absolute
+          top: 0
+          right: ds.rem(17)
+          left: ds.rem(17)
+          height: 100%
+          border-top: 1px solid rgba(ds.$rgb-tertiary, .1)
+          pointer-events: none
+
+          html[data-theme="yellow-dark"] &
+            border-top: 1px solid rgba(ds.$rgb-tertiary, .3)
+
+        &:first-of-type
+          &::before
+            display: none
+
+        .VhiMenu-profile-chips
+          display: flex
+          flex-wrap: wrap
+          gap: ds.rem(5)
+
+          .MuiChip-label
+            opacity: 1
+            color: inherit
+            font-size: inherit
+            line-height: inherit
+
     .searchform
       padding: ds.rem(7) ds.rem(17)
 
@@ -894,6 +1019,7 @@ header.header
         gap: ds.rem(7)
         width: 100%
         position: relative
+
         .form-control
           @include ds.col
 
@@ -1284,3 +1410,62 @@ main.manage
     overflow: hidden
     text-overflow: ellipsis
     white-space: nowrap
+
+.VhiProfileSelect
+  display: flex
+  flex-direction: column
+  gap: ds.rem(7)
+  width: 100%
+  padding: 0
+  margin: 0
+  list-style: none
+
+  .VhiMenu-profile
+    display: flex
+    align-items: center
+    gap: ds.rem(12)
+    width: 100%
+    padding: ds.rem(17)
+    border: 1px solid rgba(ds.$rgb-tertiary, .2)
+    border-radius: ds.rem(10)
+    background: transparent
+    text-align: left
+    color: inherit
+    cursor: pointer
+
+    &:not(:disabled):hover, &:not(:disabled):focus-visible
+      background: rgba(ds.$rgb-tertiary, .06)
+
+    &:disabled
+      cursor: default
+
+  .VhiMenu-profile-info
+    display: flex
+    flex-direction: column
+    justify-content: center
+    gap: ds.rem(5)
+    min-width: 0
+    flex: 1
+
+    > em, > span
+      display: block
+      line-height: 1.2
+      @include ds.ellipsis
+      color: ds.$hex-secondary
+
+      html[data-theme="yellow-dark"] &
+        color: ds.$hex-light
+
+    > em
+      @include ds.fw(neo, 800)
+      font-size: ds.rem(14)
+      font-style: normal
+
+    > span
+      font-size: ds.rem(12)
+      opacity: .5
+
+  .VhiMenu-profile-chips
+    display: flex
+    flex-wrap: wrap
+    gap: ds.rem(5)

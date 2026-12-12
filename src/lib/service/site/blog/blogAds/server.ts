@@ -181,7 +181,7 @@ export async function getBlogAdIdentityStatus(stigmaId: string | null | undefine
   if (!stigmaId) return { isIdentityVerified: false, isAtLeastAge14: false };
 
   const result = await getSupabaseAdmin()
-    .from('chorogons')
+    .from('profile_identities')
     .select('identity_verified_at, birth_date, birth_date_dummy')
     .eq('user_id', stigmaId)
     .maybeSingle();

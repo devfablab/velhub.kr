@@ -63,7 +63,7 @@ export async function getPaymentCustomerRealName(authUserId: string) {
   }
 
   const identityResult = await supabaseAdmin
-    .from('chorogons')
+    .from('profile_identities')
     .select('name')
     .eq('user_id', stigmaResult.data.id)
     .maybeSingle();

@@ -34,7 +34,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   )
     return Response.json({ error: '예외 반환 계좌를 등록할 수 있는 문의가 아닙니다.' }, { status: 400 });
   const { data: identity } = await db
-    .from('chorogons')
+    .from('profile_identities')
     .select('name, father_name, mother_name')
     .eq('user_id', current.stigmaId)
     .maybeSingle();

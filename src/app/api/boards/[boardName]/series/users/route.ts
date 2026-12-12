@@ -122,7 +122,10 @@ export async function GET(request: Request, context: RouteContext) {
       return Response.json({ error: '사용자 목록을 불러오지 못했습니다.' }, { status: 500 });
     }
 
-    const identitiesResult = await supabaseAdmin.from('chorogons').select('id, user_id').in('user_id', stigmaIds);
+    const identitiesResult = await supabaseAdmin
+      .from('profile_identities')
+      .select('id, user_id')
+      .in('user_id', stigmaIds);
 
     const identityRows = identitiesResult.data ?? [];
     const chorogonIds = identityRows

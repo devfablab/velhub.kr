@@ -13,7 +13,7 @@ export async function GET() {
   const supabaseAdmin = getSupabaseAdmin();
   const [siteResult, identityResult] = await Promise.all([
     supabaseAdmin.from('rhizomes').select('id').eq('owner_id', currentStigma.stigmaId).eq('is_shutdown', false),
-    supabaseAdmin.from('chorogons').select('id').eq('user_id', currentStigma.stigmaId).maybeSingle(),
+    supabaseAdmin.from('profile_identities').select('id').eq('user_id', currentStigma.stigmaId).maybeSingle(),
   ]);
 
   if (siteResult.error || identityResult.error) {

@@ -633,7 +633,7 @@ export async function loadConciergeReports({
       ? supabaseAdmin.from('stigmas').select('id, user_name').in('id', userIds)
       : Promise.resolve({ data: [], error: null }),
     userIds.length
-      ? supabaseAdmin.from('chorogons').select('user_id, name').in('user_id', userIds)
+      ? supabaseAdmin.from('profile_identities').select('user_id, name').in('user_id', userIds)
       : Promise.resolve({ data: [], error: null }),
   ]);
 

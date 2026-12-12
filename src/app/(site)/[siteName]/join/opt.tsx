@@ -18,6 +18,7 @@ import {
 } from '@mui/material';
 import { runInputAdornmentAction } from '@/lib/runInputAdornmentAction';
 import { getDisplayNameErrorMessage, limitDisplayNameInput, normalizeDisplayName } from '@/lib/users/displayName';
+import IdentityVerificationButton from '@/components/buttons/IdentityVerificationButton';
 import FormErrorDialog from '@/components/FormErrorDialog';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 
@@ -49,6 +50,7 @@ export type JoinResponse = {
     rejected_at?: string | null;
   };
   error?: string;
+  isIdentityVerified?: boolean;
 };
 
 type NicknameCheckResponse = {
@@ -453,6 +455,20 @@ export default function Opt({ siteName, initialData, initialError }: Props) {
           <span>초대장을 받으셨다면 초대장 링크를 이용하세요.</span>
         </p>
       </>
+    );
+  }
+
+  if (initialData?.ok && initialData.isIdentityVerified === false) {
+    return (
+      <Stack gap={2.5}>
+        <p className="alert info">
+          <InfoOutlineRoundedIcon />
+          <span>커뮤니티에 가입하려면 본인인증이 필요합니다.</span>
+        </p>
+        <Stack direction="row" justifyContent="flex-end">
+          <IdentityVerificationButton className="button medium submit" />
+        </Stack>
+      </Stack>
     );
   }
 

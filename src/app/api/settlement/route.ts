@@ -21,7 +21,7 @@ export async function GET() {
 
   const [identityResult, paymentEmailResult] = await Promise.all([
     supabaseAdmin
-      .from('chorogons')
+      .from('profile_identities')
       .select('id, name, birth_date, birth_date_dummy, gender, identity_verified_at')
       .eq('user_id', currentStigma.stigmaId)
       .maybeSingle(),

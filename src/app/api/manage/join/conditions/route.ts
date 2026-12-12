@@ -1,6 +1,7 @@
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { getCommunityManagerAccess } from '@/lib/service/site/community/communityManager/utils';
 import verifySession from '@/lib/session/verifySession';
+import { hasVerifiedIdentity } from '@/lib/users/profileLinks.server';
 import { normalizeText } from '@/lib/utils';
 
 type RequestBody = {
@@ -215,6 +216,7 @@ export async function GET(request: Request) {
     }
 
     let rejectedAt: string | null = null;
+    const isIdentityVerified = access.session.stigmaId ? await hasVerifiedIdentity(access.session.stigmaId) : false;
 
     if (access.session.case === 'guest-site' && access.session.stigmaId) {
       const membershipResult = await access.supabaseAdmin
@@ -247,6 +249,7 @@ export async function GET(request: Request) {
         policy_comment: normalizeText(community.data.policy_comment) || 'estimate_0',
         rejected_at: rejectedAt,
       },
+      isIdentityVerified,
     });
   } catch (unknownError) {
     if (unknownError instanceof Error) {
