@@ -19,27 +19,31 @@ export type SwitchableProfile = {
 type Props = {
   isLoggedIn: boolean;
   onBeforeSwitch?: () => void;
+  siteName?: string;
   children?: ReactNode;
 };
 
-let cachedProfiles: SwitchableProfile[] | null = null;
+const cachedProfiles = new Map<string, SwitchableProfile[]>();
 
-export function useSwitchableProfiles(enabled: boolean) {
-  const [profiles, setProfiles] = useState<SwitchableProfile[]>(() => cachedProfiles ?? []);
-  const [isLoaded, setIsLoaded] = useState(() => cachedProfiles !== null);
+export function useSwitchableProfiles(enabled: boolean, siteName = '') {
+  const [profiles, setProfiles] = useState<SwitchableProfile[]>(() => cachedProfiles.get(siteName) ?? []);
+  const [isLoaded, setIsLoaded] = useState(() => cachedProfiles.has(siteName));
 
   useEffect(() => {
     if (!enabled) return;
 
     let isCancelled = false;
 
-    fetch('/api/account/profiles', { credentials: 'include' })
+    const query = siteName ? `?siteName=${encodeURIComponent(siteName)}` : '';
+
+    fetch(`/api/account/profiles${query}`, { credentials: 'include' })
       .then((response) => (response.ok ? response.json() : { profiles: [] }))
       .then((data: { profiles?: SwitchableProfile[] }) => {
-        cachedProfiles = data.profiles ?? [];
+        const nextProfiles = data.profiles ?? [];
+        cachedProfiles.set(siteName, nextProfiles);
 
         if (!isCancelled) {
-          setProfiles(cachedProfiles);
+          setProfiles(nextProfiles);
           setIsLoaded(true);
         }
       })
@@ -50,7 +54,7 @@ export function useSwitchableProfiles(enabled: boolean) {
     return () => {
       isCancelled = true;
     };
-  }, [enabled]);
+  }, [enabled, siteName]);
 
   return { profiles, isLoaded };
 }
@@ -74,8 +78,8 @@ export function ProfileChips({ profile, isSwitching }: { profile: SwitchableProf
   );
 }
 
-export default function ProfileSwitcher({ isLoggedIn, onBeforeSwitch, children }: Props) {
-  const { profiles } = useSwitchableProfiles(isLoggedIn);
+export default function ProfileSwitcher({ isLoggedIn, onBeforeSwitch, siteName, children }: Props) {
+  const { profiles } = useSwitchableProfiles(isLoggedIn, siteName);
   const [switchingId, setSwitchingId] = useState<string | null>(null);
 
   if (!isLoggedIn || profiles.length <= 1) {
@@ -89,7 +93,7 @@ export default function ProfileSwitcher({ isLoggedIn, onBeforeSwitch, children }
     setSwitchingId(profile.stigmaId);
 
     try {
-      await switchProfile(profile.stigmaId);
+      await switchProfile(profile.stigmaId, siteName ? `/${siteName}` : '/');
     } catch {
       setSwitchingId(null);
     }

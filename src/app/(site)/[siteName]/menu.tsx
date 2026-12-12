@@ -568,7 +568,7 @@ export default function Container({ pageTitle, pageBack, pageFin, children }: Co
                         </li>
 
                         {isLoggedIn ? (
-                          <ProfileSwitcher isLoggedIn={isLoggedIn}>
+                          <ProfileSwitcher isLoggedIn={isLoggedIn} siteName={siteName}>
                             <li className={styles['VhiMenu-profile']}>
                               <Avatar src={userProfile.avatarUrl || '/broken-image.jpg'} alt={userProfile.name || ''} />
                               <div className={styles['VhiMenu-profile-info']}>

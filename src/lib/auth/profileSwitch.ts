@@ -30,9 +30,9 @@ export async function logoutCurrentProfile(fallbackHref: string) {
   window.location.href = data.next ?? fallbackHref;
 }
 
-export async function switchProfile(stigmaId: string) {
+export async function switchProfile(stigmaId: string, nextHref = '/') {
   const data = await postProfileAction('/api/account/profiles/switch', { stigmaId });
-  window.location.href = data.needsSignIn ? '/auth/sign-in' : '/';
+  window.location.href = data.needsSignIn ? '/auth/sign-in' : nextHref;
 }
 
 export async function logoutAllProfiles() {
