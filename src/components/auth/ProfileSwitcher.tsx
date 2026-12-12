@@ -1,7 +1,7 @@
 'use client';
 
 import { type ReactNode, useEffect, useState } from 'react';
-import { Chip } from '@mui/material';
+import { Chip, Tooltip } from '@mui/material';
 import { switchProfile } from '@/lib/auth/profileSwitch';
 import Anchor from '@/components/Anchor';
 import Avatar from '@/components/customUI/Avatar';
@@ -109,7 +109,9 @@ export default function ProfileSwitcher({ isLoggedIn, onBeforeSwitch, children }
           disabled={profile.isCurrent || Boolean(switchingId)}
           aria-current={profile.isCurrent ? 'true' : undefined}
         >
-          <Avatar src={profile.avatar || '/broken-image.jpg'} alt={profile.userName} />
+          <Tooltip title={profile.avatar ? '' : '프로필 사진을 등록해 주세요'} placement="top" arrow>
+            <Avatar src={profile.avatar || '/broken-image.jpg'} alt={profile.userName} />
+          </Tooltip>
           <span className={styles['VhiMenu-profile-info']}>
             <em>{profile.userName}</em>
             <span>{profile.maskedEmail}</span>
@@ -117,12 +119,15 @@ export default function ProfileSwitcher({ isLoggedIn, onBeforeSwitch, children }
           </span>
         </button>
       ))}
-      <Anchor href="/auth/sign-in" className={styles['VhiMenu-profile']} onClick={() => onBeforeSwitch?.()}>
-        <Avatar src={undefined} alt="" />
-        <span className={styles['VhiMenu-profile-info']}>
-          <em>프로필 추가하기</em>
-        </span>
-      </Anchor>
+      {profiles.length < 6 ? (
+        <Anchor href="/auth/sign-in" className={styles['VhiMenu-profile']} onClick={() => onBeforeSwitch?.()}>
+          <Avatar src={undefined} alt="" />
+          <span className={styles['VhiMenu-profile-info']}>
+            <em>프로필 추가하기</em>
+            <span>본인인증하셔야 합니다</span>
+          </span>
+        </Anchor>
+      ) : null}
     </li>
   );
 }
