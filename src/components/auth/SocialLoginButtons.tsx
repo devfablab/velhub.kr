@@ -15,6 +15,7 @@ import {
   useTheme,
   Tooltip,
 } from '@mui/material';
+import { parkCurrentProfile } from '@/lib/auth/profileSwitch';
 import { getSupabaseBrowser } from '@/lib/clients/supabase';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
 import VhiKakao from '../icons/VhiKakao';
@@ -37,6 +38,7 @@ export default function SocialLoginButtons({ excludeProviders = [] }: SocialLogi
   const inviteToken = searchParams.get('inviteToken')?.trim() ?? '';
   const siteName = searchParams.get('siteName')?.trim().toLowerCase() ?? '';
   const inviteType = searchParams.get('inviteType')?.trim().toLowerCase() ?? '';
+  const isProfileSignIn = searchParams.has('profile');
 
   const [errorMessage, setErrorMessage] = useState('');
   const [isErrorPopupOpen, setIsErrorPopupOpen] = useState(false);
@@ -75,6 +77,10 @@ export default function SocialLoginButtons({ excludeProviders = [] }: SocialLogi
 
       if (inviteType) {
         redirectUrl.searchParams.set('inviteType', inviteType);
+      }
+
+      if (isProfileSignIn) {
+        await parkCurrentProfile();
       }
 
       const { error } = await supabase.auth.signInWithOAuth({
@@ -122,6 +128,10 @@ export default function SocialLoginButtons({ excludeProviders = [] }: SocialLogi
         redirectUrl.searchParams.set('inviteType', inviteType);
       }
 
+      if (isProfileSignIn) {
+        await parkCurrentProfile();
+      }
+
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'github',
         options: {
@@ -167,6 +177,10 @@ export default function SocialLoginButtons({ excludeProviders = [] }: SocialLogi
         redirectUrl.searchParams.set('inviteType', inviteType);
       }
 
+      if (isProfileSignIn) {
+        await parkCurrentProfile();
+      }
+
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'kakao',
         options: {
@@ -186,7 +200,7 @@ export default function SocialLoginButtons({ excludeProviders = [] }: SocialLogi
     }
   }
 
-  function handleNaverLogin() {
+  async function handleNaverLogin() {
     if (isSubmitting) {
       return;
     }
@@ -208,6 +222,10 @@ export default function SocialLoginButtons({ excludeProviders = [] }: SocialLogi
       naverLoginUrl.searchParams.set('inviteType', inviteType);
     }
 
+    if (isProfileSignIn) {
+      await parkCurrentProfile();
+    }
+
     window.location.href = naverLoginUrl.toString();
   }
 
@@ -217,7 +235,7 @@ export default function SocialLoginButtons({ excludeProviders = [] }: SocialLogi
         <button
           type="button"
           className={`button medium submit ${styles.button} ${styles.naver}`}
-          onClick={handleNaverLogin}
+          onClick={() => void handleNaverLogin()}
           disabled={isSubmitting}
         >
           {isSubmitting && submittingProvider === 'naver' ? <LoadingIndicator size={20} /> : null}

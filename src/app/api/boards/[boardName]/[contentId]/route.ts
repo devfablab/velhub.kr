@@ -3,7 +3,7 @@ import { r2Storage } from '@/lib/clients/r2Storage';
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import { decrypt } from '@/lib/encryption/decrypt';
 import { hasValidBlogSubscription, hasValidSeriesSubscription } from '@/lib/payments/blogDonation';
-import { canAccessSubscriptionSeriesComments } from '@/lib/payments/postCommentAccess';
+import { getSubscriptionCommentAccess } from '@/lib/payments/postCommentAccess';
 import { PAYMENT_STATUS, PAYMENT_TARGET_TYPE, PAYMENT_TYPE, SUBSCRIPTION_TYPE } from '@/lib/payments/types';
 import { getVisibleBlogPostPromotion } from '@/lib/service/site/blog/blogAds/server';
 import { getHashtagsByIds } from '@/lib/service/site/blog/blogHashtags';
@@ -1241,7 +1241,7 @@ export async function GET(request: Request, context: RouteContext) {
     }
 
     const postColumns =
-      'id, slug, subject, summary, content_html, content_markdown, content_simple, preview_html, preview_markdown, edited_at, thumbnail_image, thumbnail_width, thumbnail_height, youtube_url, youtube_id, youtube_created_at, images, poll, hashtags, hashtag_ids, idx, series_idx, user_id, site_id, board_id, created_at, is_closed, is_wording_blinded, closed_by, closed_at, closed_message, categories, series_id, prefix_id, published_status, published_at, is_comment, post_count, is_pin, is_recommended, ai_usage, draw_type, draw_limit, draw_ends_at, is_closed, is_locked, review_rating, review_count';
+      'id, slug, subject, summary, content_html, content_markdown, content_simple, preview_html, preview_markdown, edited_at, thumbnail_image, thumbnail_width, thumbnail_height, youtube_url, youtube_id, youtube_created_at, images, poll, hashtags, hashtag_ids, idx, series_idx, user_id, site_id, board_id, created_at, is_closed, is_wording_blinded, closed_by, closed_at, closed_message, categories, series_id, prefix_id, published_status, published_at, is_comment, is_subscription_comment_public, post_count, is_pin, is_recommended, ai_usage, draw_type, draw_limit, draw_ends_at, is_closed, is_locked, review_rating, review_count';
     let post = await supabaseAdmin
       .from('posts')
       .select(postColumns)
@@ -1360,8 +1360,8 @@ export async function GET(request: Request, context: RouteContext) {
             postId: postData.id,
           }),
         );
-    const canViewSubscriptionCommentsPromise = startEarly(
-      canAccessSubscriptionSeriesComments({
+    const subscriptionCommentAccessPromise = startEarly(
+      getSubscriptionCommentAccess({
         supabaseAdmin,
         siteId: rhizomeData.id,
         boardId: boardData.id,
@@ -1630,7 +1630,7 @@ export async function GET(request: Request, context: RouteContext) {
     const canViewPaidContent = blogVideo
       ? canViewBlogVideo
       : isAuthor || canManageContent || paidContentAccess.can_view_paid_content || hasDeletedPostPermanentPurchase;
-    const canViewSubscriptionComments = await canViewSubscriptionCommentsPromise;
+    const subscriptionCommentAccess = await subscriptionCommentAccessPromise;
     let isGallerySubscriptionPreview = boardData.board_type === 'gallery' && paidContentAccess.has_subscription_series;
 
     const author = await authorPromise;
@@ -1774,7 +1774,8 @@ export async function GET(request: Request, context: RouteContext) {
         has_subscription_series: paidContentAccess.has_subscription_series,
         has_purchase_post: paidContentAccess.has_purchase_post,
         can_view_paid_content: canViewPaidContent,
-        can_view_subscription_comments: canViewSubscriptionComments,
+        can_view_subscription_comments: subscriptionCommentAccess.canView,
+        can_write_subscription_comments: subscriptionCommentAccess.canWrite,
         board_series_count: boardSeriesCount,
         is_post_donation_available: isPostDonationAvailable,
         paid_preview_html: registeredPaidPreview?.html ?? null,

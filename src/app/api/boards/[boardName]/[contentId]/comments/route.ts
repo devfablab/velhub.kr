@@ -7,6 +7,7 @@ import {
   canAccessSubscriptionSeriesComments,
   canUploadPostCommentImage,
   getCommentAccess,
+  getSubscriptionCommentAccess,
 } from '@/lib/payments/postCommentAccess';
 import {
   getCommentImageUrl,
@@ -779,7 +780,7 @@ export async function GET(request: Request, context: RouteContext) {
       session.stigmaId ?? null,
       session.case,
     );
-    const canAccessComments = await canAccessSubscriptionSeriesComments({
+    const subscriptionCommentAccess = await getSubscriptionCommentAccess({
       supabaseAdmin: getSupabaseAdmin(),
       siteId: target.data.siteId,
       boardId: target.data.boardId,
@@ -788,11 +789,8 @@ export async function GET(request: Request, context: RouteContext) {
       isPrivileged: canManageComment,
     });
 
-    if (!canAccessComments) {
-      return Response.json(
-        { error: '이 글의 댓글은 블로그 또는 연재 구독자, 글 구매자만 볼 수 있습니다.' },
-        { status: 403 },
-      );
+    if (!subscriptionCommentAccess.canView) {
+      return Response.json({ error: '구독하시면 댓글을 보실 수 있습니다.' }, { status: 403 });
     }
     const canPinComment = Boolean(session.stigmaId) && canManageComment;
 
@@ -959,7 +957,7 @@ export async function GET(request: Request, context: RouteContext) {
       ),
     );
 
-    let canWriteReason: 'guest' | 'policy' | 'hidden' | null = null;
+    let canWriteReason: 'guest' | 'policy' | 'hidden' | 'subscription' | null = null;
 
     let canWrite = Boolean(
       session.authUserId &&
@@ -990,6 +988,11 @@ export async function GET(request: Request, context: RouteContext) {
         canWrite = false;
         canWriteReason = 'policy';
       }
+    }
+
+    if (!subscriptionCommentAccess.canWrite) {
+      canWrite = false;
+      canWriteReason = 'subscription';
     }
 
     if (!target.data.isPublished || !target.data.isCommentEnabled || target.data.isClosed) {

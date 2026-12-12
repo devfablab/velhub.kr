@@ -119,6 +119,7 @@ type Props = {
   reportTargetType?: ReportTargetType;
   isCommentLikeEnabled?: boolean;
   isCommentDislikeEnabled?: boolean;
+  canInteract?: boolean;
   comment: CommentData;
   depth?: 0 | 1;
   activeReplyTargetId: string;
@@ -182,6 +183,7 @@ export default function CommentItem({
   reportTargetType = 'comment',
   isCommentLikeEnabled = true,
   isCommentDislikeEnabled = false,
+  canInteract = true,
   comment,
   depth = 0,
   activeReplyTargetId,
@@ -310,8 +312,9 @@ export default function CommentItem({
     };
   })();
 
-  const canReact = !comment.is_deleted && !comment.is_blinded && (isCommentLikeEnabled || isCommentDislikeEnabled);
-  const canReply = depth === 0 && !comment.is_deleted && !comment.is_blinded;
+  const canReact =
+    canInteract && !comment.is_deleted && !comment.is_blinded && (isCommentLikeEnabled || isCommentDislikeEnabled);
+  const canReply = canInteract && depth === 0 && !comment.is_deleted && !comment.is_blinded;
   const commentMenuItems: ReportMenuItem[] = [
     ...(comment.can_pin
       ? [
@@ -446,14 +449,16 @@ export default function CommentItem({
               {comment.is_locked ? <span className={styles['comment-status']}>복구 불가</span> : null}
             </>
           ) : null}
-          <MoreMenu
-            targetType={reportTargetType}
-            siteName={siteName}
-            boardName={boardName}
-            contentId={contentId}
-            commentId={comment.id}
-            menuItems={commentMenuItems}
-          />
+          {canInteract ? (
+            <MoreMenu
+              targetType={reportTargetType}
+              siteName={siteName}
+              boardName={boardName}
+              contentId={contentId}
+              commentId={comment.id}
+              menuItems={commentMenuItems}
+            />
+          ) : null}
         </div>
 
         {isEditing ? (
@@ -607,6 +612,7 @@ export default function CommentItem({
                 reportTargetType={reportTargetType}
                 isCommentLikeEnabled={isCommentLikeEnabled}
                 isCommentDislikeEnabled={isCommentDislikeEnabled}
+                canInteract={canInteract}
                 key={reply.id}
                 comment={reply}
                 depth={1}

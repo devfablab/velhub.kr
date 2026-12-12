@@ -62,9 +62,9 @@ export function useSwitchableProfiles(enabled: boolean, siteName = '') {
 export function ProfileChips({ profile, isSwitching }: { profile: SwitchableProfile; isSwitching?: boolean }) {
   const chips = [
     profile.isRepresentative ? { label: '대표 프로필', className: 'chip another success' } : null,
-    profile.isCurrent ? { label: '사용 중', className: 'chip another warning' } : null,
+    profile.isCurrent ? { label: '현재 프로필', className: 'chip another warning' } : null,
     !profile.isLoggedIn ? { label: '로그아웃된 프로필', className: 'chip another default' } : null,
-    isSwitching ? { label: '전환 중', className: 'chip another default' } : null,
+    isSwitching ? { label: '전환 중', className: 'chip another danger' } : null,
   ].filter((chip) => chip !== null);
 
   if (!chips.length) return null;
@@ -93,7 +93,7 @@ export default function ProfileSwitcher({ isLoggedIn, onBeforeSwitch, siteName, 
     setSwitchingId(profile.stigmaId);
 
     try {
-      await switchProfile(profile.stigmaId, siteName ? `/${siteName}` : '/');
+      await switchProfile(profile.stigmaId);
     } catch {
       setSwitchingId(null);
     }

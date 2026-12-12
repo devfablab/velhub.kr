@@ -7,7 +7,7 @@ import Anchor from '@/components/Anchor';
 import { ProfileChips, type SwitchableProfile, useSwitchableProfiles } from '@/components/auth/ProfileSwitcher';
 import Avatar from '@/components/customUI/Avatar';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
-import headerStyles from '@/app/header.module.sass';
+import styles from '@/app/auth.module.sass';
 
 export default function ProfileSelect() {
   const { profiles, isLoaded } = useSwitchableProfiles(true);
@@ -40,22 +40,27 @@ export default function ProfileSelect() {
   }
 
   if (!isLoaded || profiles.length === 0) {
-    return <LoadingIndicator size={24} />;
+    return (
+      <>
+        <LoadingIndicator size={24} />
+        프로필을 불러오는 중입니다...
+      </>
+    );
   }
 
   return (
-    <>
-      <ul className={headerStyles['VhiProfileSelect']}>
+    <div className={styles['profile-select-container']}>
+      <ul className={`${styles['profile-select']} paper`}>
         {profiles.map((profile) => (
           <li key={profile.stigmaId}>
             <button
               type="button"
-              className={headerStyles['VhiMenu-profile']}
+              className={styles.profile}
               onClick={() => void handleSelect(profile)}
               disabled={Boolean(switchingId)}
             >
               <Avatar src={profile.avatar || '/broken-image.jpg'} alt={profile.userName} />
-              <span className={headerStyles['VhiMenu-profile-info']}>
+              <span className={styles['profile-info']}>
                 <em>{profile.userName}</em>
                 <span>{profile.maskedEmail}</span>
                 <ProfileChips profile={profile} isSwitching={switchingId === profile.stigmaId} />
@@ -70,7 +75,15 @@ export default function ProfileSelect() {
           <span>{errorMessage}</span>
         </p>
       ) : null}
-      <Anchor href="/auth/sign-in">다른 계정으로 로그인</Anchor>
-    </>
+      <p>
+        <Anchor href="/auth/sign-in" className="link-normal">
+          다른 계정으로 로그인
+        </Anchor>
+        <span> 또는</span>
+        <Anchor href="/auth/sign-up" className="link-normal">
+          가입하기
+        </Anchor>
+      </p>
+    </div>
   );
 }

@@ -264,6 +264,7 @@ type PostContent = {
   has_purchase_post: boolean;
   can_view_paid_content: boolean;
   can_view_subscription_comments: boolean;
+  can_write_subscription_comments: boolean;
   board_series_count: number;
   is_post_donation_available: boolean;
   attachments?: Array<{
@@ -1968,6 +1969,7 @@ export default function Opt({
               initialData={initialComments}
               isPostDonationAvailable={content.is_post_donation_available === true}
               canViewSubscriptionComments={content.can_view_subscription_comments}
+              canWriteSubscriptionComments={content.can_write_subscription_comments}
               guidelineDialogData={guidelineDialogData}
               reviewVersion={reviewVersion}
             />

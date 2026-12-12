@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from '@/lib/clients/supabase';
+import { canAccessSubscriptionSeriesComments, getCommentAccess } from '@/lib/payments/postCommentAccess';
 import verifySession from '@/lib/session/verifySession';
 import { normalizeText } from '@/lib/utils';
 
@@ -120,6 +121,19 @@ export async function toggleCommentReaction(
     }
 
     const supabaseAdmin = getSupabaseAdmin();
+    const canReact = await canAccessSubscriptionSeriesComments({
+      supabaseAdmin,
+      siteId: targetComment.siteId,
+      boardId: targetComment.boardId,
+      postId: targetComment.postId,
+      stigmaId: session.stigmaId,
+      isPrivileged: await getCommentAccess(targetComment.siteId, targetComment.boardId, session.stigmaId, session.case),
+    });
+
+    if (!canReact) {
+      return Response.json({ error: '구독하시면 댓글을 남기실 수 있습니다.' }, { status: 403 });
+    }
+
     const existingResult =
       reaction === 'like'
         ? await supabaseAdmin

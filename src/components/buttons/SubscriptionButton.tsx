@@ -26,6 +26,7 @@ import { LoadingIndicator } from '@/components/LoadingIndicator';
 import { type MinorPaymentControlResult, useMinorPaymentControl } from '../MinorPaymentControl';
 import PaymentEmailDialog from '../modals/PaymentEmailDialog';
 import PaymentTerms from '../modals/PaymentTerms';
+import { useSiteAccessGate } from '../modals/SiteAccessDialog';
 import IdentityVerificationButton from './IdentityVerificationButton';
 import type { ReportMenuItem } from './MoreMenu';
 import { useSiteInitialData } from '@/app/(site)/[siteName]/SiteInitialDataContext';
@@ -282,6 +283,7 @@ export default function SubscriptionButton({
     onResolved: handleMinorPaymentControl,
     onError: setErrorMessage,
   });
+  const accessGate = useSiteAccessGate(siteName);
   const isSubscribeAction =
     subscriptionStatus === 'none' || subscriptionStatus === 'canceled' || subscriptionStatus === 'expired';
   const isCancelAction = subscriptionStatus === 'active' || subscriptionStatus === 'past_due';
@@ -297,7 +299,7 @@ export default function SubscriptionButton({
   const menuItemActionReference = useRef(() => {});
 
   useEffect(() => {
-    menuItemActionReference.current = isCancelAction ? handleOpenCancelDialog : minorPaymentControl.check;
+    menuItemActionReference.current = isCancelAction ? handleOpenCancelDialog : handleStartPayment;
   });
 
   useEffect(() => {
@@ -331,6 +333,11 @@ export default function SubscriptionButton({
     setCustomerName(String(initialStatus?.customerName ?? ''));
     onStatusChange?.(initialSubscriptionStatus);
   }, [initialStatus, initialSubscriptionStatus, onStatusChange]);
+
+  function handleStartPayment() {
+    if (!accessGate.check()) return;
+    minorPaymentControl.check();
+  }
 
   function handleOpenDialog() {
     if (!hasIdentity) {
@@ -682,7 +689,7 @@ export default function SubscriptionButton({
             <button
               type="button"
               className={selectedBoard ? 'button small action' : styles.button}
-              onClick={minorPaymentControl.check}
+              onClick={handleStartPayment}
               disabled={isProcessing || minorPaymentControl.isChecking}
             >
               {isProcessing || minorPaymentControl.isChecking ? <LoadingIndicator size={20} /> : null}
@@ -707,7 +714,7 @@ export default function SubscriptionButton({
             <button
               type="button"
               className={selectedBoard ? 'button small action' : styles.button}
-              onClick={minorPaymentControl.check}
+              onClick={handleStartPayment}
               disabled={isProcessing || minorPaymentControl.isChecking}
             >
               {isProcessing || minorPaymentControl.isChecking ? <LoadingIndicator size={20} /> : null}
@@ -1065,6 +1072,7 @@ export default function SubscriptionButton({
           </DialogActions>
         </Dialog>
       )}
+      {accessGate.dialog}
     </>
   );
 }

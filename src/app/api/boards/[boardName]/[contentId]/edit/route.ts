@@ -87,6 +87,7 @@ type RequestBody = {
   seriesKey?: string | null;
   prefixId?: string | null;
   isComment?: boolean | null;
+  isSubscriptionCommentPublic?: boolean | null;
   isRecommended?: boolean | null;
   aiUsage?: string | null;
   isPin?: boolean | null;
@@ -714,7 +715,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     const postQuery = supabaseAdmin
       .from('posts')
       .select(
-        'id, slug, user_id, board_id, site_id, is_closed, series_id, series_idx, prefix_id, published_status, published_at, poll, is_comment, is_recommended, draw_type, content_html, content_markdown, preview_html, preview_markdown, thumbnail_image',
+        'id, slug, user_id, board_id, site_id, is_closed, series_id, series_idx, prefix_id, published_status, published_at, poll, is_comment, is_subscription_comment_public, is_recommended, draw_type, content_html, content_markdown, preview_html, preview_markdown, thumbnail_image',
       )
       .eq('site_id', rhizomeData.id)
       .eq('board_id', board.data.id);
@@ -1272,6 +1273,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       published_at?: string | null;
       edited_at?: string | null;
       is_comment: boolean;
+      is_subscription_comment_public: boolean;
       is_pin: boolean;
       draw_type: DrawType;
       draw_limit: number | null;
@@ -1301,6 +1303,10 @@ export async function PATCH(request: Request, context: RouteContext) {
       prefix_id: resolvedPrefixId,
       published_status: nextPublishedStatus,
       is_comment: resolvedIsComment,
+      is_subscription_comment_public:
+        typeof requestBody.isSubscriptionCommentPublic === 'boolean'
+          ? requestBody.isSubscriptionCommentPublic
+          : currentPost.data.is_subscription_comment_public === true,
       is_pin: isPin,
       draw_type: resolvedDrawType,
       draw_limit: resolvedDrawLimit,

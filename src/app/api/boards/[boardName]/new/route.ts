@@ -87,6 +87,7 @@ type RequestBody = {
   seriesKey?: string | null;
   prefixId?: string | null;
   isComment?: boolean | null;
+  isSubscriptionCommentPublic?: boolean | null;
   isPin?: boolean | null;
   isRecommended?: boolean | null;
   aiUsage?: string | null;
@@ -1128,6 +1129,7 @@ export async function POST(request: Request, context: RouteContext) {
         published_status: action === 'draft' ? 'draft' : action === 'unknown' ? 'unknown' : 'published',
         published_at: publishedAt,
         is_comment: resolvedIsComment,
+        is_subscription_comment_public: requestBody.isSubscriptionCommentPublic === true,
         post_count: 1,
         is_pin: isPin,
         draw_type: resolvedDrawType,

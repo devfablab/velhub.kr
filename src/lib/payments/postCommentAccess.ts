@@ -166,6 +166,24 @@ export async function canAccessSubscriptionSeriesComments({
   return hasBlogSubscription || hasSeriesSubscription || (purchaseResult.data ?? []).length > 0;
 }
 
+export async function getSubscriptionCommentAccess(params: Parameters<typeof canAccessSubscriptionSeriesComments>[0]) {
+  if (await canAccessSubscriptionSeriesComments(params)) {
+    return { canView: true, canWrite: true };
+  }
+
+  const postResult = await params.supabaseAdmin
+    .from('posts')
+    .select('is_subscription_comment_public')
+    .eq('id', params.postId)
+    .maybeSingle();
+
+  if (postResult.error) {
+    throw new Error('글 정보를 확인하지 못했습니다.');
+  }
+
+  return { canView: postResult.data?.is_subscription_comment_public === true, canWrite: false };
+}
+
 async function getImageSubscriptionSeriesId({
   supabaseAdmin,
   siteId,

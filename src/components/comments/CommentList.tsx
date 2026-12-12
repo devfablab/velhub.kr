@@ -53,7 +53,7 @@ export type CommentsResponse = {
   actions?: {
     canWrite?: boolean;
     canManageComment?: boolean;
-    canWriteReason?: 'guest' | 'policy' | 'hidden' | null;
+    canWriteReason?: 'guest' | 'policy' | 'hidden' | 'subscription' | null;
     canUploadImage?: boolean;
     canUseEmoticon?: boolean;
   };
@@ -220,7 +220,7 @@ export default function CommentList({
   const [mySelfName, setMySelfName] = useState(initialData?.mySelfName ?? '');
   const [myPollChoice, setMyPollChoice] = useState<PollChoice | null>(initialData?.myPollChoice ?? null);
   const [canWrite, setCanWrite] = useState(initialData?.actions?.canWrite === true);
-  const [canWriteReason, setCanWriteReason] = useState<'guest' | 'policy' | 'hidden' | null>(
+  const [canWriteReason, setCanWriteReason] = useState<'guest' | 'policy' | 'hidden' | 'subscription' | null>(
     initialData?.actions?.canWriteReason ?? null,
   );
   const [canUploadImage, setCanUploadImage] = useState(initialData?.actions?.canUploadImage === true);
@@ -647,6 +647,20 @@ export default function CommentList({
         </div>
       ) : null}
 
+      {isCommentEnabled && !canWrite && canWriteReason === 'subscription' ? (
+        <div className={styles.textarea}>
+          <Avatar
+            src={mySelfAvatarUrl || '/broken-image.jpg'}
+            alt={mySelfName || '알 수 없음'}
+            sx={{ width: 28, height: 28, position: 'absolute', top: 12, left: 12 }}
+          />
+          <p>구독하시면 댓글을 남기실 수 있습니다.</p>
+          <div className={styles.options}>
+            <div className={styles.submit}>등록</div>
+          </div>
+        </div>
+      ) : null}
+
       {isCommentEnabled && !canWrite && canWriteReason === 'policy' ? (
         <div className={styles.textarea}>
           <Avatar
@@ -708,6 +722,7 @@ export default function CommentList({
               reportTargetType={reportTargetType}
               isCommentLikeEnabled={isCommentLikeEnabled}
               isCommentDislikeEnabled={isCommentLikeEnabled}
+              canInteract={canWriteReason !== 'subscription'}
               comment={comment}
               avatarUrl={mySelfAvatarUrl}
               avatarAlt={mySelfName}

@@ -662,6 +662,7 @@ export default function Opt({
   const [galleryDialogMessage, setGalleryDialogMessage] = useState('');
   const [galleryMinimumWarningOpen, setGalleryMinimumWarningOpen] = useState(false);
   const [isComment, setIsComment] = useState(true);
+  const [isSubscriptionCommentPublic, setIsSubscriptionCommentPublic] = useState(false);
   const [isPin, setIsPin] = useState(false);
   const [isRecommended, setIsRecommended] = useState(false);
   const [canPinPost, setCanPinPost] = useState(initialBoardInfo?.actions?.canPinPost === true);
@@ -709,6 +710,7 @@ export default function Opt({
   const isPrefixSelectVisible = postType === 'prefix' && prefixList.length > 0;
   const isSeriesSelectVisible = (postType === 'series' || postType === 'both') && openSeriesList.length > 0;
   const isBlogPost = !isCommunity && selectedBoardKey === 'b';
+  const canSetSubscriptionCommentPublic = selectedSeries?.is_subscription === true && isComment;
   const canRegisterPaidPreview = (isBasicBoard || isGalleryBoard) && selectedSeries?.is_subscription === true;
   const canUsePollAndDraw = ['basic', 'gallery', 'youtube', 'feed'].includes(boardType);
   const youtubeId = useMemo(() => getYoutubeId(youtubeUrl), [youtubeUrl]);
@@ -1894,6 +1896,7 @@ export default function Opt({
           seriesKey: selectedSeriesKey || null,
           prefixId: selectedPrefixId || null,
           isComment,
+          isSubscriptionCommentPublic: canSetSubscriptionCommentPublic && isSubscriptionCommentPublic,
           isPin: canPinPost ? isPin : false,
           isRecommended: isBlogPost && canRecommendPost && action === 'publish' ? isRecommended : false,
           drawType: canUsePollAndDraw ? drawPayload.drawType : null,
@@ -2363,6 +2366,23 @@ export default function Opt({
                             />
                           }
                         />
+                        {canSetSubscriptionCommentPublic ? (
+                          <>
+                            <Divider orientation="vertical" variant="middle" flexItem sx={{ mr: 2 }} />
+                            <FormControlLabel
+                              label="구독하지 않은 사람에게도 댓글 공개"
+                              control={
+                                <IOSSwitch
+                                  sx={{ m: 1 }}
+                                  checked={isSubscriptionCommentPublic}
+                                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                                    setIsSubscriptionCommentPublic(event.target.checked)
+                                  }
+                                />
+                              }
+                            />
+                          </>
+                        ) : null}
                         {canPinPost ? (
                           <>
                             <Divider orientation="vertical" variant="middle" flexItem sx={{ mr: 2 }} />

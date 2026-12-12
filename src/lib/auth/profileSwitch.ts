@@ -1,9 +1,12 @@
 import { getSupabaseBrowser } from '@/lib/clients/supabase';
 
+export const PROFILE_SIGN_IN_EMAIL_KEY = 'profile:signInEmail';
+
 type ProfileResponse = {
   message?: string;
   next?: string | null;
   needsSignIn?: boolean;
+  email?: string;
 };
 
 async function postProfileAction(url: string, body?: unknown) {
@@ -32,7 +35,25 @@ export async function logoutCurrentProfile(fallbackHref: string) {
 
 export async function switchProfile(stigmaId: string, nextHref = '/') {
   const data = await postProfileAction('/api/account/profiles/switch', { stigmaId });
-  window.location.href = data.needsSignIn ? '/auth/sign-in' : nextHref;
+
+  if (data.needsSignIn) {
+    getSupabaseBrowser().auth.startAutoRefresh();
+
+    if (data.email) {
+      sessionStorage.setItem(PROFILE_SIGN_IN_EMAIL_KEY, data.email);
+    } else {
+      sessionStorage.removeItem(PROFILE_SIGN_IN_EMAIL_KEY);
+    }
+
+    window.location.href = `/auth/sign-in?profile=${encodeURIComponent(stigmaId)}`;
+    return;
+  }
+
+  window.location.href = nextHref;
+}
+
+export async function parkCurrentProfile() {
+  await fetch('/api/account/profiles/park', { method: 'POST', credentials: 'include' }).catch(() => null);
 }
 
 export async function logoutAllProfiles() {

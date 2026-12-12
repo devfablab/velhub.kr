@@ -20,6 +20,7 @@ import {
   useTheme,
   Tooltip,
 } from '@mui/material';
+import { PROFILE_SIGN_IN_EMAIL_KEY, parkCurrentProfile } from '@/lib/auth/profileSwitch';
 import { clearChannelWorksCookies } from '@/lib/channelWorks/cookies.client';
 import { getSupabaseBrowser } from '@/lib/clients/supabase';
 import Anchor from '@/components/Anchor';
@@ -103,6 +104,7 @@ export default function EmailSignIn() {
   const inviteToken = searchParams.get('inviteToken')?.trim() ?? '';
   const inviteSiteName = searchParams.get('siteName')?.trim().toLowerCase() ?? '';
   const inviteType = searchParams.get('inviteType')?.trim().toLowerCase() ?? '';
+  const isProfileSignIn = searchParams.has('profile');
   const callbackErrorDescription = searchParams.get('errorDescription')?.trim() ?? '';
 
   const [email, setEmail] = useState('');
@@ -122,6 +124,16 @@ export default function EmailSignIn() {
   useEffect(() => {
     setReturnPath(sessionStorage.getItem('route:returnPath'));
   }, []);
+
+  useEffect(() => {
+    if (!isProfileSignIn) return;
+
+    const profileEmail = sessionStorage.getItem(PROFILE_SIGN_IN_EMAIL_KEY);
+
+    if (profileEmail) {
+      setEmail(profileEmail);
+    }
+  }, [isProfileSignIn]);
 
   useEffect(() => {
     if (callbackErrorDescription) {
@@ -308,6 +320,10 @@ export default function EmailSignIn() {
 
     if (!signInResult.accessToken || !signInResult.refreshToken) {
       throw new LoginFlowError('로그인 세션 오류', '로그인 세션을 설정하지 못했습니다.\n잠시 후 다시 시도해 주세요.');
+    }
+
+    if (isProfileSignIn) {
+      await parkCurrentProfile();
     }
 
     const setSessionResult = await supabase.auth.setSession({

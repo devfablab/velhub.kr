@@ -298,6 +298,8 @@ export default function Opt({
   const [isUploadingThumbnail, setIsUploadingThumbnail] = useState(false);
   const [commentProvider] = useState<CommentProvider>(initialStatus?.commentProvider ?? 'none');
   const [isComment, setIsComment] = useState(initialStatus?.commentProvider !== 'none');
+  const [isSubscriptionCommentPublic, setIsSubscriptionCommentPublic] = useState(false);
+  const canSetSubscriptionCommentPublic = isSubscriptionSeries && commentProvider === 'velhub' && isComment;
   const [isRecommended, setIsRecommended] = useState(false);
   const [aiUsage, setAiUsage] = useState<AiUsage | null>(null);
   const [aiUsageError, setAiUsageError] = useState('');
@@ -771,6 +773,7 @@ export default function Opt({
           promotion: { ...promotion, items: isSubscriptionSeries ? promotion.items : [promotion.item] },
           publishedAt: isScheduled ? publishedAt : null,
           isComment: commentProvider === 'none' ? false : isComment,
+          isSubscriptionCommentPublic: canSetSubscriptionCommentPublic && isSubscriptionCommentPublic,
           isRecommended: !isCoPost && publishTimeMode === 'now' ? isRecommended : false,
           aiUsage,
           attachments,
@@ -1161,6 +1164,19 @@ export default function Opt({
                 <FormControlLabel
                   control={<IOSSwitch sx={{ m: 1 }} checked={isComment} onChange={handleIsCommentChange} />}
                   label={isComment ? '댓글 열기' : '댓글 닫기'}
+                />
+              ) : null}
+
+              {canSetSubscriptionCommentPublic ? (
+                <FormControlLabel
+                  control={
+                    <IOSSwitch
+                      sx={{ m: 1 }}
+                      checked={isSubscriptionCommentPublic}
+                      onChange={(event: InputChangeEvent) => setIsSubscriptionCommentPublic(event.target.checked)}
+                    />
+                  }
+                  label="구독하지 않은 사람에게도 댓글 공개"
                 />
               ) : null}
 

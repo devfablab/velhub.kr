@@ -116,6 +116,7 @@ export type ContentResponse = {
     prefix_id: string | null;
     published_status: 'draft' | 'published';
     is_comment: boolean;
+    is_subscription_comment_public?: boolean;
     is_pin: boolean;
     draw_type: 'first_come' | 'random' | null;
     draw_limit: number | null;
@@ -763,6 +764,9 @@ export default function Opt({
   const [galleryDialogBlobImages, setGalleryDialogBlobImages] = useState<GalleryBlobImage[]>([]);
   const [galleryDialogMessage, setGalleryDialogMessage] = useState('');
   const [isComment, setIsComment] = useState(initialContent?.content?.is_comment !== false);
+  const [isSubscriptionCommentPublic, setIsSubscriptionCommentPublic] = useState(
+    initialContent?.content?.is_subscription_comment_public === true,
+  );
   const [isPin, setIsPin] = useState(initialContent?.content?.is_pin === true);
   const [canPinPost] = useState(initialBoardInfo?.actions?.canPinPost === true);
   const [markdownStatus] = useState<string | null>(initialBoardInfo?.board?.markdown_status ?? 'markdown_default');
@@ -803,6 +807,7 @@ export default function Opt({
   const isGalleryBoard = boardType === 'gallery';
   const isYoutubeBoard = boardType === 'youtube';
   const isFeedBoard = boardType === 'feed';
+  const canSetSubscriptionCommentPublic = selectedSeries?.is_subscription === true && isComment;
   const canRegisterPaidPreview = (isBasicBoard || isGalleryBoard) && selectedSeries?.is_subscription === true;
   const canUsePollAndDraw = ['basic', 'gallery', 'youtube', 'feed'].includes(boardType);
   const youtubeId = useMemo(() => getYoutubeId(youtubeUrl), [youtubeUrl]);
@@ -825,6 +830,7 @@ export default function Opt({
         selectedPrefixId,
         selectedSeriesKey,
         isComment,
+        isSubscriptionCommentPublic,
         isPin,
         isPollEnabled,
         poll,
@@ -854,6 +860,7 @@ export default function Opt({
         selectedPrefixId: initialPrefixId,
         selectedSeriesKey: initialSeriesKey,
         isComment: initialContent?.content?.is_comment !== false,
+        isSubscriptionCommentPublic: initialContent?.content?.is_subscription_comment_public === true,
         isPin: initialContent?.content?.is_pin === true,
         isPollEnabled: Boolean(initialContent?.content?.poll),
         poll: initialPoll,
@@ -871,6 +878,7 @@ export default function Opt({
       galleryBlobImages,
       images,
       isComment,
+      isSubscriptionCommentPublic,
       isDrawEnabled,
       isPin,
       isPollEnabled,
@@ -1928,6 +1936,7 @@ export default function Opt({
           seriesKey: selectedSeriesKey || null,
           prefixId: selectedPrefixId || null,
           isComment,
+          isSubscriptionCommentPublic: canSetSubscriptionCommentPublic && isSubscriptionCommentPublic,
           isPin: canPinPost ? isPin : false,
           drawType: canUsePollAndDraw ? drawPayload.drawType : null,
           drawLimit: canUsePollAndDraw ? drawPayload.drawLimit : null,
@@ -2377,6 +2386,23 @@ export default function Opt({
                             />
                           }
                         />
+                        {canSetSubscriptionCommentPublic ? (
+                          <>
+                            <Divider orientation="vertical" variant="middle" flexItem sx={{ mr: 2 }} />
+                            <FormControlLabel
+                              label="구독하지 않은 사람에게도 댓글 공개"
+                              control={
+                                <IOSSwitch
+                                  sx={{ m: 1 }}
+                                  checked={isSubscriptionCommentPublic}
+                                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                                    setIsSubscriptionCommentPublic(event.target.checked)
+                                  }
+                                />
+                              }
+                            />
+                          </>
+                        ) : null}
                         {canPinPost ? (
                           <>
                             <Divider orientation="vertical" variant="middle" flexItem sx={{ mr: 2 }} />

@@ -23,6 +23,7 @@ import { LoadingIndicator } from '@/components/LoadingIndicator';
 import { type MinorPaymentControlResult, useMinorPaymentControl } from '../MinorPaymentControl';
 import PaymentEmailDialog from '../modals/PaymentEmailDialog';
 import PaymentTerms from '../modals/PaymentTerms';
+import { useSiteAccessGate } from '../modals/SiteAccessDialog';
 import IdentityVerificationButton from './IdentityVerificationButton';
 import type { ReportMenuItem } from './MoreMenu';
 import { useSiteInitialData } from '@/app/(site)/[siteName]/SiteInitialDataContext';
@@ -183,10 +184,16 @@ export default function PostPurchaseButton(props: Props) {
   const triggerButtonLabel = buttonText ?? purchaseButtonLabel;
   const isTriggerVisible = purchaseAvailable && !isUnder14Age;
   const isTriggerDisabled = disabled || isProcessing || minorPaymentControl.isChecking;
+  const accessGate = useSiteAccessGate(siteName);
   const menuItemActionReference = useRef(() => {});
 
+  function handleStartPayment() {
+    if (!accessGate.check()) return;
+    minorPaymentControl.check();
+  }
+
   useEffect(() => {
-    menuItemActionReference.current = minorPaymentControl.check;
+    menuItemActionReference.current = handleStartPayment;
   });
 
   useEffect(() => {
@@ -396,7 +403,7 @@ export default function PostPurchaseButton(props: Props) {
             <button
               type="button"
               className="button medium submit"
-              onClick={minorPaymentControl.check}
+              onClick={handleStartPayment}
               disabled={isTriggerDisabled}
             >
               {isProcessing || minorPaymentControl.isChecking ? <LoadingIndicator size={20} /> : null}
@@ -408,7 +415,7 @@ export default function PostPurchaseButton(props: Props) {
         <button
           type="button"
           className={triggerButtonClassName}
-          onClick={minorPaymentControl.check}
+          onClick={handleStartPayment}
           disabled={isTriggerDisabled}
         >
           {isProcessing || minorPaymentControl.isChecking ? <LoadingIndicator size={20} /> : null}
@@ -564,6 +571,7 @@ export default function PostPurchaseButton(props: Props) {
           </DialogActions>
         </Dialog>
       )}
+      {accessGate.dialog}
     </>
   );
 }

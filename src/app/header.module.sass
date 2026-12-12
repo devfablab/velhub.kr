@@ -481,14 +481,10 @@ header.header
         margin-bottom: 0
         background: transparent
         text-align: left
-        cursor: pointer
         position: relative
 
         &:not(:disabled):hover, &:not(:disabled):focus-visible
           background: rgba(ds.$rgb-tertiary, .06)!important
-
-        &:disabled
-          cursor: default
 
         &::before
           content: ''
@@ -975,9 +971,6 @@ header.header
         &:not(:disabled):hover, &:not(:disabled):focus-visible
           background: rgba(ds.$rgb-tertiary, .06)!important
 
-        &:disabled
-          cursor: default
-
         &::before
           content: ''
           position: absolute
@@ -1431,13 +1424,9 @@ main.manage
     background: transparent
     text-align: left
     color: inherit
-    cursor: pointer
 
     &:not(:disabled):hover, &:not(:disabled):focus-visible
       background: rgba(ds.$rgb-tertiary, .06)
-
-    &:disabled
-      cursor: default
 
   .VhiMenu-profile-info
     display: flex

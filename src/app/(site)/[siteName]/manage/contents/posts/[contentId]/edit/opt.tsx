@@ -93,6 +93,7 @@ export type ContentResponse = {
     thumbnail_width: number | null;
     thumbnail_height: number | null;
     is_comment: boolean;
+    is_subscription_comment_public?: boolean;
     blog_hashtags?: { id: string; label: string }[];
     is_recommended: boolean;
     ai_usage?: string | null;
@@ -441,6 +442,10 @@ export default function Opt({
   const [isUploadingThumbnail, setIsUploadingThumbnail] = useState(false);
   const [commentProvider] = useState<CommentProvider>(initialStatus?.commentProvider ?? 'none');
   const [isComment, setIsComment] = useState(initialContent?.content?.is_comment ?? false);
+  const [isSubscriptionCommentPublic, setIsSubscriptionCommentPublic] = useState(
+    initialContent?.content?.is_subscription_comment_public === true,
+  );
+  const canSetSubscriptionCommentPublic = isSubscriptionSeries && commentProvider === 'velhub' && isComment;
   const [isRecommended, setIsRecommended] = useState(initialContent?.content?.is_recommended === true);
   const [aiUsage, setAiUsage] = useState<AiUsage | null>(normalizeAiUsage(initialContent?.content?.ai_usage));
   const [aiUsageError, setAiUsageError] = useState('');
@@ -842,6 +847,7 @@ export default function Opt({
           blogHashtags,
           seriesKey: selectedSeriesKey || null,
           isComment: commentProvider === 'none' ? false : isComment,
+          isSubscriptionCommentPublic: canSetSubscriptionCommentPublic && isSubscriptionCommentPublic,
           isRecommended,
           aiUsage,
           attachments,
@@ -1128,6 +1134,19 @@ export default function Opt({
                 <FormControlLabel
                   control={<IOSSwitch sx={{ m: 1 }} checked={isComment} onChange={handleIsCommentChange} />}
                   label={isComment ? '댓글 열기' : '댓글 닫기'}
+                />
+              ) : null}
+
+              {canSetSubscriptionCommentPublic ? (
+                <FormControlLabel
+                  control={
+                    <IOSSwitch
+                      sx={{ m: 1 }}
+                      checked={isSubscriptionCommentPublic}
+                      onChange={(event: InputChangeEvent) => setIsSubscriptionCommentPublic(event.target.checked)}
+                    />
+                  }
+                  label="구독하지 않은 사람에게도 댓글 공개"
                 />
               ) : null}
 

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getUsableAccountEmail } from '@/lib/auth/recoveryEmail';
+import { getSupabaseAdmin } from '@/lib/clients/supabase';
 import {
   activateStoredSession,
-  clearActiveAuthCookies,
   getCurrentRefreshToken,
   readProfileStore,
   writeProfileStore,
@@ -49,10 +50,15 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    await clearActiveAuthCookies();
-    await writeProfileStore({ groupIds, sessions });
+    const remainingSessions = { ...store.sessions };
+    delete remainingSessions[targetProfile.stigmaId];
+    await writeProfileStore({ groupIds, sessions: remainingSessions });
 
-    return NextResponse.json({ ok: true, needsSignIn: true });
+    const targetUserResult = await getSupabaseAdmin().auth.admin.getUserById(targetProfile.authUserId);
+    const targetUser = targetUserResult.data.user;
+    const email = targetUser?.app_metadata?.provider === 'email' ? getUsableAccountEmail(targetUser.email) : '';
+
+    return NextResponse.json({ ok: true, needsSignIn: true, email });
   } catch (error) {
     return NextResponse.json(
       { message: error instanceof Error ? error.message : '프로필을 전환하지 못했습니다.' },

@@ -623,6 +623,7 @@ export default function Opt({
   const [galleryDialogBlobImages, setGalleryDialogBlobImages] = useState<GalleryBlobImage[]>([]);
   const [galleryDialogMessage, setGalleryDialogMessage] = useState('');
   const [isComment, setIsComment] = useState(true);
+  const [isSubscriptionCommentPublic, setIsSubscriptionCommentPublic] = useState(false);
   const [isPin, setIsPin] = useState(false);
   const [canPinPost, setCanPinPost] = useState(false);
   const [markdownStatus, setMarkdownStatus] = useState<string | null>('markdown_default');
@@ -662,6 +663,7 @@ export default function Opt({
   const isGalleryBoard = boardType === 'gallery';
   const isYoutubeBoard = boardType === 'youtube';
   const isFeedBoard = boardType === 'feed';
+  const canSetSubscriptionCommentPublic = selectedSeries?.is_subscription === true && isComment;
   const canRegisterPaidPreview = (isBasicBoard || isGalleryBoard) && selectedSeries?.is_subscription === true;
   const canUsePollAndDraw = ['basic', 'gallery', 'youtube', 'feed'].includes(boardType);
   const youtubeId = useMemo(() => getYoutubeId(youtubeUrl), [youtubeUrl]);
@@ -1862,6 +1864,7 @@ export default function Opt({
           seriesKey: selectedSeriesKey || null,
           prefixId: selectedPrefixId || null,
           isComment,
+          isSubscriptionCommentPublic: canSetSubscriptionCommentPublic && isSubscriptionCommentPublic,
           isPin: canPinPost ? isPin : false,
           drawType: canUsePollAndDraw ? drawPayload.drawType : null,
           drawLimit: canUsePollAndDraw ? drawPayload.drawLimit : null,
@@ -2307,6 +2310,23 @@ export default function Opt({
                           />
                         }
                       />
+                      {canSetSubscriptionCommentPublic ? (
+                        <>
+                          <Divider orientation="vertical" variant="middle" flexItem sx={{ mr: 2 }} />
+                          <FormControlLabel
+                            label="구독하지 않은 사람에게도 댓글 공개"
+                            control={
+                              <IOSSwitch
+                                sx={{ m: 1 }}
+                                checked={isSubscriptionCommentPublic}
+                                onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                                  setIsSubscriptionCommentPublic(event.target.checked)
+                                }
+                              />
+                            }
+                          />
+                        </>
+                      ) : null}
                       {canPinPost ? (
                         <>
                           <Divider orientation="vertical" variant="middle" flexItem sx={{ mr: 2 }} />
